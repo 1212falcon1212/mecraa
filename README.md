@@ -92,6 +92,24 @@ flutter analyze
 flutter test
 ```
 
+## CI
+
+`.github/workflows/ci.yml`, `main` dalına her gönderimde ve her pull request'te çalışır:
+
+| İş | Ne yapar |
+| --- | --- |
+| `api` | `npm ci`, lint, derleme, birim testleri; PostgreSQL'i `infra/docker-compose.yml` ile başlatır, migration ve e2e testlerini çalıştırır |
+| `mobile` | `dart format` denetimi, `flutter analyze`, `flutter test`, Android debug APK derlemesi |
+| `mobile-ios` | iOS simülatör derlemesi; yalnızca `main` dalına gönderimde |
+
+Sürümler sabittir: Node `apps/api/.nvmrc` dosyasından, Flutter iş akışındaki `FLUTTER_VERSION` değerinden okunur. Yerel sürümü yükseltirken ikisini de güncelle.
+
+Göndermeden önce aynı denetimleri yerelde çalıştırmak için yukarıdaki "Test ve analiz" komutlarına ek olarak:
+
+```
+cd apps/mobile && dart format --output=none --set-exit-if-changed lib test
+```
+
 ## Veritabanı migration'ları
 
 Şema yalnızca migration ile değişir (`apps/api` içinde):

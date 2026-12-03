@@ -143,7 +143,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 - [x] Monorepo, Flutter ve NestJS iskeleti, Docker Compose (PostgreSQL + PostGIS, Redis, Meilisearch)
 - [x] Azurea tasarım belirteçlerinden Flutter teması: renkler (açık ve koyu), yazı stilleri, köşe yarıçapları, boşluklar
 - [x] Ortak bileşenler: kart biçimli avatar, düğmeler, gönderi kartı, alt gezinme, Mecraa Servisleri çekmecesi
-- [ ] CI: analiz, test ve derleme
+- [x] CI: analiz, test ve derleme
 
 **Bitiş ölçütü:** Uygulama açılır, tema ve ortak bileşenler örnek bir ekranda görünür, backend sağlık ucu yanıt verir.
 
