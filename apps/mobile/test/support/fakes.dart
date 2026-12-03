@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:mecraa/features/auth/data/auth_repository.dart';
 import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
@@ -6,6 +9,10 @@ import 'package:mecraa/features/health/domain/health_status.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
+import 'package:mecraa/features/posts/data/photo_picker.dart';
+import 'package:mecraa/features/posts/data/post_repository.dart';
+import 'package:mecraa/features/posts/domain/post.dart';
+import 'package:mecraa/features/posts/domain/post_failure.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/domain/profile_failure.dart';
@@ -270,5 +277,156 @@ class FakeProfileRepository implements ProfileRepository {
     checkedUsernames.add(username);
     return onCheckUsername?.call(username) ??
         Future.value(UsernameStatus.available);
+  }
+}
+
+/// A valid 1x1 PNG, for anything that has to decode an image in a test.
+final Uint8List tinyPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);
+
+const montag = Place(id: 'place-1', name: 'Montag Coffee');
+const modaSahil = Place(id: 'place-2', name: 'Moda Sahil Parkı');
+
+/// Builds a post by [testUser] unless another author is given.
+Post testPost(
+  String id, {
+  PostType type = PostType.text,
+  String? text,
+  String? photoUrl,
+  Place? place,
+  PostVisibility visibility = PostVisibility.public,
+  DateTime? createdAt,
+  String authorId = 'user-1',
+  String authorUsername = 'sahin.k',
+}) {
+  return Post(
+    id: id,
+    type: type,
+    text: text,
+    media: [
+      if (photoUrl != null)
+        PostPhotoAsset(id: 'media-$id', url: photoUrl, width: 3, height: 4),
+    ],
+    place: place,
+    district: kadikoy,
+    visibility: visibility,
+    commentsEnabled: true,
+    createdAt: createdAt ?? DateTime.now(),
+    authorId: authorId,
+    authorUsername: authorUsername,
+  );
+}
+
+/// Behaves like the posts API: created posts by [testUser] show up at the
+/// top of that user's list.
+class FakePostRepository implements PostRepository {
+  /// Posts per username, newest first.
+  final Map<String, List<Post>> byUser = {};
+  List<Place> places = const [montag, modaSahil];
+  int pageSize = 24;
+
+  /// Thrown by the next calls of the matching method when set.
+  Object? uploadError;
+  Object? createError;
+  Object? listError;
+  Object? placesError;
+
+  /// Runs before a post is created, e.g. to hold the request open.
+  Future<void> Function()? beforeCreate;
+
+  final List<PickedPhoto> uploads = [];
+  final List<({PostDraft draft, String? mediaId})> created = [];
+  final List<({String username, String? cursor})> listed = [];
+  final List<String> placeQueries = [];
+
+  @override
+  Future<String> uploadPhoto(PickedPhoto photo) async {
+    uploads.add(photo);
+    if (uploadError case final error?) throw error;
+    return 'media-${uploads.length}';
+  }
+
+  @override
+  Future<Post> create(PostDraft draft, {String? mediaId}) async {
+    created.add((draft: draft, mediaId: mediaId));
+    await beforeCreate?.call();
+    if (createError case final error?) throw error;
+    final place = draft.place;
+    final post = Post(
+      id: 'post-${created.length}',
+      type: draft.type,
+      text: draft.text.trim().isEmpty ? null : draft.text.trim(),
+      media: [
+        if (mediaId != null)
+          PostPhotoAsset(
+            id: mediaId,
+            url: 'https://media.test/$mediaId.jpg',
+            width: 3,
+            height: 4,
+          ),
+      ],
+      place: switch (place) {
+        ExistingPlace(:final place) => place,
+        NewPlace(:final name) => Place(id: 'place-new', name: name),
+        null => null,
+      },
+      district: kadikoy,
+      visibility: draft.visibility,
+      commentsEnabled: draft.commentsEnabled,
+      createdAt: DateTime.now(),
+      authorId: testUser.id,
+      authorUsername: testUser.username!,
+      authorDisplayName: testUser.displayName,
+    );
+    byUser.putIfAbsent(post.authorUsername, () => []).insert(0, post);
+    return post;
+  }
+
+  @override
+  Future<Post> fetch(String id) async {
+    for (final post in byUser.values.expand((posts) => posts)) {
+      if (post.id == id) return post;
+    }
+    throw const PostFailure(PostFailureCode.notFound);
+  }
+
+  @override
+  Future<PostPage> fetchByUser(String username, {String? cursor}) async {
+    listed.add((username: username, cursor: cursor));
+    if (listError case final error?) throw error;
+    final all = byUser[username] ?? const <Post>[];
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = (start + pageSize).clamp(0, all.length);
+    return PostPage(
+      items: all.sublist(start, end),
+      nextCursor: end < all.length ? '$end' : null,
+    );
+  }
+
+  @override
+  Future<List<Place>> searchPlaces(String query) async {
+    placeQueries.add(query);
+    if (placesError case final error?) throw error;
+    final needle = query.toLowerCase();
+    return [
+      for (final place in places)
+        if (place.name.toLowerCase().contains(needle)) place,
+    ];
+  }
+}
+
+class FakePhotoPicker implements PhotoPicker {
+  /// Returned by [pick]; null behaves like the user backing out.
+  PickedPhoto? result = PickedPhoto(bytes: tinyPng, name: 'photo.png');
+  Object? error;
+  final List<PhotoSource> sources = [];
+
+  @override
+  Future<PickedPhoto?> pick(PhotoSource source) async {
+    sources.add(source);
+    if (error case final error?) throw error;
+    return result;
   }
 }

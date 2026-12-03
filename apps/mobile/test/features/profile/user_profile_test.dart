@@ -11,6 +11,7 @@ import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/domain/profile_failure.dart';
@@ -32,6 +33,7 @@ void main() {
           districtRepositoryProvider.overrideWithValue(
             FakeDistrictRepository(),
           ),
+          postRepositoryProvider.overrideWithValue(FakePostRepository()),
           profileRepositoryProvider.overrideWithValue(profiles),
         ],
         child: const MecraaApp(),

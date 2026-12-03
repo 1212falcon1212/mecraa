@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +11,9 @@ import '../../features/component_gallery/presentation/component_gallery_screen.d
 import '../../features/health/presentation/health_screen.dart';
 import '../../features/location/presentation/district_picker_screen.dart';
 import '../../features/location/presentation/location_screen.dart';
+import '../../features/posts/domain/post.dart';
+import '../../features/posts/presentation/create_post_screen.dart';
+import '../../features/posts/presentation/post_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/my_profile_screen.dart';
 import '../../features/profile/domain/profile.dart';
@@ -27,6 +30,11 @@ abstract final class AppRoutes {
   /// Another user's profile.
   static String userProfile(String username) =>
       '/u/${Uri.encodeComponent(username)}';
+
+  /// Composer; pops with the created post.
+  static const String postCreate = '/posts/new';
+
+  static String post(String id) => '/p/${Uri.encodeComponent(id)}';
 
   /// Developer screen (API health, theme and component previews).
   static const String health = '/dev';
@@ -129,6 +137,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ? const MyProfileScreen()
               : UserProfileScreen(username: username);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.postCreate,
+        pageBuilder: (context, state) => MaterialPage<Post>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const CreatePostScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/p/:id',
+        builder: (context, state) =>
+            PostScreen(postId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.health,

@@ -180,6 +180,7 @@ describe('Geo (e2e)', () => {
         'district_updated_at',
         'id',
         'phone',
+        'post_count',
         'status',
         'updated_at',
         'username',

@@ -1137,6 +1137,426 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Vazgeç'**
   String get devOpenProfileCancel;
+
+  /// No description provided for @timeAgoNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞİMDİ'**
+  String get timeAgoNow;
+
+  /// No description provided for @timeAgoMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} DK'**
+  String timeAgoMinutes(int minutes);
+
+  /// No description provided for @timeAgoHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} SA'**
+  String timeAgoHours(int hours);
+
+  /// No description provided for @timeAgoDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} G'**
+  String timeAgoDays(int days);
+
+  /// No description provided for @createPostOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni gönderi'**
+  String get createPostOpen;
+
+  /// No description provided for @createPostTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Gönderi'**
+  String get createPostTitle;
+
+  /// No description provided for @createPostClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get createPostClose;
+
+  /// No description provided for @createPostShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get createPostShare;
+
+  /// No description provided for @createPostSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiyi Paylaş'**
+  String get createPostSubmit;
+
+  /// No description provided for @createPostSubmitting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşılıyor…'**
+  String get createPostSubmitting;
+
+  /// No description provided for @createPostTabPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf'**
+  String get createPostTabPhoto;
+
+  /// No description provided for @createPostTabVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video'**
+  String get createPostTabVideo;
+
+  /// No description provided for @createPostTabText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get createPostTabText;
+
+  /// No description provided for @createPostVideoSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video gönderileri yakında.'**
+  String get createPostVideoSoon;
+
+  /// No description provided for @createPostPickPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf seç'**
+  String get createPostPickPhoto;
+
+  /// No description provided for @createPostPickPhotoHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç ya da yeni bir fotoğraf çek.'**
+  String get createPostPickPhotoHint;
+
+  /// No description provided for @createPostChangePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı değiştir'**
+  String get createPostChangePhoto;
+
+  /// No description provided for @createPostRemovePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı kaldır'**
+  String get createPostRemovePhoto;
+
+  /// No description provided for @createPostPhotoPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen fotoğraf'**
+  String get createPostPhotoPreview;
+
+  /// No description provided for @createPostFromGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get createPostFromGallery;
+
+  /// No description provided for @createPostFromCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get createPostFromCamera;
+
+  /// No description provided for @createPostCaptionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama'**
+  String get createPostCaptionLabel;
+
+  /// No description provided for @createPostCaptionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir açıklama yaz…'**
+  String get createPostCaptionHint;
+
+  /// No description provided for @createPostTextLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin gönderisi'**
+  String get createPostTextLabel;
+
+  /// No description provided for @createPostTextHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün kentte ne var?'**
+  String get createPostTextHint;
+
+  /// No description provided for @createPostCounter.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count}/{max}'**
+  String createPostCounter(int count, int max);
+
+  /// No description provided for @createPostPlaceAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekan veya işletme ekle'**
+  String get createPostPlaceAdd;
+
+  /// No description provided for @createPostPlaceAddHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderinde nerede olduğunu göster'**
+  String get createPostPlaceAddHint;
+
+  /// No description provided for @createPostPlaceRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekanı kaldır'**
+  String get createPostPlaceRemove;
+
+  /// No description provided for @createPostVisibilityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimler görebilir?'**
+  String get createPostVisibilityTitle;
+
+  /// No description provided for @createPostVisibilityPublic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese görünür'**
+  String get createPostVisibilityPublic;
+
+  /// No description provided for @createPostVisibilityNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Networklerim görebilir'**
+  String get createPostVisibilityNetwork;
+
+  /// No description provided for @createPostVisibilityPublicHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gönderi {district} Kent Duvarı\'nda herkesle paylaşılır.'**
+  String createPostVisibilityPublicHint(String district);
+
+  /// No description provided for @createPostVisibilityNetworkHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gönderiyi yalnızca Network bağlantıların görür.'**
+  String get createPostVisibilityNetworkHint;
+
+  /// No description provided for @createPostAllowComments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumlara izin ver'**
+  String get createPostAllowComments;
+
+  /// No description provided for @createPostSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderin paylaşıldı.'**
+  String get createPostSuccess;
+
+  /// No description provided for @createPostDiscardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi silinsin mi?'**
+  String get createPostDiscardTitle;
+
+  /// No description provided for @createPostDiscardBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarsan hazırladığın gönderi kaybolur.'**
+  String get createPostDiscardBody;
+
+  /// No description provided for @createPostDiscardKeep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlemeye devam et'**
+  String get createPostDiscardKeep;
+
+  /// No description provided for @createPostDiscardConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get createPostDiscardConfirm;
+
+  /// No description provided for @placeSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekan veya işletme bildir'**
+  String get placeSheetTitle;
+
+  /// No description provided for @placeSheetSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district} içindeki mekanlar'**
+  String placeSheetSubtitle(String district);
+
+  /// No description provided for @placeSheetSearchLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekan adı'**
+  String get placeSheetSearchLabel;
+
+  /// No description provided for @placeSheetAddNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” mekanını ekle'**
+  String placeSheetAddNew(String name);
+
+  /// No description provided for @placeSheetEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ilçede henüz mekan eklenmemiş. Adını yazarak ilk mekanı sen ekle.'**
+  String get placeSheetEmpty;
+
+  /// No description provided for @placeSheetNoMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen mekan yok.'**
+  String get placeSheetNoMatch;
+
+  /// No description provided for @placeSheetTooShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni mekan eklemek için en az 2 karakter yaz.'**
+  String get placeSheetTooShort;
+
+  /// No description provided for @placeSheetLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekanlar yüklenemedi.'**
+  String get placeSheetLoadError;
+
+  /// No description provided for @photoPickDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflara erişim izni yok. İzni cihaz ayarlarından verebilirsin.'**
+  String get photoPickDenied;
+
+  /// No description provided for @photoPickTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çok büyük. En çok 10 MB olabilir.'**
+  String get photoPickTooLarge;
+
+  /// No description provided for @photoPickUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf alınamadı. Tekrar dene.'**
+  String get photoPickUnknown;
+
+  /// No description provided for @postErrorPhotoTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çok büyük. En çok 10 MB olabilir.'**
+  String get postErrorPhotoTooLarge;
+
+  /// No description provided for @postErrorPhotoUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya desteklenmiyor. JPEG, PNG ya da WebP bir fotoğraf seç.'**
+  String get postErrorPhotoUnsupported;
+
+  /// No description provided for @postErrorPhotoRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf yeniden yüklenmeli. Tekrar dene.'**
+  String get postErrorPhotoRejected;
+
+  /// No description provided for @postErrorPlaceUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin mekan artık kullanılamıyor. Başka bir mekan seç.'**
+  String get postErrorPlaceUnavailable;
+
+  /// No description provided for @postErrorDistrictRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçen belirlenemedi. Konumunu güncelleyip tekrar dene.'**
+  String get postErrorDistrictRequired;
+
+  /// No description provided for @postErrorNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi bulunamadı.'**
+  String get postErrorNotFound;
+
+  /// No description provided for @postErrorInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi bilgileri kabul edilmedi. Kontrol edip tekrar dene.'**
+  String get postErrorInvalid;
+
+  /// No description provided for @postErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.'**
+  String get postErrorNetwork;
+
+  /// No description provided for @postErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Tekrar dene.'**
+  String get postErrorUnknown;
+
+  /// No description provided for @postScreenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi'**
+  String get postScreenTitle;
+
+  /// No description provided for @postNotFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi bulunamadı'**
+  String get postNotFoundTitle;
+
+  /// No description provided for @postNotFoundBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi kaldırılmış olabilir ya da görme iznin yok.'**
+  String get postNotFoundBody;
+
+  /// No description provided for @postLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi yüklenemedi.'**
+  String get postLoadError;
+
+  /// No description provided for @postPhotoDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} kullanıcısının fotoğrafı'**
+  String postPhotoDescription(String username);
+
+  /// No description provided for @postVisibilityNetworkBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca networklerin görebilir'**
+  String get postVisibilityNetworkBadge;
+
+  /// No description provided for @postGridPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf gönderisi'**
+  String get postGridPhoto;
+
+  /// No description provided for @postGridText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin gönderisi: {text}'**
+  String postGridText(String text);
+
+  /// No description provided for @postGridLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiler yüklenemedi.'**
+  String get postGridLoadError;
+
+  /// No description provided for @postGridLoadMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla göster'**
+  String get postGridLoadMore;
 }
 
 class _AppLocalizationsDelegate

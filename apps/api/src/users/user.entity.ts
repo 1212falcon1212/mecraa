@@ -64,6 +64,10 @@ export class User {
   @Column({ name: 'district_updated_at', type: 'timestamptz', nullable: true })
   districtUpdatedAt: Date | null;
 
+  /** Number of posts the user has; kept in step by the posts module. */
+  @Column({ name: 'post_count', type: 'integer', default: 0 })
+  postCount: number;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

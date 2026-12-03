@@ -213,6 +213,7 @@ describe('UsersService.findPublicProfile', () => {
       displayName: 'Defne Kaya',
       bio: null,
       districtId,
+      postCount: 3,
     }) as User;
 
   beforeEach(() => vi.resetAllMocks());
@@ -236,7 +237,7 @@ describe('UsersService.findPublicProfile', () => {
       displayName: 'Defne Kaya',
       bio: null,
       district: kadikoy,
-      stats: { engagementScore: 0, postCount: 0, networkCount: 0 },
+      stats: { engagementScore: 0, postCount: 3, networkCount: 0 },
     });
   });
 

@@ -216,8 +216,9 @@ class ProfileBio extends StatelessWidget {
 /// Title and explanation shown in a tab that has nothing to list.
 typedef ProfileEmptyMessage = ({String title, String body});
 
-/// Posts, videos and tagged tabs. Until posts exist every tab shows its
-/// empty state; the wording differs between one's own and other profiles.
+/// Posts, videos and tagged tabs. The posts tab shows [posts]; videos and
+/// tagged posts do not exist yet, so those tabs show an empty state whose
+/// wording differs between one's own and other profiles.
 class ProfileTabs extends StatefulWidget {
   const ProfileTabs({
     super.key,
@@ -226,7 +227,8 @@ class ProfileTabs extends StatefulWidget {
     required this.tagged,
   });
 
-  final ProfileEmptyMessage posts;
+  /// Content of the posts tab, e.g. the user's post grid.
+  final Widget posts;
   final ProfileEmptyMessage videos;
   final ProfileEmptyMessage tagged;
 
@@ -264,8 +266,9 @@ class _ProfileTabsState extends State<ProfileTabs>
       l10n.profileTabVideos,
       l10n.profileTabTagged,
     ];
-    final messages = [widget.posts, widget.videos, widget.tagged];
+    final messages = [null, widget.videos, widget.tagged];
     final index = _controller.index;
+    final message = messages[index];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -277,11 +280,14 @@ class _ProfileTabsState extends State<ProfileTabs>
               Tab(icon: Icon(icon, semanticLabel: labels[i])),
           ],
         ),
-        ProfileEmptyState(
-          icon: _icons[index],
-          title: messages[index].title,
-          body: messages[index].body,
-        ),
+        if (message == null)
+          widget.posts
+        else
+          ProfileEmptyState(
+            icon: _icons[index],
+            title: message.title,
+            body: message.body,
+          ),
       ],
     );
   }

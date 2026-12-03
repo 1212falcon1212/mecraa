@@ -600,4 +600,245 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get devOpenProfileCancel => 'Vazgeç';
+
+  @override
+  String get timeAgoNow => 'ŞİMDİ';
+
+  @override
+  String timeAgoMinutes(int minutes) {
+    return '$minutes DK';
+  }
+
+  @override
+  String timeAgoHours(int hours) {
+    return '$hours SA';
+  }
+
+  @override
+  String timeAgoDays(int days) {
+    return '$days G';
+  }
+
+  @override
+  String get createPostOpen => 'Yeni gönderi';
+
+  @override
+  String get createPostTitle => 'Yeni Gönderi';
+
+  @override
+  String get createPostClose => 'Kapat';
+
+  @override
+  String get createPostShare => 'Paylaş';
+
+  @override
+  String get createPostSubmit => 'Gönderiyi Paylaş';
+
+  @override
+  String get createPostSubmitting => 'Paylaşılıyor…';
+
+  @override
+  String get createPostTabPhoto => 'Fotoğraf';
+
+  @override
+  String get createPostTabVideo => 'Video';
+
+  @override
+  String get createPostTabText => 'Metin';
+
+  @override
+  String get createPostVideoSoon => 'Video gönderileri yakında.';
+
+  @override
+  String get createPostPickPhoto => 'Fotoğraf seç';
+
+  @override
+  String get createPostPickPhotoHint =>
+      'Galeriden seç ya da yeni bir fotoğraf çek.';
+
+  @override
+  String get createPostChangePhoto => 'Fotoğrafı değiştir';
+
+  @override
+  String get createPostRemovePhoto => 'Fotoğrafı kaldır';
+
+  @override
+  String get createPostPhotoPreview => 'Seçilen fotoğraf';
+
+  @override
+  String get createPostFromGallery => 'Galeriden seç';
+
+  @override
+  String get createPostFromCamera => 'Fotoğraf çek';
+
+  @override
+  String get createPostCaptionLabel => 'Açıklama';
+
+  @override
+  String get createPostCaptionHint => 'Bir açıklama yaz…';
+
+  @override
+  String get createPostTextLabel => 'Metin gönderisi';
+
+  @override
+  String get createPostTextHint => 'Bugün kentte ne var?';
+
+  @override
+  String createPostCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String get createPostPlaceAdd => 'Mekan veya işletme ekle';
+
+  @override
+  String get createPostPlaceAddHint => 'Gönderinde nerede olduğunu göster';
+
+  @override
+  String get createPostPlaceRemove => 'Mekanı kaldır';
+
+  @override
+  String get createPostVisibilityTitle => 'Kimler görebilir?';
+
+  @override
+  String get createPostVisibilityPublic => 'Herkese görünür';
+
+  @override
+  String get createPostVisibilityNetwork => 'Networklerim görebilir';
+
+  @override
+  String createPostVisibilityPublicHint(String district) {
+    return 'Bu gönderi $district Kent Duvarı\'nda herkesle paylaşılır.';
+  }
+
+  @override
+  String get createPostVisibilityNetworkHint =>
+      'Bu gönderiyi yalnızca Network bağlantıların görür.';
+
+  @override
+  String get createPostAllowComments => 'Yorumlara izin ver';
+
+  @override
+  String get createPostSuccess => 'Gönderin paylaşıldı.';
+
+  @override
+  String get createPostDiscardTitle => 'Gönderi silinsin mi?';
+
+  @override
+  String get createPostDiscardBody => 'Çıkarsan hazırladığın gönderi kaybolur.';
+
+  @override
+  String get createPostDiscardKeep => 'Düzenlemeye devam et';
+
+  @override
+  String get createPostDiscardConfirm => 'Sil';
+
+  @override
+  String get placeSheetTitle => 'Mekan veya işletme bildir';
+
+  @override
+  String placeSheetSubtitle(String district) {
+    return '$district içindeki mekanlar';
+  }
+
+  @override
+  String get placeSheetSearchLabel => 'Mekan adı';
+
+  @override
+  String placeSheetAddNew(String name) {
+    return '“$name” mekanını ekle';
+  }
+
+  @override
+  String get placeSheetEmpty =>
+      'Bu ilçede henüz mekan eklenmemiş. Adını yazarak ilk mekanı sen ekle.';
+
+  @override
+  String get placeSheetNoMatch => 'Eşleşen mekan yok.';
+
+  @override
+  String get placeSheetTooShort =>
+      'Yeni mekan eklemek için en az 2 karakter yaz.';
+
+  @override
+  String get placeSheetLoadError => 'Mekanlar yüklenemedi.';
+
+  @override
+  String get photoPickDenied =>
+      'Fotoğraflara erişim izni yok. İzni cihaz ayarlarından verebilirsin.';
+
+  @override
+  String get photoPickTooLarge => 'Fotoğraf çok büyük. En çok 10 MB olabilir.';
+
+  @override
+  String get photoPickUnknown => 'Fotoğraf alınamadı. Tekrar dene.';
+
+  @override
+  String get postErrorPhotoTooLarge =>
+      'Fotoğraf çok büyük. En çok 10 MB olabilir.';
+
+  @override
+  String get postErrorPhotoUnsupported =>
+      'Bu dosya desteklenmiyor. JPEG, PNG ya da WebP bir fotoğraf seç.';
+
+  @override
+  String get postErrorPhotoRejected =>
+      'Fotoğraf yeniden yüklenmeli. Tekrar dene.';
+
+  @override
+  String get postErrorPlaceUnavailable =>
+      'Seçtiğin mekan artık kullanılamıyor. Başka bir mekan seç.';
+
+  @override
+  String get postErrorDistrictRequired =>
+      'İlçen belirlenemedi. Konumunu güncelleyip tekrar dene.';
+
+  @override
+  String get postErrorNotFound => 'Gönderi bulunamadı.';
+
+  @override
+  String get postErrorInvalid =>
+      'Gönderi bilgileri kabul edilmedi. Kontrol edip tekrar dene.';
+
+  @override
+  String get postErrorNetwork =>
+      'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get postErrorUnknown => 'Bir şeyler ters gitti. Tekrar dene.';
+
+  @override
+  String get postScreenTitle => 'Gönderi';
+
+  @override
+  String get postNotFoundTitle => 'Gönderi bulunamadı';
+
+  @override
+  String get postNotFoundBody =>
+      'Gönderi kaldırılmış olabilir ya da görme iznin yok.';
+
+  @override
+  String get postLoadError => 'Gönderi yüklenemedi.';
+
+  @override
+  String postPhotoDescription(String username) {
+    return '$username kullanıcısının fotoğrafı';
+  }
+
+  @override
+  String get postVisibilityNetworkBadge => 'Yalnızca networklerin görebilir';
+
+  @override
+  String get postGridPhoto => 'Fotoğraf gönderisi';
+
+  @override
+  String postGridText(String text) {
+    return 'Metin gönderisi: $text';
+  }
+
+  @override
+  String get postGridLoadError => 'Gönderiler yüklenemedi.';
+
+  @override
+  String get postGridLoadMore => 'Daha fazla göster';
 }

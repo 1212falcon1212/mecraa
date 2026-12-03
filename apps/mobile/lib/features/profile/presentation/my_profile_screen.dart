@@ -8,6 +8,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_icon_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
+import '../../posts/domain/post.dart';
+import '../../posts/presentation/post_controllers.dart';
+import '../../posts/presentation/widgets/user_post_grid.dart';
 import 'my_profile_controller.dart';
 import 'widgets/profile_sections.dart';
 
@@ -54,6 +57,17 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
 
   void _editProfile() => context.push(AppRoutes.profileEdit);
 
+  Future<void> _createPost() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final post = await context.push<Post>(AppRoutes.postCreate);
+    if (post == null || !mounted) return;
+    // The new post belongs at the top of the grid and in the counter.
+    ref.invalidate(userPostsProvider(post.authorUsername));
+    ref.invalidate(myProfileProvider);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.createPostSuccess)));
+  }
+
   void _openDeveloperScreen() => context.push(AppRoutes.health);
 
   void _signOut() => ref.read(sessionControllerProvider.notifier).signOut();
@@ -76,6 +90,11 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
         ),
         actions: [
           AppIconButton(
+            icon: Icons.add_box_outlined,
+            label: l10n.createPostOpen,
+            onPressed: _createPost,
+          ),
+          AppIconButton(
             icon: Icons.menu,
             label: l10n.profileMenu,
             onPressed: _openMenu,
@@ -88,6 +107,9 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           onRefresh: () async {
             try {
               ref.invalidate(myProfileProvider);
+              if (user.username case final username?) {
+                ref.invalidate(userPostsProvider(username));
+              }
               await ref.read(myProfileProvider.future);
             } on Object {
               // The error state below explains it.
@@ -111,9 +133,13 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               ),
               ProfileBio(displayName: user.displayName, bio: user.bio),
               ProfileTabs(
-                posts: (
-                  title: l10n.profilePostsEmptyTitle,
-                  body: l10n.profilePostsEmptyBody,
+                posts: UserPostGrid(
+                  username: user.username ?? '',
+                  empty: ProfileEmptyState(
+                    icon: Icons.grid_on,
+                    title: l10n.profilePostsEmptyTitle,
+                    body: l10n.profilePostsEmptyBody,
+                  ),
                 ),
                 videos: (
                   title: l10n.profileVideosEmptyTitle,

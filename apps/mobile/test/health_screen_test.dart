@@ -8,6 +8,7 @@ import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/health/domain/health_status.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import 'support/fakes.dart';
@@ -36,6 +37,7 @@ Future<void> _pumpApp(WidgetTester tester, HealthRepository repository) async {
         sessionStoreProvider.overrideWithValue(store),
         healthRepositoryProvider.overrideWithValue(repository),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
+        postRepositoryProvider.overrideWithValue(FakePostRepository()),
         profileRepositoryProvider.overrideWithValue(
           FakeProfileRepository(store),
         ),

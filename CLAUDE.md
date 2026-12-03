@@ -53,6 +53,7 @@ Varsayım olarak işaretli kararlar (değişebilir, değişirse `docs/decisions.
 | Veritabanı | PostgreSQL + PostGIS |
 | Önbellek ve sayaçlar | Redis |
 | Arama | Meilisearch |
+| Medya depolama | S3 uyumlu nesne depolama (yerelde RustFS) |
 | Gerçek zamanlı | WebSocket (NestJS gateway) |
 | Bildirim | Firebase Cloud Messaging |
 | Yönetim paneli | Next.js |
@@ -82,7 +83,7 @@ Backend modülleri: `auth`, `users`, `network`, `posts`, `feed`, `engagement`, `
 
 ## Komutlar
 
-Ayrıntılı kurulum `README.md` dosyasındadır. Yerel portlar: API 3100, PostgreSQL 5433, Redis 6380, Meilisearch 7701 (kök `.env` ile değişir).
+Ayrıntılı kurulum `README.md` dosyasındadır. Yerel portlar: API 3100, PostgreSQL 5433, Redis 6380, Meilisearch 7701, nesne depolama (S3 uyumlu, yerelde RustFS) 9100 (kök `.env` ile değişir).
 
 ```
 # Altyapı (depo kökünden; önce: cp .env.example .env)

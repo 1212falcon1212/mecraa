@@ -158,7 +158,8 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 ### Faz 2 — Gönderi ve akış
 
-- [ ] Fotoğraf ve metin gönderisi, mekan etiketi, görünürlük seçimi
+- [x] Fotoğraf ve metin gönderisi, mekan etiketi, görünürlük seçimi
+- [ ] Profil fotoğrafı yükleme (`media` modülü üzerinden; `CardAvatar` fotoğrafı gösterir)
 - [ ] Video gönderisi: yükleme, dönüştürme, oynatma
 - [ ] Kent Duvarı ve Network akışı, sayfalama, tam ekran dikey akış
 - [ ] Beğeni, yorum, paylaşım (Network'e gönder)

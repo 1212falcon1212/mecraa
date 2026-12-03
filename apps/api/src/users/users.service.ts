@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { type EntityManager, QueryFailedError, Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import { geoError } from '../geo/geo.errors.js';
 import { GeoService } from '../geo/geo.service.js';
@@ -154,6 +154,18 @@ export class UsersService {
       },
     );
     return district;
+  }
+
+  /**
+   * Changes the user's post counter. Called by the posts module inside the
+   * transaction that creates or removes the post.
+   */
+  async adjustPostCount(
+    userId: string,
+    delta: number,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager.increment(User, { id: userId }, 'postCount', delta);
   }
 
   findById(id: string): Promise<User | null> {

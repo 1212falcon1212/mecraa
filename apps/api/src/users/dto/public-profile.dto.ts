@@ -28,8 +28,12 @@ export class PublicProfileDto {
     dto.displayName = user.displayName;
     dto.bio = user.bio;
     dto.district = district ? DistrictResponseDto.from(district) : null;
-    // Constant until the posts, network and engagement modules exist.
-    dto.stats = { engagementScore: 0, postCount: 0, networkCount: 0 };
+    // Engagement and the network are constant until their modules exist.
+    dto.stats = {
+      engagementScore: 0,
+      postCount: user.postCount,
+      networkCount: 0,
+    };
     return dto;
   }
 }

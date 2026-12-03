@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Mecraa, gönderine eklemek istediğin fotoğrafı seçebilmen için fotoğraflarına erişir.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Mecraa, gönderin için fotoğraf çekebilmen için kamerayı kullanır.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Mecraa, bulunduğun ilçenin Kent Duvarı'nı gösterebilmek için konumunu kullanır. Tam konumun saklanmaz.</string>
 	<key>NSAppTransportSecurity</key>

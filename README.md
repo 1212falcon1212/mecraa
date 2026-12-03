@@ -12,7 +12,7 @@ GPS ile ilçe bazında çalışan, Instagram tarzı sosyal akışı yemek sipari
 apps/mobile   Flutter uygulaması (iOS, Android)
 apps/api      NestJS API (TypeORM, PostgreSQL + PostGIS)
 apps/admin    Yönetim paneli (Faz 7'de kurulacak)
-infra         Docker Compose: PostgreSQL + PostGIS, Redis, Meilisearch
+infra         Docker Compose: PostgreSQL + PostGIS, Redis, Meilisearch, nesne depolama (RustFS)
 design        Tasarım sistemi ve Stitch ekranları
 docs          Plan ve kararlar
 ```
@@ -34,7 +34,7 @@ Tüm komutlar, aksi belirtilmedikçe depo kökünden çalıştırılır.
 cp .env.example .env
 ```
 
-`.env` hem Docker Compose hem API tarafından okunur. Varsayılan portlar bilerek standart dışıdır (API 3100, PostgreSQL 5433, Redis 6380, Meilisearch 7701); çakışma olursa `.env` içinden değiştir.
+`.env` hem Docker Compose hem API tarafından okunur. Varsayılan portlar bilerek standart dışıdır (API 3100, PostgreSQL 5433, Redis 6380, Meilisearch 7701, nesne depolama 9100); çakışma olursa `.env` içinden değiştir.
 
 ### 2. Altyapı
 
@@ -81,6 +81,12 @@ xcrun simctl location booted set 40.9927,29.0237
 ```
 
 Konum izni verilmezse il ve ilçe listeden seçilir. API koordinatı saklamaz; yalnızca bulunan ilçeyi kullanıcıya yazar.
+
+#### Medya (geliştirme)
+
+Fotoğraflar S3 uyumlu nesne depolamasında tutulur. Yerelde Docker Compose içindeki `storage` servisi (RustFS, port 9100) kullanılır; API geliştirme ortamında açılışta `S3_BUCKET` kovasını oluşturur ve herkese açık okuma izni verir. Ayarlar `.env` içindeki `S3_*` ve `MEDIA_PUBLIC_BASE_URL` değerleridir.
+
+Uygulama fotoğrafı `MEDIA_PUBLIC_BASE_URL` adresinden indirir. Varsayılan `http://localhost:9100/mecraa-media` iOS simülatörü için doğrudur; Android emülatöründe `http://10.0.2.2:9100/mecraa-media`, fiziksel cihazda bilgisayarın yerel ağ IP'si yazılmalıdır. Testler bellek içi depolama kullanır, depolama servisine gerek duymaz.
 
 ### 4. Mobil
 

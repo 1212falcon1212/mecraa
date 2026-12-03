@@ -12,6 +12,7 @@ import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
 import 'package:mecraa/features/location/domain/location_failure.dart';
+import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import '../../support/fakes.dart';
@@ -32,6 +33,7 @@ void main() {
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
           locationServiceProvider.overrideWithValue(location),
           districtRepositoryProvider.overrideWithValue(districts),
+          postRepositoryProvider.overrideWithValue(FakePostRepository()),
           profileRepositoryProvider.overrideWithValue(
             FakeProfileRepository(store),
           ),

@@ -11,6 +11,7 @@ import 'package:mecraa/features/auth/domain/auth_failure.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import '../../support/fakes.dart';
@@ -27,6 +28,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
           locationServiceProvider.overrideWithValue(FakeLocationService()),
+          postRepositoryProvider.overrideWithValue(FakePostRepository()),
           profileRepositoryProvider.overrideWithValue(
             FakeProfileRepository(store),
           ),

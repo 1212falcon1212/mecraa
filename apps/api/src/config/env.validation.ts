@@ -5,6 +5,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  IsUrl,
   Max,
   Min,
   MinLength,
@@ -72,6 +73,30 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   OTP_MAX_PER_HOUR: number = 5;
+
+  /** S3-compatible object storage that keeps uploaded media. */
+  @IsUrl({ require_tld: false })
+  S3_ENDPOINT: string;
+
+  @IsString()
+  @IsNotEmpty()
+  S3_REGION: string = 'us-east-1';
+
+  @IsString()
+  @IsNotEmpty()
+  S3_BUCKET: string;
+
+  @IsString()
+  @IsNotEmpty()
+  S3_ACCESS_KEY_ID: string;
+
+  @IsString()
+  @IsNotEmpty()
+  S3_SECRET_ACCESS_KEY: string;
+
+  /** Address clients download media from: the bucket itself or a CDN. */
+  @IsUrl({ require_tld: false })
+  MEDIA_PUBLIC_BASE_URL: string;
 }
 
 /** Validates raw environment values at startup and fails fast on bad config. */

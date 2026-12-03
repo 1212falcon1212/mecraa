@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../posts/presentation/post_controllers.dart';
+import '../../posts/presentation/widgets/user_post_grid.dart';
 import '../domain/profile.dart';
 import '../domain/profile_failure.dart';
 import 'profile_messages.dart';
@@ -27,6 +29,7 @@ class UserProfileScreen extends ConsumerWidget {
     Future<void> refresh() async {
       try {
         ref.invalidate(provider);
+        ref.invalidate(userPostsProvider(username));
         await ref.read(provider.future);
       } on Object {
         // The error state explains it.
@@ -98,9 +101,13 @@ class _Profile extends StatelessWidget {
         ),
         ProfileBio(displayName: profile.displayName, bio: profile.bio),
         ProfileTabs(
-          posts: (
-            title: l10n.profilePostsEmptyTitle,
-            body: l10n.userProfilePostsEmptyBody(username),
+          posts: UserPostGrid(
+            username: username,
+            empty: ProfileEmptyState(
+              icon: Icons.grid_on,
+              title: l10n.profilePostsEmptyTitle,
+              body: l10n.userProfilePostsEmptyBody(username),
+            ),
           ),
           videos: (
             title: l10n.profileVideosEmptyTitle,

@@ -291,5 +291,141 @@
   "devOpenProfile": "Profil aç",
   "devOpenProfileField": "Kullanıcı adı",
   "devOpenProfileSubmit": "Aç",
-  "devOpenProfileCancel": "Vazgeç"
+  "devOpenProfileCancel": "Vazgeç",
+  "timeAgoNow": "ŞİMDİ",
+  "timeAgoMinutes": "{minutes} DK",
+  "@timeAgoMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeAgoHours": "{hours} SA",
+  "@timeAgoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timeAgoDays": "{days} G",
+  "@timeAgoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "createPostOpen": "Yeni gönderi",
+  "createPostTitle": "Yeni Gönderi",
+  "createPostClose": "Kapat",
+  "createPostShare": "Paylaş",
+  "createPostSubmit": "Gönderiyi Paylaş",
+  "createPostSubmitting": "Paylaşılıyor…",
+  "createPostTabPhoto": "Fotoğraf",
+  "createPostTabVideo": "Video",
+  "createPostTabText": "Metin",
+  "createPostVideoSoon": "Video gönderileri yakında.",
+  "createPostPickPhoto": "Fotoğraf seç",
+  "createPostPickPhotoHint": "Galeriden seç ya da yeni bir fotoğraf çek.",
+  "createPostChangePhoto": "Fotoğrafı değiştir",
+  "createPostRemovePhoto": "Fotoğrafı kaldır",
+  "createPostPhotoPreview": "Seçilen fotoğraf",
+  "createPostFromGallery": "Galeriden seç",
+  "createPostFromCamera": "Fotoğraf çek",
+  "createPostCaptionLabel": "Açıklama",
+  "createPostCaptionHint": "Bir açıklama yaz…",
+  "createPostTextLabel": "Metin gönderisi",
+  "createPostTextHint": "Bugün kentte ne var?",
+  "createPostCounter": "{count}/{max}",
+  "@createPostCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "createPostPlaceAdd": "Mekan veya işletme ekle",
+  "createPostPlaceAddHint": "Gönderinde nerede olduğunu göster",
+  "createPostPlaceRemove": "Mekanı kaldır",
+  "createPostVisibilityTitle": "Kimler görebilir?",
+  "createPostVisibilityPublic": "Herkese görünür",
+  "createPostVisibilityNetwork": "Networklerim görebilir",
+  "createPostVisibilityPublicHint": "Bu gönderi {district} Kent Duvarı'nda herkesle paylaşılır.",
+  "@createPostVisibilityPublicHint": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "createPostVisibilityNetworkHint": "Bu gönderiyi yalnızca Network bağlantıların görür.",
+  "createPostAllowComments": "Yorumlara izin ver",
+  "createPostSuccess": "Gönderin paylaşıldı.",
+  "createPostDiscardTitle": "Gönderi silinsin mi?",
+  "createPostDiscardBody": "Çıkarsan hazırladığın gönderi kaybolur.",
+  "createPostDiscardKeep": "Düzenlemeye devam et",
+  "createPostDiscardConfirm": "Sil",
+  "placeSheetTitle": "Mekan veya işletme bildir",
+  "placeSheetSubtitle": "{district} içindeki mekanlar",
+  "@placeSheetSubtitle": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "placeSheetSearchLabel": "Mekan adı",
+  "placeSheetAddNew": "“{name}” mekanını ekle",
+  "@placeSheetAddNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeSheetEmpty": "Bu ilçede henüz mekan eklenmemiş. Adını yazarak ilk mekanı sen ekle.",
+  "placeSheetNoMatch": "Eşleşen mekan yok.",
+  "placeSheetTooShort": "Yeni mekan eklemek için en az 2 karakter yaz.",
+  "placeSheetLoadError": "Mekanlar yüklenemedi.",
+  "photoPickDenied": "Fotoğraflara erişim izni yok. İzni cihaz ayarlarından verebilirsin.",
+  "photoPickTooLarge": "Fotoğraf çok büyük. En çok 10 MB olabilir.",
+  "photoPickUnknown": "Fotoğraf alınamadı. Tekrar dene.",
+  "postErrorPhotoTooLarge": "Fotoğraf çok büyük. En çok 10 MB olabilir.",
+  "postErrorPhotoUnsupported": "Bu dosya desteklenmiyor. JPEG, PNG ya da WebP bir fotoğraf seç.",
+  "postErrorPhotoRejected": "Fotoğraf yeniden yüklenmeli. Tekrar dene.",
+  "postErrorPlaceUnavailable": "Seçtiğin mekan artık kullanılamıyor. Başka bir mekan seç.",
+  "postErrorDistrictRequired": "İlçen belirlenemedi. Konumunu güncelleyip tekrar dene.",
+  "postErrorNotFound": "Gönderi bulunamadı.",
+  "postErrorInvalid": "Gönderi bilgileri kabul edilmedi. Kontrol edip tekrar dene.",
+  "postErrorNetwork": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "postErrorUnknown": "Bir şeyler ters gitti. Tekrar dene.",
+  "postScreenTitle": "Gönderi",
+  "postNotFoundTitle": "Gönderi bulunamadı",
+  "postNotFoundBody": "Gönderi kaldırılmış olabilir ya da görme iznin yok.",
+  "postLoadError": "Gönderi yüklenemedi.",
+  "postPhotoDescription": "{username} kullanıcısının fotoğrafı",
+  "@postPhotoDescription": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "postVisibilityNetworkBadge": "Yalnızca networklerin görebilir",
+  "postGridPhoto": "Fotoğraf gönderisi",
+  "postGridText": "Metin gönderisi: {text}",
+  "@postGridText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "postGridLoadError": "Gönderiler yüklenemedi.",
+  "postGridLoadMore": "Daha fazla göster"
 }

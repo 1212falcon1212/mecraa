@@ -52,7 +52,26 @@ services:
       timeout: 5s
       retries: 10
 
+  # S3-compatible object storage for uploaded media. The API creates the
+  # bucket on start in development; production uses a hosted S3 service.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY}
+    ports:
+      - "127.0.0.1:${S3_PORT:-9100}:9000"
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres_data:
   redis_data:
   meili_data:
+  storage_data:
