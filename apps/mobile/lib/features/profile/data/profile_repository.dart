@@ -20,6 +20,19 @@ class ProfileRepository {
     }
   }
 
+  /// The public profile of the user called [username]. Throws
+  /// [ProfileFailure]; `userNotFound` when there is no such visible user.
+  Future<PublicProfile> fetchByUsername(String username) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/users/by-username/${Uri.encodeComponent(username)}',
+      );
+      return PublicProfile.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw ProfileFailure.fromDio(error);
+    }
+  }
+
   /// Saves the fields that are not null. An empty [bio] clears it.
   /// Throws [ProfileFailure].
   Future<MyProfile> update({

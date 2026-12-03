@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Param,
   Patch,
   Put,
   Query,
@@ -12,6 +13,7 @@ import { AccessTokenGuard } from '../auth/access-token.guard.js';
 import { CurrentAuth } from '../auth/current-auth.decorator.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
+import type { PublicProfileDto } from './dto/public-profile.dto.js';
 import { SetDistrictDto } from './dto/set-district.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import {
@@ -50,6 +52,13 @@ export class UsersController {
     @Query() query: UsernameAvailabilityQueryDto,
   ): Promise<UsernameAvailabilityDto> {
     return this.usersService.checkUsername(auth.userId, query.username);
+  }
+
+  @Get('by-username/:username')
+  publicProfile(
+    @Param('username') username: string,
+  ): Promise<PublicProfileDto> {
+    return this.usersService.findPublicProfile(username);
   }
 
   @Put('me/district')

@@ -4,12 +4,17 @@ import { QueryFailedError, Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import { geoError } from '../geo/geo.errors.js';
 import { GeoService } from '../geo/geo.service.js';
+import { PublicProfileDto } from './dto/public-profile.dto.js';
 import type { SetDistrictDto } from './dto/set-district.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';
 import type { UsernameAvailabilityDto } from './dto/username-availability.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { User } from './user.entity.js';
-import { isReservedUsername, isValidUsername } from './username.js';
+import {
+  isReservedUsername,
+  isValidUsername,
+  normalizeUsername,
+} from './username.js';
 import { profileError } from './users.errors.js';
 
 const UNIQUE_VIOLATION = '23505';
@@ -28,6 +33,26 @@ export class UsersService {
         ? null
         : await this.geo.findDistrictById(user.districtId);
     return UserResponseDto.from(user, district);
+  }
+
+  /**
+   * The profile other users see. Suspended accounts and users who have not
+   * set up a profile are reported as not found, like names that do not
+   * exist, so the answer does not reveal which of these it is.
+   */
+  async findPublicProfile(rawUsername: string): Promise<PublicProfileDto> {
+    const username = normalizeUsername(rawUsername);
+    const user = isValidUsername(username)
+      ? await this.users.findOneBy({ username, status: 'active' })
+      : null;
+    if (!user || user.username === null) {
+      throw profileError(404, 'user_not_found', 'User not found');
+    }
+    const district =
+      user.districtId === null
+        ? null
+        : await this.geo.findDistrictById(user.districtId);
+    return PublicProfileDto.from(user, user.username, district);
   }
 
   /**

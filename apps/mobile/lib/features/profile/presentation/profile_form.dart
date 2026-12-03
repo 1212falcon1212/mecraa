@@ -196,6 +196,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           case ProfileFailureCode.usernameReserved:
             _usernameStatus = UsernameStatus.reserved;
             _usernameError = message;
+          case ProfileFailureCode.userNotFound:
           case ProfileFailureCode.invalid:
           case ProfileFailureCode.network:
           case ProfileFailureCode.unknown:

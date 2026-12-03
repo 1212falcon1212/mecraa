@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_spacing.dart';
+import '../../../l10n/app_localizations.dart';
+import '../domain/profile.dart';
+import '../domain/profile_failure.dart';
+import 'profile_messages.dart';
+import 'user_profile_controller.dart';
+import 'widgets/profile_sections.dart';
+
+/// Another user's profile. The Network button, messaging and stories join
+/// this screen with their own features.
+class UserProfileScreen extends ConsumerWidget {
+  const UserProfileScreen({super.key, required this.username});
+
+  /// Normalized (lower case) username.
+  final String username;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final provider = userProfileProvider(username);
+    final state = ref.watch(provider);
+    final profile = state.value;
+
+    Future<void> refresh() async {
+      try {
+        ref.invalidate(provider);
+        await ref.read(provider.future);
+      } on Object {
+        // The error state explains it.
+      }
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: ProfileAppBarTitle(
+          username: profile?.username ?? username,
+          district: profile?.district,
+        ),
+      ),
+      body: SafeArea(
+        child: switch (state) {
+          // A profile that loaded once stays up while it is refreshed.
+          _ when profile != null => RefreshIndicator(
+            onRefresh: refresh,
+            child: _Profile(
+              profile: profile,
+              refreshFailed: state.hasError && !state.isLoading,
+              onRetry: () => ref.invalidate(provider),
+            ),
+          ),
+          AsyncError(:final error) when !state.isLoading => _Problem(
+            failure: error is ProfileFailure
+                ? error
+                : const ProfileFailure(ProfileFailureCode.unknown),
+            onRetry: () => ref.invalidate(provider),
+          ),
+          _ => Center(
+            child: CircularProgressIndicator(
+              semanticsLabel: l10n.healthChecking,
+            ),
+          ),
+        },
+      ),
+    );
+  }
+}
+
+class _Profile extends StatelessWidget {
+  const _Profile({
+    required this.profile,
+    required this.refreshFailed,
+    required this.onRetry,
+  });
+
+  final PublicProfile profile;
+  final bool refreshFailed;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final username = profile.username;
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        if (refreshFailed)
+          ProfileLoadErrorBanner(
+            message: l10n.userProfileRefreshError,
+            onRetry: onRetry,
+          ),
+        ProfileHero(
+          name: profile.displayName ?? username,
+          stats: profile.stats,
+        ),
+        ProfileBio(displayName: profile.displayName, bio: profile.bio),
+        ProfileTabs(
+          posts: (
+            title: l10n.profilePostsEmptyTitle,
+            body: l10n.userProfilePostsEmptyBody(username),
+          ),
+          videos: (
+            title: l10n.profileVideosEmptyTitle,
+            body: l10n.userProfileVideosEmptyBody(username),
+          ),
+          tagged: (
+            title: l10n.profileTaggedEmptyTitle,
+            body: l10n.userProfileTaggedEmptyBody(username),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shown instead of the profile when it could not be loaded at all.
+class _Problem extends StatelessWidget {
+  const _Problem({required this.failure, required this.onRetry});
+
+  final ProfileFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final notFound = failure.code == ProfileFailureCode.userNotFound;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.section),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.sm,
+          children: [
+            Icon(
+              notFound ? Icons.person_off_outlined : Icons.cloud_off_outlined,
+              size: AppSpacing.section,
+              color: scheme.onSurfaceVariant,
+            ),
+            Text(
+              notFound
+                  ? l10n.userProfileNotFoundTitle
+                  : l10n.userProfileLoadError,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            Text(
+              notFound
+                  ? l10n.userProfileNotFoundBody
+                  : profileFailureMessage(l10n, failure),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            // Asking again does not make a missing user appear.
+            if (!notFound)
+              TextButton(onPressed: onRetry, child: Text(l10n.locationRetry)),
+          ],
+        ),
+      ),
+    );
+  }
+}

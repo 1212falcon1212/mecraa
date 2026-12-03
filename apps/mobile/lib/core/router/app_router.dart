@@ -13,7 +13,9 @@ import '../../features/location/presentation/district_picker_screen.dart';
 import '../../features/location/presentation/location_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/my_profile_screen.dart';
+import '../../features/profile/domain/profile.dart';
 import '../../features/profile/presentation/profile_setup_screen.dart';
+import '../../features/profile/presentation/user_profile_screen.dart';
 import '../../features/theme_preview/presentation/theme_preview_screen.dart';
 
 abstract final class AppRoutes {
@@ -21,6 +23,10 @@ abstract final class AppRoutes {
   static const String home = '/';
   static const String profileSetup = '/profile/setup';
   static const String profileEdit = '/profile/edit';
+
+  /// Another user's profile.
+  static String userProfile(String username) =>
+      '/u/${Uri.encodeComponent(username)}';
 
   /// Developer screen (API health, theme and component previews).
   static const String health = '/dev';
@@ -110,6 +116,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.profileEdit,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/u/:username',
+        builder: (context, state) {
+          final username = UsernameRules.normalize(
+            state.pathParameters['username']!,
+          );
+          // One's own name opens the own profile, which can be edited.
+          final own = ref.read(sessionControllerProvider).value?.username;
+          return username == own
+              ? const MyProfileScreen()
+              : UserProfileScreen(username: username);
+        },
       ),
       GoRoute(
         path: AppRoutes.health,

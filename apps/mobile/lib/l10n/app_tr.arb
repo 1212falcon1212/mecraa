@@ -259,5 +259,37 @@
   "profileVideosEmptyTitle": "Henüz video yok",
   "profileVideosEmptyBody": "Paylaştığın videolar burada görünecek.",
   "profileTaggedEmptyTitle": "Etiketlenen gönderiler",
-  "profileTaggedEmptyBody": "Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek."
+  "profileTaggedEmptyBody": "Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek.",
+  "userProfileNotFoundTitle": "Kullanıcı bulunamadı",
+  "userProfileNotFoundBody": "Bu kullanıcı adıyla bir hesap yok ya da hesap artık kullanılamıyor.",
+  "userProfileLoadError": "Profil yüklenemedi.",
+  "userProfileRefreshError": "Profil güncellenemedi; son bilinen bilgiler gösteriliyor.",
+  "userProfilePostsEmptyBody": "{username} henüz gönderi paylaşmadı.",
+  "@userProfilePostsEmptyBody": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "userProfileVideosEmptyBody": "{username} henüz video paylaşmadı.",
+  "@userProfileVideosEmptyBody": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "userProfileTaggedEmptyBody": "{username} kullanıcısının etiketlendiği paylaşımlar burada listelenir.",
+  "@userProfileTaggedEmptyBody": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "devOpenProfile": "Profil aç",
+  "devOpenProfileField": "Kullanıcı adı",
+  "devOpenProfileSubmit": "Aç",
+  "devOpenProfileCancel": "Vazgeç"
 }

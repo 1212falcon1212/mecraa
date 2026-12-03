@@ -8,6 +8,7 @@ import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 import 'package:mecraa/features/profile/domain/profile.dart';
+import 'package:mecraa/features/profile/domain/profile_failure.dart';
 
 const kadikoy = District(
   id: 7,
@@ -31,6 +32,16 @@ const testUser = AuthUser(
   displayName: 'Şahin Kaya',
   bio: 'Kadıköy sokaklarında.',
   district: kadikoy,
+);
+
+/// Another user, as the public profile endpoint returns them.
+const defne = PublicProfile(
+  id: 'user-2',
+  username: 'defne.kaya',
+  displayName: 'Defne Kaya',
+  bio: 'Ege sabahları ve sakin rotalar.',
+  district: uskudar,
+  stats: ProfileStats(engagementScore: 960, postCount: 68, networkCount: 12400),
 );
 
 /// Has a district but has not set up a profile yet.
@@ -203,6 +214,11 @@ class FakeProfileRepository implements ProfileRepository {
   /// Thrown by the next [update] calls when set.
   Object? updateError;
 
+  /// Public profiles by username; other names are not found.
+  final Map<String, PublicProfile> others = {defne.username: defne};
+  Future<PublicProfile> Function(String username)? onFetchByUsername;
+  final List<String> fetchedUsernames = [];
+
   int fetchCalls = 0;
   final List<String> checkedUsernames = [];
   final List<({String? username, String? displayName, String? bio})> updates =
@@ -213,6 +229,17 @@ class FakeProfileRepository implements ProfileRepository {
     fetchCalls++;
     return onFetchMine?.call() ??
         Future.value(MyProfile(user: store.session!.user, stats: stats));
+  }
+
+  @override
+  Future<PublicProfile> fetchByUsername(String username) async {
+    fetchedUsernames.add(username);
+    if (onFetchByUsername case final fetch?) return fetch(username);
+    final profile = others[username];
+    if (profile == null) {
+      throw const ProfileFailure(ProfileFailureCode.userNotFound);
+    }
+    return profile;
   }
 
   @override

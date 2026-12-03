@@ -194,3 +194,77 @@ describe('UsersService profile', () => {
     });
   });
 });
+
+describe('UsersService.findPublicProfile', () => {
+  const findOneBy = vi.fn();
+  const findDistrictById = vi.fn();
+  const service = new UsersService(
+    { findOneBy } as unknown as Repository<User>,
+    { findDistrictById } as unknown as GeoService,
+  );
+
+  const defne = (districtId: number | null) =>
+    ({
+      id: 'user-2',
+      phone: '+905321112233',
+      accountType: 'individual',
+      status: 'active',
+      username: 'defne.kaya',
+      displayName: 'Defne Kaya',
+      bio: null,
+      districtId,
+    }) as User;
+
+  beforeEach(() => vi.resetAllMocks());
+
+  async function errorCode(promise: Promise<unknown>): Promise<unknown> {
+    const error = await promise.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HttpException);
+    expect((error as HttpException).getStatus()).toBe(404);
+    return ((error as HttpException).getResponse() as { code: string }).code;
+  }
+
+  it('returns only the public fields', async () => {
+    findOneBy.mockResolvedValue(defne(7));
+    findDistrictById.mockResolvedValue(kadikoy);
+
+    const profile = await service.findPublicProfile('defne.kaya');
+
+    expect(profile).toEqual({
+      id: 'user-2',
+      username: 'defne.kaya',
+      displayName: 'Defne Kaya',
+      bio: null,
+      district: kadikoy,
+      stats: { engagementScore: 0, postCount: 0, networkCount: 0 },
+    });
+  });
+
+  it('looks the name up in lower case among active accounts', async () => {
+    findOneBy.mockResolvedValue(defne(null));
+
+    const profile = await service.findPublicProfile(' Defne.Kaya ');
+
+    expect(findOneBy).toHaveBeenCalledWith({
+      username: 'defne.kaya',
+      status: 'active',
+    });
+    expect(profile.district).toBeNull();
+    expect(findDistrictById).not.toHaveBeenCalled();
+  });
+
+  it('reports an unknown or suspended user as not found', async () => {
+    findOneBy.mockResolvedValue(null);
+
+    expect(await errorCode(service.findPublicProfile('nobody'))).toBe(
+      'user_not_found',
+    );
+  });
+
+  it('does not query for a name that cannot exist', async () => {
+    expect(await errorCode(service.findPublicProfile('şahin!'))).toBe(
+      'user_not_found',
+    );
+    expect(findOneBy).not.toHaveBeenCalled();
+  });
+});

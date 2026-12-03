@@ -333,4 +333,111 @@ describe('Profile (e2e)', () => {
         .expect(400);
     });
   });
+
+  describe('GET /users/by-username/:username', () => {
+    const profileOf = (token: string, username: string) =>
+      http()
+        .get(`/users/by-username/${encodeURIComponent(username)}`)
+        .set('Authorization', `Bearer ${token}`);
+
+    async function userWithProfile(): Promise<{
+      token: string;
+      userId: string;
+      username: string;
+    }> {
+      const session = await signIn();
+      const username = newUsername();
+      await patch(session.token, {
+        username,
+        displayName: 'Defne Kaya',
+        bio: 'Ege sabahları.',
+      }).expect(200);
+      return { ...session, username };
+    }
+
+    it('requires a session', async () => {
+      await http().get('/users/by-username/anyone').expect(401);
+    });
+
+    it('shows the public fields of another user, and nothing else', async () => {
+      const defne = await userWithProfile();
+      const viewer = await signIn();
+
+      const response = await profileOf(viewer.token, defne.username).expect(
+        200,
+      );
+
+      expect(response.body).toEqual({
+        id: defne.userId,
+        username: defne.username,
+        displayName: 'Defne Kaya',
+        bio: 'Ege sabahları.',
+        district: null,
+        stats: { engagementScore: 0, postCount: 0, networkCount: 0 },
+      });
+      // The phone number and account type are private.
+      expect(JSON.stringify(response.body)).not.toContain('+90');
+    });
+
+    it('includes the district, also for a viewer in another one', async () => {
+      const [first, second] = (await dataSource.query(
+        'SELECT id, name FROM districts ORDER BY id LIMIT 2',
+      )) as { id: number; name: string }[];
+      const defne = await userWithProfile();
+      const viewer = await signIn();
+      const setDistrict = (token: string, districtId: number) =>
+        http()
+          .put('/users/me/district')
+          .set('Authorization', `Bearer ${token}`)
+          .send({ districtId })
+          .expect(200);
+      await setDistrict(defne.token, first.id);
+      await setDistrict(viewer.token, second.id);
+
+      const response = await profileOf(viewer.token, defne.username).expect(
+        200,
+      );
+
+      expect((response.body as UserBody).district).toMatchObject({
+        id: first.id,
+        name: first.name,
+      });
+    });
+
+    it('finds the user regardless of letter case', async () => {
+      const defne = await userWithProfile();
+      const viewer = await signIn();
+
+      const response = await profileOf(
+        viewer.token,
+        defne.username.toUpperCase(),
+      ).expect(200);
+
+      expect((response.body as UserBody).id).toBe(defne.userId);
+    });
+
+    it('responds 404 for unknown and impossible names', async () => {
+      const viewer = await signIn();
+
+      for (const name of [newUsername(), 'a b', 'şahin', 'me']) {
+        const response = await profileOf(viewer.token, name).expect(404);
+        expect(response.body).toMatchObject({ code: 'user_not_found' });
+      }
+    });
+
+    it('hides suspended accounts', async () => {
+      const defne = await userWithProfile();
+      const viewer = await signIn();
+      await dataSource.query(
+        "UPDATE users SET status = 'suspended' WHERE id = $1",
+        [defne.userId],
+      );
+
+      const response = await profileOf(viewer.token, defne.username).expect(
+        404,
+      );
+
+      expect(response.body).toMatchObject({ code: 'user_not_found' });
+    });
+  });
 });

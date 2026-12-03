@@ -25,6 +25,11 @@ class HealthScreen extends ConsumerWidget {
         title: Text(l10n.healthTitle),
         actions: [
           IconButton(
+            tooltip: l10n.devOpenProfile,
+            icon: const Icon(Icons.person_search_outlined),
+            onPressed: () => _openProfile(context),
+          ),
+          IconButton(
             tooltip: l10n.healthOpenComponentGallery,
             icon: const Icon(Icons.widgets_outlined),
             onPressed: () => context.push(AppRoutes.componentGallery),
@@ -60,6 +65,44 @@ class HealthScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Until the feed and search exist this is the only way to reach another
+/// user's profile.
+Future<void> _openProfile(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final controller = TextEditingController();
+  final username = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.devOpenProfile),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        textCapitalization: TextCapitalization.none,
+        decoration: InputDecoration(
+          labelText: l10n.devOpenProfileField,
+          prefixText: '@',
+        ),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.devOpenProfileCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(controller.text),
+          child: Text(l10n.devOpenProfileSubmit),
+        ),
+      ],
+    ),
+  );
+  final trimmed = username?.trim() ?? '';
+  if (trimmed.isEmpty || !context.mounted) return;
+  await context.push(AppRoutes.userProfile(trimmed));
 }
 
 class _HealthLoading extends StatelessWidget {

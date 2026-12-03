@@ -559,4 +559,45 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get profileTaggedEmptyBody =>
       'Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek.';
+
+  @override
+  String get userProfileNotFoundTitle => 'Kullanıcı bulunamadı';
+
+  @override
+  String get userProfileNotFoundBody =>
+      'Bu kullanıcı adıyla bir hesap yok ya da hesap artık kullanılamıyor.';
+
+  @override
+  String get userProfileLoadError => 'Profil yüklenemedi.';
+
+  @override
+  String get userProfileRefreshError =>
+      'Profil güncellenemedi; son bilinen bilgiler gösteriliyor.';
+
+  @override
+  String userProfilePostsEmptyBody(String username) {
+    return '$username henüz gönderi paylaşmadı.';
+  }
+
+  @override
+  String userProfileVideosEmptyBody(String username) {
+    return '$username henüz video paylaşmadı.';
+  }
+
+  @override
+  String userProfileTaggedEmptyBody(String username) {
+    return '$username kullanıcısının etiketlendiği paylaşımlar burada listelenir.';
+  }
+
+  @override
+  String get devOpenProfile => 'Profil aç';
+
+  @override
+  String get devOpenProfileField => 'Kullanıcı adı';
+
+  @override
+  String get devOpenProfileSubmit => 'Aç';
+
+  @override
+  String get devOpenProfileCancel => 'Vazgeç';
 }

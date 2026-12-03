@@ -1,4 +1,5 @@
 import '../../auth/domain/auth_models.dart';
+import '../../location/domain/district.dart';
 
 /// Counters shown on a profile.
 class ProfileStats {
@@ -39,6 +40,39 @@ class MyProfile {
   }
 
   final AuthUser user;
+  final ProfileStats stats;
+}
+
+/// Another user's profile: only what any signed-in user may see.
+class PublicProfile {
+  const PublicProfile({
+    required this.id,
+    required this.username,
+    required this.stats,
+    this.displayName,
+    this.bio,
+    this.district,
+  });
+
+  factory PublicProfile.fromJson(Map<String, dynamic> json) {
+    final district = json['district'];
+    return PublicProfile(
+      id: json['id'] as String,
+      username: json['username'] as String,
+      displayName: json['displayName'] as String?,
+      bio: json['bio'] as String?,
+      district: district == null
+          ? null
+          : District.fromJson(district as Map<String, dynamic>),
+      stats: ProfileStats.fromJson(json['stats'] as Map<String, dynamic>),
+    );
+  }
+
+  final String id;
+  final String username;
+  final String? displayName;
+  final String? bio;
+  final District? district;
   final ProfileStats stats;
 }
 

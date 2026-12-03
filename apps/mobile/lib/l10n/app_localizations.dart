@@ -1071,6 +1071,72 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek.'**
   String get profileTaggedEmptyBody;
+
+  /// No description provided for @userProfileNotFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı bulunamadı'**
+  String get userProfileNotFoundTitle;
+
+  /// No description provided for @userProfileNotFoundBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kullanıcı adıyla bir hesap yok ya da hesap artık kullanılamıyor.'**
+  String get userProfileNotFoundBody;
+
+  /// No description provided for @userProfileLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil yüklenemedi.'**
+  String get userProfileLoadError;
+
+  /// No description provided for @userProfileRefreshError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil güncellenemedi; son bilinen bilgiler gösteriliyor.'**
+  String get userProfileRefreshError;
+
+  /// No description provided for @userProfilePostsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} henüz gönderi paylaşmadı.'**
+  String userProfilePostsEmptyBody(String username);
+
+  /// No description provided for @userProfileVideosEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} henüz video paylaşmadı.'**
+  String userProfileVideosEmptyBody(String username);
+
+  /// No description provided for @userProfileTaggedEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} kullanıcısının etiketlendiği paylaşımlar burada listelenir.'**
+  String userProfileTaggedEmptyBody(String username);
+
+  /// No description provided for @devOpenProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil aç'**
+  String get devOpenProfile;
+
+  /// No description provided for @devOpenProfileField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı adı'**
+  String get devOpenProfileField;
+
+  /// No description provided for @devOpenProfileSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get devOpenProfileSubmit;
+
+  /// No description provided for @devOpenProfileCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get devOpenProfileCancel;
 }
 
 class _AppLocalizationsDelegate

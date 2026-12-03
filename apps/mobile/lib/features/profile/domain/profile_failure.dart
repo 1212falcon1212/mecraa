@@ -4,6 +4,9 @@ enum ProfileFailureCode {
   usernameTaken,
   usernameReserved,
 
+  /// No visible user has the requested username.
+  userNotFound,
+
   /// The API rejected a field the form should have caught.
   invalid,
   network,
@@ -26,6 +29,7 @@ class ProfileFailure implements Exception {
     return ProfileFailure(switch (code) {
       'username_taken' => ProfileFailureCode.usernameTaken,
       'username_reserved' => ProfileFailureCode.usernameReserved,
+      'user_not_found' => ProfileFailureCode.userNotFound,
       _ when response.statusCode == 400 => ProfileFailureCode.invalid,
       _ => ProfileFailureCode.unknown,
     });
