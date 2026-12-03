@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/domain/tr_phone.dart';
 import '../../auth/presentation/session_controller.dart';
+import '../../location/presentation/location_messages.dart';
 import '../domain/health_status.dart';
 import 'health_controller.dart';
 
@@ -134,12 +135,19 @@ class _HealthMessage extends ConsumerWidget {
           style: theme.textTheme.bodySmall,
           textAlign: TextAlign.center,
         ),
-        if (ref.watch(sessionControllerProvider).value case final user?)
+        if (ref.watch(sessionControllerProvider).value case final user?) ...[
           Text(
             l10n.authSignedInAs(TrPhone.display(user.phone)),
             style: theme.textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),
+          if (user.district case final district?)
+            Text(
+              l10n.locationCurrentDistrict(districtLabel(l10n, district)),
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         FilledButton.tonalIcon(
           onPressed: () => ref.invalidate(healthStatusProvider),

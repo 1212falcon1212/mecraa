@@ -150,7 +150,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 ### Faz 1 — Kimlik ve profil
 
 - [x] Telefonla kayıt, SMS doğrulama, oturum (erişim ve yenileme belirteci)
-- [ ] Konum izni, GPS'ten ilçe bulma, ilçe verisinin yüklenmesi
+- [x] Konum izni, GPS'ten ilçe bulma, ilçe verisinin yüklenmesi
 - [ ] Kendi profilim ve profil düzenleme
 - [ ] Başka kullanıcının profili
 

@@ -12,6 +12,10 @@ export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export const USER_STATUSES = ['active', 'suspended'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
+/** How the user's district was determined. */
+export const DISTRICT_SOURCES = ['gps', 'manual'] as const;
+export type DistrictSource = (typeof DISTRICT_SOURCES)[number];
+
 @Entity({ name: 'users' })
 export class User {
   @PrimaryGeneratedColumn('uuid')
@@ -31,6 +35,24 @@ export class User {
 
   @Column({ type: 'varchar', length: 16, default: 'active' })
   status: UserStatus;
+
+  /**
+   * The district the user was last seen in. Only the district is kept; the
+   * coordinates it was resolved from are never stored.
+   */
+  @Column({ name: 'district_id', type: 'integer', nullable: true })
+  districtId: number | null;
+
+  @Column({
+    name: 'district_source',
+    type: 'varchar',
+    length: 8,
+    nullable: true,
+  })
+  districtSource: DistrictSource | null;
+
+  @Column({ name: 'district_updated_at', type: 'timestamptz', nullable: true })
+  districtUpdatedAt: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

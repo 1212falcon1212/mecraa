@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/location/presentation/district_refresher.dart';
 import 'l10n/app_localizations.dart';
 
 class MecraaApp extends ConsumerWidget {
@@ -18,6 +19,7 @@ class MecraaApp extends ConsumerWidget {
       themeMode: ThemeMode.system,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => DistrictRefresher(child: child!),
     );
   }
 }

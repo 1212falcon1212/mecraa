@@ -705,6 +705,144 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Oturum: {phone}'**
   String authSignedInAs(String phone);
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi ilçedesin?'**
+  String get locationTitle;
+
+  /// No description provided for @locationBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kent Duvarı bulunduğun ilçeye göre çalışır. Konumunu yalnızca ilçeni bulmak için kullanırız; tam konumun saklanmaz.'**
+  String get locationBody;
+
+  /// No description provided for @locationUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumumu kullan'**
+  String get locationUse;
+
+  /// No description provided for @locationPickManually.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçemi kendim seçeyim'**
+  String get locationPickManually;
+
+  /// No description provided for @locationFinding.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçen bulunuyor…'**
+  String get locationFinding;
+
+  /// No description provided for @locationFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçen: {district}'**
+  String locationFoundTitle(String district);
+
+  /// No description provided for @locationFoundBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district}, {province}. Kent Duvarı\'nda bu ilçenin gönderilerini göreceksin.'**
+  String locationFoundBody(String district, String province);
+
+  /// No description provided for @locationContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get locationContinue;
+
+  /// No description provided for @locationRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get locationRetry;
+
+  /// No description provided for @locationOpenSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları aç'**
+  String get locationOpenSettings;
+
+  /// No description provided for @locationErrorDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum izni verilmedi. Tekrar deneyebilir ya da ilçeni kendin seçebilirsin.'**
+  String get locationErrorDenied;
+
+  /// No description provided for @locationErrorDeniedForever.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum izni kapalı. Ayarlardan Mecraa için konum iznini açabilir ya da ilçeni kendin seçebilirsin.'**
+  String get locationErrorDeniedForever;
+
+  /// No description provided for @locationErrorServiceOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazının konum servisi kapalı. Ayarlardan açabilir ya da ilçeni kendin seçebilirsin.'**
+  String get locationErrorServiceOff;
+
+  /// No description provided for @locationErrorUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumun alınamadı. Tekrar dene ya da ilçeni kendin seç.'**
+  String get locationErrorUnavailable;
+
+  /// No description provided for @locationErrorUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulunduğun konum Mecraa\'nın hizmet verdiği bir ilçede değil. İlçeni kendin seçebilirsin.'**
+  String get locationErrorUnsupported;
+
+  /// No description provided for @locationErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.'**
+  String get locationErrorNetwork;
+
+  /// No description provided for @locationErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Tekrar dene.'**
+  String get locationErrorUnknown;
+
+  /// No description provided for @locationAttribution.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçe sınırları © OpenStreetMap katkıcıları'**
+  String get locationAttribution;
+
+  /// No description provided for @locationDistrictLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district}, {province}'**
+  String locationDistrictLabel(String district, String province);
+
+  /// No description provided for @locationCurrentDistrict.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlçe: {label}'**
+  String locationCurrentDistrict(String label);
+
+  /// No description provided for @pickerProvinceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İl seç'**
+  String get pickerProvinceTitle;
+
+  /// No description provided for @pickerDistrictTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{province}: ilçe seç'**
+  String pickerDistrictTitle(String province);
+
+  /// No description provided for @pickerLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liste yüklenemedi.'**
+  String get pickerLoadError;
 }
 
 class _AppLocalizationsDelegate

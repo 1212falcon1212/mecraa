@@ -8,6 +8,7 @@ import {
   validateEnv,
 } from './config/env.validation.js';
 import { buildTypeOrmOptions } from './config/typeorm.config.js';
+import { GeoModule } from './geo/geo.module.js';
 import { HealthModule } from './health/health.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -33,6 +34,7 @@ import { UsersModule } from './users/users.module.js';
     }),
     HealthModule,
     AuthModule,
+    GeoModule,
     UsersModule,
   ],
 })

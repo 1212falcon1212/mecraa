@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/auth_repository.dart';
 import '../data/session_store.dart';
+import '../../location/domain/district.dart';
 import '../domain/auth_models.dart';
 
 /// The signed-in user, or null when signed out. Loading only while the
@@ -15,6 +16,16 @@ class SessionController extends AsyncNotifier<AuthUser?> {
   Future<void> signIn(StoredSession session) async {
     await ref.read(sessionStoreProvider).write(session);
     state = AsyncData(session.user);
+  }
+
+  /// Records the user's district on this device after the API saved it.
+  Future<void> setDistrict(District district) async {
+    final store = ref.read(sessionStoreProvider);
+    final session = await store.read();
+    if (session == null) return;
+    final updated = session.withUser(session.user.withDistrict(district));
+    await store.write(updated);
+    state = AsyncData(updated.user);
   }
 
   /// Signs out on this device. The server-side session is closed on a

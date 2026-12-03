@@ -24,7 +24,8 @@
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:show": "npm run typeorm -- migration:show",
     "migration:generate": "npm run typeorm -- migration:generate",
-    "migration:create": "typeorm migration:create"
+    "migration:create": "typeorm migration:create",
+    "geo:import": "npm run build && node dist/geo/import-districts.cli.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

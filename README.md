@@ -50,6 +50,7 @@ Durdurmak için aynı komutu `down` ile çalıştır. Verileri de silmek için `
 cd apps/api
 npm install
 npm run migration:run
+npm run geo:import      # ilçe sınırlarını yükler (973 ilçe); tekrar çalıştırılabilir
 npm run start:dev
 ```
 
@@ -70,6 +71,16 @@ Giriş telefon numarası ve SMS koduyla yapılır. Geliştirme ortamında gerçe
 ```
 
 Uygulamada numarayı gir, kodu `npm run start:dev` çıktısından oku. `JWT_SECRET` en az 32 karakter olmalıdır; `.env.example` içindeki değer yalnızca yerel geliştirme içindir. Kod ve oturum süreleri `.env` içindeki `OTP_*`, `ACCESS_TOKEN_TTL_SECONDS` ve `REFRESH_TOKEN_TTL_DAYS` ile değişir. `NODE_ENV=production` iken gerçek bir SMS sağlayıcı bağlı değilse API açılmaz.
+
+#### Konum (geliştirme)
+
+Girişten sonra uygulama ilçeyi sorar. iOS simülatöründe konumu şöyle ayarlayabilirsin (örnek: Kadıköy):
+
+```bash
+xcrun simctl location booted set 40.9927,29.0237
+```
+
+Konum izni verilmezse il ve ilçe listeden seçilir. API koordinatı saklamaz; yalnızca bulunan ilçeyi kullanıcıya yazar.
 
 ### 4. Mobil
 

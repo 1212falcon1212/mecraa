@@ -13,6 +13,9 @@ function user(overrides: Partial<User> = {}): User {
     phone: PHONE,
     accountType: 'individual',
     status: 'active',
+    districtId: null,
+    districtSource: null,
+    districtUpdatedAt: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -22,6 +25,7 @@ function user(overrides: Partial<User> = {}): User {
 describe('AuthService.verifyOtp', () => {
   const verify = vi.fn();
   const findOrCreateByPhone = vi.fn();
+  const toResponse = vi.fn();
   const start = vi.fn();
   let service: AuthService;
 
@@ -35,7 +39,15 @@ describe('AuthService.verifyOtp', () => {
     service = new AuthService(
       { verify } as unknown as OtpService,
       { start } as unknown as SessionService,
-      { findOrCreateByPhone } as unknown as UsersService,
+      { findOrCreateByPhone, toResponse } as unknown as UsersService,
+    );
+    toResponse.mockImplementation((u: User) =>
+      Promise.resolve({
+        id: u.id,
+        phone: u.phone,
+        accountType: u.accountType,
+        district: null,
+      }),
     );
   });
 
@@ -58,7 +70,12 @@ describe('AuthService.verifyOtp', () => {
       accessToken: 'access',
       refreshToken: 'refresh',
       accessTokenExpiresInSeconds: 900,
-      user: { id: user().id, phone: PHONE, accountType: 'individual' },
+      user: {
+        id: user().id,
+        phone: PHONE,
+        accountType: 'individual',
+        district: null,
+      },
       isNewUser: true,
     });
   });

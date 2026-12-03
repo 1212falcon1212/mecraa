@@ -9,6 +9,8 @@ import '../../features/auth/presentation/session_controller.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/component_gallery/presentation/component_gallery_screen.dart';
 import '../../features/health/presentation/health_screen.dart';
+import '../../features/location/presentation/district_picker_screen.dart';
+import '../../features/location/presentation/location_screen.dart';
 import '../../features/theme_preview/presentation/theme_preview_screen.dart';
 
 abstract final class AppRoutes {
@@ -16,6 +18,8 @@ abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String login = '/login';
   static const String loginCode = '/login/code';
+  static const String location = '/location';
+  static const String locationPick = '/location/pick';
   static const String themePreview = '/theme-preview';
   static const String componentGallery = '/component-gallery';
 }
@@ -41,7 +45,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (!signedIn) {
         return onSignIn ? null : AppRoutes.login;
       }
-      if (onSignIn || location == AppRoutes.splash) {
+
+      // Everything past sign-in is district based, so the district comes
+      // first.
+      final hasDistrict = session.value?.district != null;
+      final onLocation = location.startsWith(AppRoutes.location);
+      if (!hasDistrict) {
+        return onLocation ? null : AppRoutes.location;
+      }
+      if (onSignIn || onLocation || location == AppRoutes.splash) {
         return AppRoutes.health;
       }
       return null;
@@ -62,6 +74,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             state.extra is OtpChallenge ? null : AppRoutes.login,
         builder: (context, state) =>
             CodeScreen(challenge: state.extra! as OtpChallenge),
+      ),
+      GoRoute(
+        path: AppRoutes.location,
+        builder: (context, state) => const LocationScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.locationPick,
+        builder: (context, state) => const DistrictPickerScreen(),
       ),
       GoRoute(
         path: AppRoutes.health,

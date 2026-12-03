@@ -203,6 +203,7 @@ describe('Auth (e2e)', () => {
         id: expect.any(String),
         phone,
         accountType: 'individual',
+        district: null,
       });
       expect(first.accessTokenExpiresInSeconds).toBeGreaterThan(0);
 

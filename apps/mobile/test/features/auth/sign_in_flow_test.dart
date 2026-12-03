@@ -10,6 +10,7 @@ import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/auth/domain/auth_failure.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
+import 'package:mecraa/features/location/data/location_service.dart';
 
 import '../../support/fakes.dart';
 
@@ -24,6 +25,7 @@ void main() {
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(auth),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
+          locationServiceProvider.overrideWithValue(FakeLocationService()),
         ],
         child: const MecraaApp(),
       ),

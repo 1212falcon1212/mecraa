@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { UserResponseDto } from '../users/dto/user-response.dto.js';
 import { UsersService } from '../users/users.service.js';
 import { authError } from './auth.errors.js';
 import type {
@@ -43,7 +42,7 @@ export class AuthService {
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
       accessTokenExpiresInSeconds: tokens.accessTokenExpiresInSeconds,
-      user: UserResponseDto.from(user),
+      user: await this.users.toResponse(user),
       isNewUser: created,
     };
   }

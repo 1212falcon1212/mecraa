@@ -1,9 +1,12 @@
+import '../../location/domain/district.dart';
+
 /// The signed-in user's own account.
 class AuthUser {
   const AuthUser({
     required this.id,
     required this.phone,
     required this.accountType,
+    this.district,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -11,6 +14,10 @@ class AuthUser {
       id: json['id'] as String,
       phone: json['phone'] as String,
       accountType: json['accountType'] as String,
+      district: switch (json['district']) {
+        final Map<String, dynamic> district => District.fromJson(district),
+        _ => null,
+      },
     );
   }
 
@@ -22,10 +29,21 @@ class AuthUser {
   /// `individual` or `corporate`.
   final String accountType;
 
+  /// Null until the user's district has been determined.
+  final District? district;
+
+  AuthUser withDistrict(District district) => AuthUser(
+    id: id,
+    phone: phone,
+    accountType: accountType,
+    district: district,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'phone': phone,
     'accountType': accountType,
+    'district': district?.toJson(),
   };
 }
 
@@ -63,6 +81,9 @@ class StoredSession {
   final AuthUser user;
 
   StoredSession withTokens(AuthTokens tokens) =>
+      StoredSession(tokens: tokens, user: user);
+
+  StoredSession withUser(AuthUser user) =>
       StoredSession(tokens: tokens, user: user);
 
   Map<String, dynamic> toJson() => {

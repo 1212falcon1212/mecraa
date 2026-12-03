@@ -101,6 +101,7 @@ npm run migration:revert
 npm run migration:show
 npm run migration:generate -- src/database/migrations/<Ad>
 npm run migration:create -- src/database/migrations/<Ad>
+npm run geo:import         # ilçe sınırlarını yükler; tekrar çalıştırılabilir
 
 # Mobil (apps/mobile)
 flutter pub get            # yerelleştirme dosyalarını da üretir

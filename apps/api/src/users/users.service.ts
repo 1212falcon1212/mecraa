@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
+import type { District } from '../geo/district.entity.js';
+import { geoError } from '../geo/geo.errors.js';
+import { GeoService } from '../geo/geo.service.js';
+import type { SetDistrictDto } from './dto/set-district.dto.js';
+import { UserResponseDto } from './dto/user-response.dto.js';
 import { User } from './user.entity.js';
 
 const UNIQUE_VIOLATION = '23505';
@@ -9,7 +14,64 @@ const UNIQUE_VIOLATION = '23505';
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly geo: GeoService,
   ) {}
+
+  /** Builds the API representation of a user, including their district. */
+  async toResponse(user: User): Promise<UserResponseDto> {
+    const district =
+      user.districtId === null
+        ? null
+        : await this.geo.findDistrictById(user.districtId);
+    return UserResponseDto.from(user, district);
+  }
+
+  /**
+   * Sets the user's district from a position or from a district picked by
+   * hand. Only the district id and how it was determined are stored.
+   */
+  async setDistrict(userId: string, dto: SetDistrictDto): Promise<District> {
+    const hasLatitude = dto.latitude !== undefined;
+    const hasLongitude = dto.longitude !== undefined;
+    const hasDistrict = dto.districtId !== undefined;
+    const isValid = hasDistrict
+      ? !hasLatitude && !hasLongitude
+      : hasLatitude && hasLongitude;
+    if (!isValid) {
+      throw geoError(
+        400,
+        'district_input_invalid',
+        'Send either latitude and longitude, or districtId',
+      );
+    }
+
+    let district: District | null;
+    if (dto.districtId !== undefined) {
+      district = await this.geo.findDistrictById(dto.districtId);
+      if (!district) {
+        throw geoError(404, 'district_not_found', 'District not found');
+      }
+    } else {
+      district = await this.geo.resolve(dto.latitude!, dto.longitude!);
+      if (!district) {
+        throw geoError(
+          422,
+          'location_unsupported',
+          'This position is not inside a supported district',
+        );
+      }
+    }
+
+    await this.users.update(
+      { id: userId },
+      {
+        districtId: district.id,
+        districtSource: hasDistrict ? 'manual' : 'gps',
+        districtUpdatedAt: new Date(),
+      },
+    );
+    return district;
+  }
 
   findById(id: string): Promise<User | null> {
     return this.users.findOneBy({ id });

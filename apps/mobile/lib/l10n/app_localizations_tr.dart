@@ -351,4 +351,91 @@ class AppLocalizationsTr extends AppLocalizations {
   String authSignedInAs(String phone) {
     return 'Oturum: $phone';
   }
+
+  @override
+  String get locationTitle => 'Hangi ilçedesin?';
+
+  @override
+  String get locationBody =>
+      'Kent Duvarı bulunduğun ilçeye göre çalışır. Konumunu yalnızca ilçeni bulmak için kullanırız; tam konumun saklanmaz.';
+
+  @override
+  String get locationUse => 'Konumumu kullan';
+
+  @override
+  String get locationPickManually => 'İlçemi kendim seçeyim';
+
+  @override
+  String get locationFinding => 'İlçen bulunuyor…';
+
+  @override
+  String locationFoundTitle(String district) {
+    return 'İlçen: $district';
+  }
+
+  @override
+  String locationFoundBody(String district, String province) {
+    return '$district, $province. Kent Duvarı\'nda bu ilçenin gönderilerini göreceksin.';
+  }
+
+  @override
+  String get locationContinue => 'Devam et';
+
+  @override
+  String get locationRetry => 'Tekrar dene';
+
+  @override
+  String get locationOpenSettings => 'Ayarları aç';
+
+  @override
+  String get locationErrorDenied =>
+      'Konum izni verilmedi. Tekrar deneyebilir ya da ilçeni kendin seçebilirsin.';
+
+  @override
+  String get locationErrorDeniedForever =>
+      'Konum izni kapalı. Ayarlardan Mecraa için konum iznini açabilir ya da ilçeni kendin seçebilirsin.';
+
+  @override
+  String get locationErrorServiceOff =>
+      'Cihazının konum servisi kapalı. Ayarlardan açabilir ya da ilçeni kendin seçebilirsin.';
+
+  @override
+  String get locationErrorUnavailable =>
+      'Konumun alınamadı. Tekrar dene ya da ilçeni kendin seç.';
+
+  @override
+  String get locationErrorUnsupported =>
+      'Bulunduğun konum Mecraa\'nın hizmet verdiği bir ilçede değil. İlçeni kendin seçebilirsin.';
+
+  @override
+  String get locationErrorNetwork =>
+      'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get locationErrorUnknown => 'Bir şeyler ters gitti. Tekrar dene.';
+
+  @override
+  String get locationAttribution =>
+      'İlçe sınırları © OpenStreetMap katkıcıları';
+
+  @override
+  String locationDistrictLabel(String district, String province) {
+    return '$district, $province';
+  }
+
+  @override
+  String locationCurrentDistrict(String label) {
+    return 'İlçe: $label';
+  }
+
+  @override
+  String get pickerProvinceTitle => 'İl seç';
+
+  @override
+  String pickerDistrictTitle(String province) {
+    return '$province: ilçe seç';
+  }
+
+  @override
+  String get pickerLoadError => 'Liste yüklenemedi.';
 }

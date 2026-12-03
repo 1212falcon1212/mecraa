@@ -157,5 +157,69 @@
         "type": "String"
       }
     }
-  }
+  },
+  "locationTitle": "Hangi ilçedesin?",
+  "locationBody": "Kent Duvarı bulunduğun ilçeye göre çalışır. Konumunu yalnızca ilçeni bulmak için kullanırız; tam konumun saklanmaz.",
+  "locationUse": "Konumumu kullan",
+  "locationPickManually": "İlçemi kendim seçeyim",
+  "locationFinding": "İlçen bulunuyor…",
+  "locationFoundTitle": "İlçen: {district}",
+  "@locationFoundTitle": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "locationFoundBody": "{district}, {province}. Kent Duvarı'nda bu ilçenin gönderilerini göreceksin.",
+  "@locationFoundBody": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      },
+      "province": {
+        "type": "String"
+      }
+    }
+  },
+  "locationContinue": "Devam et",
+  "locationRetry": "Tekrar dene",
+  "locationOpenSettings": "Ayarları aç",
+  "locationErrorDenied": "Konum izni verilmedi. Tekrar deneyebilir ya da ilçeni kendin seçebilirsin.",
+  "locationErrorDeniedForever": "Konum izni kapalı. Ayarlardan Mecraa için konum iznini açabilir ya da ilçeni kendin seçebilirsin.",
+  "locationErrorServiceOff": "Cihazının konum servisi kapalı. Ayarlardan açabilir ya da ilçeni kendin seçebilirsin.",
+  "locationErrorUnavailable": "Konumun alınamadı. Tekrar dene ya da ilçeni kendin seç.",
+  "locationErrorUnsupported": "Bulunduğun konum Mecraa'nın hizmet verdiği bir ilçede değil. İlçeni kendin seçebilirsin.",
+  "locationErrorNetwork": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "locationErrorUnknown": "Bir şeyler ters gitti. Tekrar dene.",
+  "locationAttribution": "İlçe sınırları © OpenStreetMap katkıcıları",
+  "locationDistrictLabel": "{district}, {province}",
+  "@locationDistrictLabel": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      },
+      "province": {
+        "type": "String"
+      }
+    }
+  },
+  "locationCurrentDistrict": "İlçe: {label}",
+  "@locationCurrentDistrict": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerProvinceTitle": "İl seç",
+  "pickerDistrictTitle": "{province}: ilçe seç",
+  "@pickerDistrictTitle": {
+    "placeholders": {
+      "province": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerLoadError": "Liste yüklenemedi."
 }
