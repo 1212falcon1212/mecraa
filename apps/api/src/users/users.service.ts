@@ -5,8 +5,12 @@ import type { District } from '../geo/district.entity.js';
 import { geoError } from '../geo/geo.errors.js';
 import { GeoService } from '../geo/geo.service.js';
 import type { SetDistrictDto } from './dto/set-district.dto.js';
+import type { UpdateProfileDto } from './dto/update-profile.dto.js';
+import type { UsernameAvailabilityDto } from './dto/username-availability.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { User } from './user.entity.js';
+import { isReservedUsername, isValidUsername } from './username.js';
+import { profileError } from './users.errors.js';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -24,6 +28,60 @@ export class UsersService {
         ? null
         : await this.geo.findDistrictById(user.districtId);
     return UserResponseDto.from(user, district);
+  }
+
+  /**
+   * Changes the profile fields that were sent. Usernames are unique; the
+   * database constraint settles two users asking for the same name at once.
+   */
+  async updateProfile(userId: string, dto: UpdateProfileDto): Promise<User> {
+    const changes: Partial<Pick<User, 'username' | 'displayName' | 'bio'>> = {};
+    if (dto.username !== undefined) {
+      if (isReservedUsername(dto.username)) {
+        throw profileError(
+          400,
+          'username_reserved',
+          'This username is reserved',
+        );
+      }
+      changes.username = dto.username;
+    }
+    if (dto.displayName !== undefined) {
+      changes.displayName = dto.displayName;
+    }
+    if (dto.bio !== undefined) {
+      changes.bio = dto.bio === '' ? null : dto.bio;
+    }
+
+    if (Object.keys(changes).length > 0) {
+      try {
+        await this.users.update({ id: userId }, changes);
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          throw profileError(409, 'username_taken', 'Username is taken');
+        }
+        throw error;
+      }
+    }
+    return this.users.findOneByOrFail({ id: userId });
+  }
+
+  /** Whether `username` (already normalised) can be used by this user. */
+  async checkUsername(
+    userId: string,
+    username: string,
+  ): Promise<UsernameAvailabilityDto> {
+    if (!isValidUsername(username)) {
+      return { username, available: false, reason: 'invalid' };
+    }
+    if (isReservedUsername(username)) {
+      return { username, available: false, reason: 'reserved' };
+    }
+    const owner = await this.users.findOneBy({ username });
+    if (owner && owner.id !== userId) {
+      return { username, available: false, reason: 'taken' };
+    }
+    return { username, available: true };
   }
 
   /**

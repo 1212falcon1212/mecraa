@@ -13,7 +13,10 @@ enum CardAvatarSize {
   post(36, 48, AppRadius.md),
 
   /// Story rail, 2:3.
-  story(64, 96, AppRadius.lg);
+  story(64, 96, AppRadius.lg),
+
+  /// Profile header, 2:3.
+  profile(80, 120, AppRadius.lg);
 
   const CardAvatarSize(this.width, this.height, this.radius);
 
@@ -67,8 +70,10 @@ class CardAvatar extends StatelessWidget {
     final scheme = theme.colorScheme;
     final tokens = theme.azurea;
     final hasRing = ring != CardAvatarRing.none;
-    // Story avatars keep a gap between the ring and the picture.
-    final hasGap = hasRing && size == CardAvatarSize.story;
+    // Large avatars keep a gap between the ring and the picture.
+    final hasGap =
+        hasRing &&
+        (size == CardAvatarSize.story || size == CardAvatarSize.profile);
     final ringInset = hasRing ? _ringWidth : 0.0;
     final gapInset = hasGap ? _ringWidth : 0.0;
 
@@ -184,6 +189,7 @@ class _Initial extends StatelessWidget {
       CardAvatarSize.nav => theme.textTheme.labelSmall,
       CardAvatarSize.post => theme.textTheme.titleSmall,
       CardAvatarSize.story => theme.textTheme.headlineMedium,
+      CardAvatarSize.profile => theme.textTheme.headlineLarge,
     };
     final trimmed = name.trim();
 

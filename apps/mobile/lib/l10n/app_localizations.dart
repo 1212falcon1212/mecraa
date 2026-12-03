@@ -843,6 +843,234 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Liste yüklenemedi.'**
   String get pickerLoadError;
+
+  /// No description provided for @profileSetupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilini oluştur'**
+  String get profileSetupTitle;
+
+  /// No description provided for @profileSetupBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seni Mecraa\'da tanıtacak bir kullanıcı adı ve ad seç. İkisini de sonradan değiştirebilirsin.'**
+  String get profileSetupBody;
+
+  /// No description provided for @profileSetupSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get profileSetupSubmit;
+
+  /// No description provided for @profileUsernameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı adı'**
+  String get profileUsernameLabel;
+
+  /// No description provided for @profileUsernameHelper.
+  ///
+  /// In tr, this message translates to:
+  /// **'3–30 karakter: küçük harf, rakam, nokta ve alt çizgi.'**
+  String get profileUsernameHelper;
+
+  /// No description provided for @profileUsernameAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kullanıcı adı uygun.'**
+  String get profileUsernameAvailable;
+
+  /// No description provided for @profileUsernameInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'3–30 karakter olmalı; yalnızca küçük harf (Türkçe karakter olmadan), rakam, nokta ve alt çizgi içerebilir. Nokta ile başlayamaz ya da bitemez.'**
+  String get profileUsernameInvalid;
+
+  /// No description provided for @profileUsernameTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kullanıcı adı alınmış.'**
+  String get profileUsernameTaken;
+
+  /// No description provided for @profileUsernameReserved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kullanıcı adı kullanılamıyor.'**
+  String get profileUsernameReserved;
+
+  /// No description provided for @profileDisplayNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get profileDisplayNameLabel;
+
+  /// No description provided for @profileDisplayNameRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adını yaz.'**
+  String get profileDisplayNameRequired;
+
+  /// No description provided for @profileBioLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biyografi (isteğe bağlı)'**
+  String get profileBioLabel;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili düzenle'**
+  String get profileEdit;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili düzenle'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil güncellendi.'**
+  String get profileSaved;
+
+  /// No description provided for @profileDiscardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikler kaydedilmedi'**
+  String get profileDiscardTitle;
+
+  /// No description provided for @profileDiscardBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarsan yaptığın değişiklikler kaybolur.'**
+  String get profileDiscardBody;
+
+  /// No description provided for @profileDiscardKeep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlemeye devam et'**
+  String get profileDiscardKeep;
+
+  /// No description provided for @profileDiscardConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get profileDiscardConfirm;
+
+  /// No description provided for @profileErrorInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgileri kontrol edip tekrar dene.'**
+  String get profileErrorInvalid;
+
+  /// No description provided for @profileErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.'**
+  String get profileErrorNetwork;
+
+  /// No description provided for @profileErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Tekrar dene.'**
+  String get profileErrorUnknown;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil güncellenemedi; son bilinen bilgiler gösteriliyor.'**
+  String get profileLoadError;
+
+  /// No description provided for @profileMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü'**
+  String get profileMenu;
+
+  /// No description provided for @profileMenuDeveloper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geliştirici ekranı'**
+  String get profileMenuDeveloper;
+
+  /// No description provided for @profileStatScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkileşim Puanı'**
+  String get profileStatScore;
+
+  /// No description provided for @profileStatPosts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi'**
+  String get profileStatPosts;
+
+  /// No description provided for @profileStatNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network'**
+  String get profileStatNetwork;
+
+  /// No description provided for @profileTabPosts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiler'**
+  String get profileTabPosts;
+
+  /// No description provided for @profileTabVideos.
+  ///
+  /// In tr, this message translates to:
+  /// **'Videolar'**
+  String get profileTabVideos;
+
+  /// No description provided for @profileTabTagged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiketlenenler'**
+  String get profileTabTagged;
+
+  /// No description provided for @profilePostsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz gönderi yok'**
+  String get profilePostsEmptyTitle;
+
+  /// No description provided for @profilePostsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaştığın fotoğraf ve yazılar burada görünecek.'**
+  String get profilePostsEmptyBody;
+
+  /// No description provided for @profileVideosEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz video yok'**
+  String get profileVideosEmptyTitle;
+
+  /// No description provided for @profileVideosEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaştığın videolar burada görünecek.'**
+  String get profileVideosEmptyBody;
+
+  /// No description provided for @profileTaggedEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiketlenen gönderiler'**
+  String get profileTaggedEmptyTitle;
+
+  /// No description provided for @profileTaggedEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek.'**
+  String get profileTaggedEmptyBody;
 }
 
 class _AppLocalizationsDelegate

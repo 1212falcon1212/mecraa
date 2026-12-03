@@ -438,4 +438,125 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pickerLoadError => 'Liste yüklenemedi.';
+
+  @override
+  String get profileSetupTitle => 'Profilini oluştur';
+
+  @override
+  String get profileSetupBody =>
+      'Seni Mecraa\'da tanıtacak bir kullanıcı adı ve ad seç. İkisini de sonradan değiştirebilirsin.';
+
+  @override
+  String get profileSetupSubmit => 'Devam et';
+
+  @override
+  String get profileUsernameLabel => 'Kullanıcı adı';
+
+  @override
+  String get profileUsernameHelper =>
+      '3–30 karakter: küçük harf, rakam, nokta ve alt çizgi.';
+
+  @override
+  String get profileUsernameAvailable => 'Bu kullanıcı adı uygun.';
+
+  @override
+  String get profileUsernameInvalid =>
+      '3–30 karakter olmalı; yalnızca küçük harf (Türkçe karakter olmadan), rakam, nokta ve alt çizgi içerebilir. Nokta ile başlayamaz ya da bitemez.';
+
+  @override
+  String get profileUsernameTaken => 'Bu kullanıcı adı alınmış.';
+
+  @override
+  String get profileUsernameReserved => 'Bu kullanıcı adı kullanılamıyor.';
+
+  @override
+  String get profileDisplayNameLabel => 'Ad';
+
+  @override
+  String get profileDisplayNameRequired => 'Adını yaz.';
+
+  @override
+  String get profileBioLabel => 'Biyografi (isteğe bağlı)';
+
+  @override
+  String get profileEdit => 'Profili düzenle';
+
+  @override
+  String get profileEditTitle => 'Profili düzenle';
+
+  @override
+  String get profileSave => 'Kaydet';
+
+  @override
+  String get profileSaved => 'Profil güncellendi.';
+
+  @override
+  String get profileDiscardTitle => 'Değişiklikler kaydedilmedi';
+
+  @override
+  String get profileDiscardBody => 'Çıkarsan yaptığın değişiklikler kaybolur.';
+
+  @override
+  String get profileDiscardKeep => 'Düzenlemeye devam et';
+
+  @override
+  String get profileDiscardConfirm => 'Vazgeç';
+
+  @override
+  String get profileErrorInvalid => 'Bilgileri kontrol edip tekrar dene.';
+
+  @override
+  String get profileErrorNetwork =>
+      'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get profileErrorUnknown => 'Bir şeyler ters gitti. Tekrar dene.';
+
+  @override
+  String get profileLoadError =>
+      'Profil güncellenemedi; son bilinen bilgiler gösteriliyor.';
+
+  @override
+  String get profileMenu => 'Menü';
+
+  @override
+  String get profileMenuDeveloper => 'Geliştirici ekranı';
+
+  @override
+  String get profileStatScore => 'Etkileşim Puanı';
+
+  @override
+  String get profileStatPosts => 'Gönderi';
+
+  @override
+  String get profileStatNetwork => 'Network';
+
+  @override
+  String get profileTabPosts => 'Gönderiler';
+
+  @override
+  String get profileTabVideos => 'Videolar';
+
+  @override
+  String get profileTabTagged => 'Etiketlenenler';
+
+  @override
+  String get profilePostsEmptyTitle => 'Henüz gönderi yok';
+
+  @override
+  String get profilePostsEmptyBody =>
+      'Paylaştığın fotoğraf ve yazılar burada görünecek.';
+
+  @override
+  String get profileVideosEmptyTitle => 'Henüz video yok';
+
+  @override
+  String get profileVideosEmptyBody => 'Paylaştığın videolar burada görünecek.';
+
+  @override
+  String get profileTaggedEmptyTitle => 'Etiketlenen gönderiler';
+
+  @override
+  String get profileTaggedEmptyBody =>
+      'Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek.';
 }

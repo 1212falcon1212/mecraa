@@ -8,6 +8,7 @@ import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/health/domain/health_status.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import 'support/fakes.dart';
 
@@ -24,20 +25,30 @@ class _FakeHealthRepository implements HealthRepository {
   }
 }
 
-Future<void> _pumpApp(WidgetTester tester, HealthRepository repository) {
-  return tester.pumpWidget(
+/// Opens the developer screen, which sits behind sign-in in the profile
+/// menu. The last frames are pumped by hand because the screen may show a
+/// spinner that never settles.
+Future<void> _pumpApp(WidgetTester tester, HealthRepository repository) async {
+  final store = InMemorySessionStore(testSession);
+  await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        // The health screen sits behind sign-in.
-        sessionStoreProvider.overrideWithValue(
-          InMemorySessionStore(testSession),
-        ),
+        sessionStoreProvider.overrideWithValue(store),
         healthRepositoryProvider.overrideWithValue(repository),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
+        profileRepositoryProvider.overrideWithValue(
+          FakeProfileRepository(store),
+        ),
       ],
       child: const MecraaApp(),
     ),
   );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Menü'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Geliştirici ekranı'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 }
 
 void main() {

@@ -36,6 +36,16 @@ export class User {
   @Column({ type: 'varchar', length: 16, default: 'active' })
   status: UserStatus;
 
+  /** Lower case, unique. Null until the user has set up their profile. */
+  @Column({ type: 'varchar', length: 30, nullable: true, unique: true })
+  username: string | null;
+
+  @Column({ name: 'display_name', type: 'varchar', length: 50, nullable: true })
+  displayName: string | null;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  bio: string | null;
+
   /**
    * The district the user was last seen in. Only the district is kept; the
    * coordinates it was resolved from are never stored.

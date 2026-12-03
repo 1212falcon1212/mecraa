@@ -172,7 +172,9 @@ describe('Geo (e2e)', () => {
       );
       expect(columns.map((c) => c.column_name).sort()).toEqual([
         'account_type',
+        'bio',
         'created_at',
+        'display_name',
         'district_id',
         'district_source',
         'district_updated_at',
@@ -180,6 +182,7 @@ describe('Geo (e2e)', () => {
         'phone',
         'status',
         'updated_at',
+        'username',
       ]);
 
       const rows: { row: string; source: string }[] = await dataSource.query(

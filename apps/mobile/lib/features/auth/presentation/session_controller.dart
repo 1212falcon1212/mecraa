@@ -28,6 +28,18 @@ class SessionController extends AsyncNotifier<AuthUser?> {
     state = AsyncData(updated.user);
   }
 
+  /// Records the profile fields of [fresh], a copy of the user the API just
+  /// returned. The district is left alone: it has its own refresh, and a
+  /// profile response that was already on its way must not undo it.
+  Future<void> setProfile(AuthUser fresh) async {
+    final store = ref.read(sessionStoreProvider);
+    final session = await store.read();
+    if (session == null || session.user.id != fresh.id) return;
+    final updated = session.withUser(session.user.withProfileOf(fresh));
+    await store.write(updated);
+    state = AsyncData(updated.user);
+  }
+
   /// Signs out on this device. The server-side session is closed on a
   /// best-effort basis: if the API cannot be reached the user is still
   /// signed out locally and the server session lapses on its own.

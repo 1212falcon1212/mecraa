@@ -11,10 +11,19 @@ import '../../features/component_gallery/presentation/component_gallery_screen.d
 import '../../features/health/presentation/health_screen.dart';
 import '../../features/location/presentation/district_picker_screen.dart';
 import '../../features/location/presentation/location_screen.dart';
+import '../../features/profile/presentation/edit_profile_screen.dart';
+import '../../features/profile/presentation/my_profile_screen.dart';
+import '../../features/profile/presentation/profile_setup_screen.dart';
 import '../../features/theme_preview/presentation/theme_preview_screen.dart';
 
 abstract final class AppRoutes {
-  static const String health = '/';
+  /// Where a signed-in user with a complete profile lands.
+  static const String home = '/';
+  static const String profileSetup = '/profile/setup';
+  static const String profileEdit = '/profile/edit';
+
+  /// Developer screen (API health, theme and component previews).
+  static const String health = '/dev';
   static const String splash = '/splash';
   static const String login = '/login';
   static const String loginCode = '/login/code';
@@ -30,7 +39,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionControllerProvider, (_, _) => sessionChanges.value++);
 
   final router = GoRouter(
-    initialLocation: AppRoutes.health,
+    initialLocation: AppRoutes.home,
     refreshListenable: sessionChanges,
     redirect: (context, state) {
       final session = ref.read(sessionControllerProvider);
@@ -53,8 +62,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (!hasDistrict) {
         return onLocation ? null : AppRoutes.location;
       }
-      if (onSignIn || onLocation || location == AppRoutes.splash) {
-        return AppRoutes.health;
+
+      // Then a username, which the rest of the app shows and links to.
+      final hasProfile = session.value?.username != null;
+      final onSetup = location == AppRoutes.profileSetup;
+      if (!hasProfile) {
+        return onSetup ? null : AppRoutes.profileSetup;
+      }
+      if (onSignIn || onLocation || onSetup || location == AppRoutes.splash) {
+        return AppRoutes.home;
       }
       return null;
     },
@@ -82,6 +98,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.locationPick,
         builder: (context, state) => const DistrictPickerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileSetup,
+        builder: (context, state) => const ProfileSetupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const MyProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileEdit,
+        builder: (context, state) => const EditProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.health,

@@ -11,6 +11,7 @@ import 'package:mecraa/features/auth/domain/auth_failure.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import '../../support/fakes.dart';
 
@@ -26,6 +27,9 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
           locationServiceProvider.overrideWithValue(FakeLocationService()),
+          profileRepositoryProvider.overrideWithValue(
+            FakeProfileRepository(store),
+          ),
         ],
         child: const MecraaApp(),
       ),
@@ -49,7 +53,7 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('Telefon numaranla devam et'), findsOneWidget);
-      expect(find.text('Sistem durumu'), findsNothing);
+      expect(find.text('Profili düzenle'), findsNothing);
     });
 
     testWidgets('stored session: opens the app without signing in', (
@@ -58,8 +62,8 @@ void main() {
       store.session = testSession;
       await pumpApp(tester);
 
-      expect(find.text('Sistem durumu'), findsOneWidget);
-      expect(find.text('Oturum: +90 532 123 45 67'), findsOneWidget);
+      expect(find.text('Profili düzenle'), findsOneWidget);
+      expect(find.text('sahin.k'), findsOneWidget);
       expect(auth.requestedPhones, isEmpty);
     });
   });
@@ -172,7 +176,7 @@ void main() {
 
       expect(auth.verifiedCodes, ['123456']);
       expect(store.session?.tokens.refreshToken, 'refresh-1');
-      expect(find.text('Sistem durumu'), findsOneWidget);
+      expect(find.text('Profili düzenle'), findsOneWidget);
       expect(find.text('Doğrulama kodunu gir'), findsNothing);
     });
 
@@ -258,7 +262,9 @@ void main() {
       store.session = testSession;
       await pumpApp(tester);
 
-      await tester.tap(find.byTooltip('Çıkış yap'));
+      await tester.tap(find.byTooltip('Menü'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Çıkış yap'));
       await tester.pumpAndSettle();
 
       expect(auth.logoutCalls, 1);
@@ -273,7 +279,9 @@ void main() {
       auth.onLogout = () => Future.error(Exception('offline'));
       await pumpApp(tester);
 
-      await tester.tap(find.byTooltip('Çıkış yap'));
+      await tester.tap(find.byTooltip('Menü'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Çıkış yap'));
       await tester.pumpAndSettle();
 
       expect(store.session, isNull);

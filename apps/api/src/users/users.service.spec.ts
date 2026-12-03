@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import type { Repository } from 'typeorm';
+import { QueryFailedError, type Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import type { GeoService } from '../geo/geo.service.js';
 import type { User } from './user.entity.js';
@@ -94,5 +94,103 @@ describe('UsersService.setDistrict', () => {
       'district_input_invalid',
     );
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsersService profile', () => {
+  const update = vi.fn();
+  const findOneBy = vi.fn();
+  const findOneByOrFail = vi.fn();
+  const service = new UsersService(
+    { update, findOneBy, findOneByOrFail } as unknown as Repository<User>,
+    {} as GeoService,
+  );
+
+  beforeEach(() => vi.resetAllMocks());
+
+  async function errorBody(promise: Promise<unknown>) {
+    const error = await promise.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HttpException);
+    const http = error as HttpException;
+    return {
+      status: http.getStatus(),
+      code: (http.getResponse() as { code: string }).code,
+    };
+  }
+
+  it('changes only the fields that were sent', async () => {
+    await service.updateProfile('user-1', { displayName: 'Kerem Deniz' });
+
+    expect(update).toHaveBeenCalledWith(
+      { id: 'user-1' },
+      { displayName: 'Kerem Deniz' },
+    );
+  });
+
+  it('clears the bio when it is sent empty', async () => {
+    await service.updateProfile('user-1', { bio: '' });
+
+    expect(update).toHaveBeenCalledWith({ id: 'user-1' }, { bio: null });
+  });
+
+  it('does not touch the database when nothing was sent', async () => {
+    await service.updateProfile('user-1', {});
+
+    expect(update).not.toHaveBeenCalled();
+    expect(findOneByOrFail).toHaveBeenCalledWith({ id: 'user-1' });
+  });
+
+  it('rejects a reserved username', async () => {
+    expect(
+      await errorBody(service.updateProfile('user-1', { username: 'mecraa' })),
+    ).toEqual({ status: 400, code: 'username_reserved' });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('reports a username another user holds as taken', async () => {
+    update.mockRejectedValue(
+      new QueryFailedError(
+        'UPDATE',
+        [],
+        Object.assign(new Error(), { code: '23505' }),
+      ),
+    );
+
+    expect(
+      await errorBody(service.updateProfile('user-1', { username: 'kerem' })),
+    ).toEqual({ status: 409, code: 'username_taken' });
+  });
+
+  describe('checkUsername', () => {
+    it('is available when nobody holds it', async () => {
+      findOneBy.mockResolvedValue(null);
+
+      await expect(service.checkUsername('user-1', 'kerem')).resolves.toEqual({
+        username: 'kerem',
+        available: true,
+      });
+    });
+
+    it('is available to the user who already holds it', async () => {
+      findOneBy.mockResolvedValue({ id: 'user-1' });
+
+      expect((await service.checkUsername('user-1', 'kerem')).available).toBe(
+        true,
+      );
+    });
+
+    it.each([
+      ['invalid', 'ab', null],
+      ['reserved', 'admin', null],
+      ['taken', 'kerem', { id: 'user-2' }],
+    ])('reports %s', async (reason, username, owner) => {
+      findOneBy.mockResolvedValue(owner);
+
+      await expect(service.checkUsername('user-1', username)).resolves.toEqual({
+        username,
+        available: false,
+        reason,
+      });
+    });
   });
 });

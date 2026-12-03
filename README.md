@@ -90,7 +90,7 @@ flutter pub get
 flutter run
 ```
 
-Uygulama açılışta API'nin `/health` ucunu çağırır ve sonucu gösterir. Varsayılan API adresi `http://localhost:3100`'dür (iOS simülatörü için doğru). Diğer durumlar:
+Giriş, ilçe ve profil oluşturma adımlarından sonra uygulama Profilim ekranını açar. API'nin `/health` sonucunu, temayı ve ortak bileşenleri gösteren geliştirici ekranı debug derlemede profil menüsünden açılır. Varsayılan API adresi `http://localhost:3100`'dür (iOS simülatörü için doğru). Diğer durumlar:
 
 ```bash
 # Android emülatörü

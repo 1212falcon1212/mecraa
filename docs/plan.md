@@ -151,7 +151,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 - [x] Telefonla kayıt, SMS doğrulama, oturum (erişim ve yenileme belirteci)
 - [x] Konum izni, GPS'ten ilçe bulma, ilçe verisinin yüklenmesi
-- [ ] Kendi profilim ve profil düzenleme
+- [x] Kendi profilim ve profil düzenleme
 - [ ] Başka kullanıcının profili
 
 **Bitiş ölçütü:** Yeni kullanıcı kayıt olur, ilçesi doğru görünür, profilini düzenler.

@@ -1,0 +1,65 @@
+import '../../auth/domain/auth_models.dart';
+
+/// Counters shown on a profile.
+class ProfileStats {
+  const ProfileStats({
+    required this.engagementScore,
+    required this.postCount,
+    required this.networkCount,
+  });
+
+  factory ProfileStats.fromJson(Map<String, dynamic> json) {
+    return ProfileStats(
+      engagementScore: (json['engagementScore'] as num).toInt(),
+      postCount: (json['postCount'] as num).toInt(),
+      networkCount: (json['networkCount'] as num).toInt(),
+    );
+  }
+
+  static const ProfileStats zero = ProfileStats(
+    engagementScore: 0,
+    postCount: 0,
+    networkCount: 0,
+  );
+
+  final int engagementScore;
+  final int postCount;
+  final int networkCount;
+}
+
+/// The signed-in user's profile as the API returns it.
+class MyProfile {
+  const MyProfile({required this.user, required this.stats});
+
+  factory MyProfile.fromJson(Map<String, dynamic> json) {
+    return MyProfile(
+      user: AuthUser.fromJson(json),
+      stats: ProfileStats.fromJson(json['stats'] as Map<String, dynamic>),
+    );
+  }
+
+  final AuthUser user;
+  final ProfileStats stats;
+}
+
+enum UsernameStatus { available, invalid, reserved, taken }
+
+/// Client-side copy of the username rules (see `username.ts` on the
+/// backend), so obvious mistakes are caught before asking the API.
+abstract final class UsernameRules {
+  static const int minLength = 3;
+  static const int maxLength = 30;
+
+  static final RegExp _pattern = RegExp(
+    r'^(?!\.)(?!.*\.\.)[a-z0-9._]{3,30}(?<!\.)$',
+  );
+
+  static String normalize(String input) => input.trim().toLowerCase();
+
+  static bool isValid(String username) => _pattern.hasMatch(username);
+}
+
+abstract final class ProfileLimits {
+  static const int displayNameMaxLength = 50;
+  static const int bioMaxLength = 150;
+}

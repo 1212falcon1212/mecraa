@@ -6,6 +6,8 @@ import 'package:mecraa/features/health/domain/health_status.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
+import 'package:mecraa/features/profile/data/profile_repository.dart';
+import 'package:mecraa/features/profile/domain/profile.dart';
 
 const kadikoy = District(
   id: 7,
@@ -25,7 +27,23 @@ const testUser = AuthUser(
   id: 'user-1',
   phone: '+905321234567',
   accountType: 'individual',
+  username: 'sahin.k',
+  displayName: 'Şahin Kaya',
+  bio: 'Kadıköy sokaklarında.',
   district: kadikoy,
+);
+
+/// Has a district but has not set up a profile yet.
+const profilelessUser = AuthUser(
+  id: 'user-1',
+  phone: '+905321234567',
+  accountType: 'individual',
+  district: kadikoy,
+);
+
+const profilelessSession = StoredSession(
+  tokens: AuthTokens(accessToken: 'access-1', refreshToken: 'refresh-1'),
+  user: profilelessUser,
 );
 
 /// Freshly signed up: the district has not been determined yet.
@@ -168,5 +186,62 @@ class FakeDistrictRepository implements DistrictRepository {
   @override
   Future<List<District>> districts(int provinceCode) {
     return Future.value(provinceCode == 34 ? const [kadikoy, uskudar] : []);
+  }
+}
+
+/// Behaves like the API for the user held in [store]: reads return that
+/// user, and updates are applied to a copy of it.
+class FakeProfileRepository implements ProfileRepository {
+  FakeProfileRepository(this.store);
+
+  final InMemorySessionStore store;
+
+  ProfileStats stats = ProfileStats.zero;
+  Future<MyProfile> Function()? onFetchMine;
+  Future<UsernameStatus> Function(String username)? onCheckUsername;
+
+  /// Thrown by the next [update] calls when set.
+  Object? updateError;
+
+  int fetchCalls = 0;
+  final List<String> checkedUsernames = [];
+  final List<({String? username, String? displayName, String? bio})> updates =
+      [];
+
+  @override
+  Future<MyProfile> fetchMine() {
+    fetchCalls++;
+    return onFetchMine?.call() ??
+        Future.value(MyProfile(user: store.session!.user, stats: stats));
+  }
+
+  @override
+  Future<MyProfile> update({
+    String? username,
+    String? displayName,
+    String? bio,
+  }) async {
+    updates.add((username: username, displayName: displayName, bio: bio));
+    if (updateError case final error?) throw error;
+    final user = store.session!.user;
+    return MyProfile(
+      user: AuthUser(
+        id: user.id,
+        phone: user.phone,
+        accountType: user.accountType,
+        username: username ?? user.username,
+        displayName: displayName ?? user.displayName,
+        bio: bio == null ? user.bio : (bio.isEmpty ? null : bio),
+        district: user.district,
+      ),
+      stats: stats,
+    );
+  }
+
+  @override
+  Future<UsernameStatus> checkUsername(String username) {
+    checkedUsernames.add(username);
+    return onCheckUsername?.call(username) ??
+        Future.value(UsernameStatus.available);
   }
 }

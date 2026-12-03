@@ -203,7 +203,11 @@ describe('Auth (e2e)', () => {
         id: expect.any(String),
         phone,
         accountType: 'individual',
+        username: null,
+        displayName: null,
+        bio: null,
         district: null,
+        stats: { engagementScore: 0, postCount: 0, networkCount: 0 },
       });
       expect(first.accessTokenExpiresInSeconds).toBeGreaterThan(0);
 

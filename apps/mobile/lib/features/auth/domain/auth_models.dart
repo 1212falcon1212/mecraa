@@ -6,6 +6,9 @@ class AuthUser {
     required this.id,
     required this.phone,
     required this.accountType,
+    this.username,
+    this.displayName,
+    this.bio,
     this.district,
   });
 
@@ -14,6 +17,9 @@ class AuthUser {
       id: json['id'] as String,
       phone: json['phone'] as String,
       accountType: json['accountType'] as String,
+      username: json['username'] as String?,
+      displayName: json['displayName'] as String?,
+      bio: json['bio'] as String?,
       district: switch (json['district']) {
         final Map<String, dynamic> district => District.fromJson(district),
         _ => null,
@@ -29,6 +35,11 @@ class AuthUser {
   /// `individual` or `corporate`.
   final String accountType;
 
+  /// Null until the user has set up their profile.
+  final String? username;
+  final String? displayName;
+  final String? bio;
+
   /// Null until the user's district has been determined.
   final District? district;
 
@@ -36,6 +47,20 @@ class AuthUser {
     id: id,
     phone: phone,
     accountType: accountType,
+    username: username,
+    displayName: displayName,
+    bio: bio,
+    district: district,
+  );
+
+  /// This user with the username, display name and bio of [other].
+  AuthUser withProfileOf(AuthUser other) => AuthUser(
+    id: id,
+    phone: phone,
+    accountType: accountType,
+    username: other.username,
+    displayName: other.displayName,
+    bio: other.bio,
     district: district,
   );
 
@@ -43,6 +68,9 @@ class AuthUser {
     'id': id,
     'phone': phone,
     'accountType': accountType,
+    'username': username,
+    'displayName': displayName,
+    'bio': bio,
     'district': district?.toJson(),
   };
 }

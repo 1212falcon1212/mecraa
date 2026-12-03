@@ -12,6 +12,7 @@ import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
 import 'package:mecraa/features/location/domain/location_failure.dart';
+import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import '../../support/fakes.dart';
 
@@ -31,6 +32,9 @@ void main() {
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
           locationServiceProvider.overrideWithValue(location),
           districtRepositoryProvider.overrideWithValue(districts),
+          profileRepositoryProvider.overrideWithValue(
+            FakeProfileRepository(store),
+          ),
         ],
         child: const MecraaApp(),
       ),
@@ -56,7 +60,7 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('Hangi ilçedesin?'), findsOneWidget);
-      expect(find.text('Sistem durumu'), findsNothing);
+      expect(find.text('Profili düzenle'), findsNothing);
       expect(
         find.text('İlçe sınırları © OpenStreetMap katkıcıları'),
         findsOneWidget,
@@ -81,8 +85,8 @@ void main() {
       await tester.tap(find.text('Devam et'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sistem durumu'), findsOneWidget);
-      expect(find.text('İlçe: Kadıköy, İstanbul'), findsOneWidget);
+      // A new user sets up a profile next.
+      expect(find.text('Profilini oluştur'), findsOneWidget);
       expect(store.session?.user.district?.id, kadikoy.id);
       expect(store.session?.tokens.accessToken, 'access-1');
     });
@@ -238,7 +242,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(districts.manualIds, [uskudar.id]);
-      expect(find.text('İlçe: Üsküdar, İstanbul'), findsOneWidget);
+      expect(find.text('Profilini oluştur'), findsOneWidget);
       expect(store.session?.user.district?.id, uskudar.id);
       // The device position was never read.
       expect(location.askedPermission, isEmpty);
@@ -304,7 +308,7 @@ void main() {
       await pumpApp(tester);
 
       expect(location.askedPermission, [false]);
-      expect(find.text('İlçe: Üsküdar, İstanbul'), findsOneWidget);
+      expect(find.text('Üsküdar, İstanbul'), findsOneWidget);
       expect(store.session?.user.district?.id, uskudar.id);
     });
 
@@ -326,7 +330,7 @@ void main() {
       await pumpApp(tester);
 
       expect(districts.positions, isEmpty);
-      expect(find.text('İlçe: Kadıköy, İstanbul'), findsOneWidget);
+      expect(find.text('Kadıköy, İstanbul'), findsOneWidget);
     });
 
     testWidgets('keeps the district when the refresh fails', (tester) async {
@@ -334,8 +338,8 @@ void main() {
           throw const LocationFailure(LocationFailureCode.unsupported);
       await pumpApp(tester);
 
-      expect(find.text('İlçe: Kadıköy, İstanbul'), findsOneWidget);
-      expect(find.text('Sistem durumu'), findsOneWidget);
+      expect(find.text('Kadıköy, İstanbul'), findsOneWidget);
+      expect(find.text('Profili düzenle'), findsOneWidget);
     });
   });
 }
