@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/config/env.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/health_status.dart';
@@ -16,11 +18,20 @@ class HealthScreen extends ConsumerWidget {
     final health = ref.watch(healthStatusProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthTitle)),
+      appBar: AppBar(
+        title: Text(l10n.healthTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.healthOpenThemePreview,
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: () => context.push(AppRoutes.themePreview),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.pageMargin),
             child: switch (health) {
               AsyncData(:final value) => _HealthResult(status: value),
               AsyncError() => _HealthMessage(
@@ -46,7 +57,7 @@ class _HealthLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.md,
+      spacing: AppSpacing.lg,
       children: [const CircularProgressIndicator(), Text(label)],
     );
   }

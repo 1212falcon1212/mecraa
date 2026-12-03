@@ -16,5 +16,20 @@
       }
     }
   },
-  "healthRetry": "Yeniden dene"
+  "healthRetry": "Yeniden dene",
+  "healthOpenThemePreview": "Tema önizlemesi",
+  "themePreviewTitle": "Tema önizlemesi",
+  "themePreviewColors": "Renkler",
+  "themePreviewAccents": "Dekoratif vurgular",
+  "themePreviewTypography": "Yazı stilleri",
+  "themePreviewSpacing": "Boşluklar",
+  "themePreviewRadius": "Köşe yarıçapları",
+  "themePreviewControls": "Temel denetimler",
+  "themePreviewSampleText": "Kadıköy'de bugün neler oluyor?",
+  "themePreviewSampleCounter": "1.248 beğeni · 18 dk",
+  "themePreviewPrimaryAction": "Paylaş",
+  "themePreviewSecondaryAction": "Kaydet",
+  "themePreviewTextAction": "Vazgeç",
+  "themePreviewInputHint": "Bir şeyler yaz…",
+  "themePreviewCardBody": "Kartlar gölgeyle değil, ton katmanı ve ince çizgiyle ayrılır."
 }

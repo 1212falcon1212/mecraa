@@ -64,6 +64,18 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # Variable fonts (SIL OFL); licence files sit next to them.
+  fonts:
+    - family: Wix Madefor Display
+      fonts:
+        - asset: assets/fonts/WixMadeforDisplay.ttf
+    - family: Instrument Sans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+    - family: Source Code Pro
+      fonts:
+        - asset: assets/fonts/SourceCodePro.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

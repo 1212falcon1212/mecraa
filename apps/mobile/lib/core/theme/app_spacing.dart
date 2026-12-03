@@ -1,11 +1,25 @@
-/// Spacing scale on the design system's 4/8 rhythm.
-///
-/// Placeholder until the full Azurea theme lands; screens must take spacing
-/// from here instead of writing literal values.
+/// Azurea Social spacing scale on a 4/8 rhythm
+/// (design/azurea_social_design_system.md). Screens take spacing from here
+/// instead of writing literal values.
 abstract final class AppSpacing {
+  /// `gutter-xs`
   static const double xs = 4;
+
+  /// `gutter-sm`
   static const double sm = 8;
-  static const double md = 16;
-  static const double lg = 24;
-  static const double xl = 32;
+
+  /// `gutter-md`
+  static const double md = 12;
+
+  /// `gutter-lg`
+  static const double lg = 16;
+
+  /// `gutter-xl`
+  static const double xl = 24;
+
+  /// `section`: vertical gap between page sections.
+  static const double section = 32;
+
+  /// `page-margin`: horizontal page padding.
+  static const double pageMargin = 16;
 }

@@ -153,6 +153,96 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yeniden dene'**
   String get healthRetry;
+
+  /// No description provided for @healthOpenThemePreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema önizlemesi'**
+  String get healthOpenThemePreview;
+
+  /// No description provided for @themePreviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema önizlemesi'**
+  String get themePreviewTitle;
+
+  /// No description provided for @themePreviewColors.
+  ///
+  /// In tr, this message translates to:
+  /// **'Renkler'**
+  String get themePreviewColors;
+
+  /// No description provided for @themePreviewAccents.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dekoratif vurgular'**
+  String get themePreviewAccents;
+
+  /// No description provided for @themePreviewTypography.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazı stilleri'**
+  String get themePreviewTypography;
+
+  /// No description provided for @themePreviewSpacing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boşluklar'**
+  String get themePreviewSpacing;
+
+  /// No description provided for @themePreviewRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köşe yarıçapları'**
+  String get themePreviewRadius;
+
+  /// No description provided for @themePreviewControls.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temel denetimler'**
+  String get themePreviewControls;
+
+  /// No description provided for @themePreviewSampleText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadıköy\'de bugün neler oluyor?'**
+  String get themePreviewSampleText;
+
+  /// No description provided for @themePreviewSampleCounter.
+  ///
+  /// In tr, this message translates to:
+  /// **'1.248 beğeni · 18 dk'**
+  String get themePreviewSampleCounter;
+
+  /// No description provided for @themePreviewPrimaryAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get themePreviewPrimaryAction;
+
+  /// No description provided for @themePreviewSecondaryAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get themePreviewSecondaryAction;
+
+  /// No description provided for @themePreviewTextAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get themePreviewTextAction;
+
+  /// No description provided for @themePreviewInputHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler yaz…'**
+  String get themePreviewInputHint;
+
+  /// No description provided for @themePreviewCardBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartlar gölgeyle değil, ton katmanı ve ince çizgiyle ayrılır.'**
+  String get themePreviewCardBody;
 }
 
 class _AppLocalizationsDelegate
