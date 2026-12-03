@@ -257,4 +257,98 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gallerySampleCreate => 'Oluştur';
+
+  @override
+  String get authPhoneTitle => 'Telefon numaranla devam et';
+
+  @override
+  String get authPhoneBody =>
+      'Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz. Hesabın yoksa otomatik oluşturulur.';
+
+  @override
+  String get authPhoneLabel => 'Telefon numarası';
+
+  @override
+  String get authPhoneHint => '5XX XXX XX XX';
+
+  @override
+  String get authPhoneInvalid => 'Geçerli bir cep telefonu numarası gir.';
+
+  @override
+  String get authSendCode => 'Kod gönder';
+
+  @override
+  String get authCodeTitle => 'Doğrulama kodunu gir';
+
+  @override
+  String authCodeBody(String phone) {
+    return '$phone numarasına gönderdiğimiz 6 haneli kodu gir.';
+  }
+
+  @override
+  String get authCodeLabel => 'Doğrulama kodu';
+
+  @override
+  String get authVerify => 'Doğrula';
+
+  @override
+  String get authResend => 'Kodu yeniden gönder';
+
+  @override
+  String authResendIn(String time) {
+    return 'Yeniden gönder ($time)';
+  }
+
+  @override
+  String get authChangeNumber => 'Numarayı değiştir';
+
+  @override
+  String get authCodeSent => 'Yeni kod gönderildi.';
+
+  @override
+  String authErrorCodeInvalid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kod hatalı. $count deneme hakkın kaldı.',
+      zero: 'Kod hatalı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authErrorCodeExpired => 'Kodun süresi doldu. Yeni bir kod iste.';
+
+  @override
+  String get authErrorAttempts =>
+      'Çok fazla hatalı deneme yapıldı. Yeni bir kod iste.';
+
+  @override
+  String get authErrorResendTooSoon =>
+      'Az önce bir kod gönderildi. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Bu numara için çok fazla kod istendi. Daha sonra tekrar dene.';
+
+  @override
+  String get authErrorSms => 'SMS gönderilemedi. Biraz sonra tekrar dene.';
+
+  @override
+  String get authErrorSuspended => 'Bu hesap askıya alınmış.';
+
+  @override
+  String get authErrorNetwork =>
+      'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get authErrorUnknown => 'Bir şeyler ters gitti. Tekrar dene.';
+
+  @override
+  String get authLogout => 'Çıkış yap';
+
+  @override
+  String authSignedInAs(String phone) {
+    return 'Oturum: $phone';
+  }
 }

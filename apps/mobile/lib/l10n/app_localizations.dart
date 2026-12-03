@@ -555,6 +555,156 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Oluştur'**
   String get gallerySampleCreate;
+
+  /// No description provided for @authPhoneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon numaranla devam et'**
+  String get authPhoneTitle;
+
+  /// No description provided for @authPhoneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz. Hesabın yoksa otomatik oluşturulur.'**
+  String get authPhoneBody;
+
+  /// No description provided for @authPhoneLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon numarası'**
+  String get authPhoneLabel;
+
+  /// No description provided for @authPhoneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'5XX XXX XX XX'**
+  String get authPhoneHint;
+
+  /// No description provided for @authPhoneInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir cep telefonu numarası gir.'**
+  String get authPhoneInvalid;
+
+  /// No description provided for @authSendCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod gönder'**
+  String get authSendCode;
+
+  /// No description provided for @authCodeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kodunu gir'**
+  String get authCodeTitle;
+
+  /// No description provided for @authCodeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{phone} numarasına gönderdiğimiz 6 haneli kodu gir.'**
+  String authCodeBody(String phone);
+
+  /// No description provided for @authCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kodu'**
+  String get authCodeLabel;
+
+  /// No description provided for @authVerify.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrula'**
+  String get authVerify;
+
+  /// No description provided for @authResend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu yeniden gönder'**
+  String get authResend;
+
+  /// No description provided for @authResendIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden gönder ({time})'**
+  String authResendIn(String time);
+
+  /// No description provided for @authChangeNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Numarayı değiştir'**
+  String get authChangeNumber;
+
+  /// No description provided for @authCodeSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod gönderildi.'**
+  String get authCodeSent;
+
+  /// No description provided for @authErrorCodeInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Kod hatalı.} other{Kod hatalı. {count} deneme hakkın kaldı.}}'**
+  String authErrorCodeInvalid(int count);
+
+  /// No description provided for @authErrorCodeExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodun süresi doldu. Yeni bir kod iste.'**
+  String get authErrorCodeExpired;
+
+  /// No description provided for @authErrorAttempts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla hatalı deneme yapıldı. Yeni bir kod iste.'**
+  String get authErrorAttempts;
+
+  /// No description provided for @authErrorResendTooSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Az önce bir kod gönderildi. Biraz bekleyip tekrar dene.'**
+  String get authErrorResendTooSoon;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu numara için çok fazla kod istendi. Daha sonra tekrar dene.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorSms.
+  ///
+  /// In tr, this message translates to:
+  /// **'SMS gönderilemedi. Biraz sonra tekrar dene.'**
+  String get authErrorSms;
+
+  /// No description provided for @authErrorSuspended.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap askıya alınmış.'**
+  String get authErrorSuspended;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Tekrar dene.'**
+  String get authErrorUnknown;
+
+  /// No description provided for @authLogout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get authLogout;
+
+  /// No description provided for @authSignedInAs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum: {phone}'**
+  String authSignedInAs(String phone);
 }
 
 class _AppLocalizationsDelegate

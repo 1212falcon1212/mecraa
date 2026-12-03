@@ -7,6 +7,7 @@ import {
   IsString,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -42,6 +43,35 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   POSTGRES_DB: string;
+
+  /** Signs access tokens and keys the hash of verification codes. */
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET: string;
+
+  @IsInt()
+  @Min(60)
+  ACCESS_TOKEN_TTL_SECONDS: number = 900;
+
+  @IsInt()
+  @Min(1)
+  REFRESH_TOKEN_TTL_DAYS: number = 30;
+
+  @IsInt()
+  @Min(30)
+  OTP_TTL_SECONDS: number = 180;
+
+  @IsInt()
+  @Min(1)
+  OTP_MAX_ATTEMPTS: number = 5;
+
+  @IsInt()
+  @Min(0)
+  OTP_RESEND_INTERVAL_SECONDS: number = 60;
+
+  @IsInt()
+  @Min(1)
+  OTP_MAX_PER_HOUR: number = 5;
 }
 
 /** Validates raw environment values at startup and fails fast on bad config. */

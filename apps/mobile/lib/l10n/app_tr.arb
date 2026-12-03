@@ -104,5 +104,58 @@
   },
   "gallerySampleNotifications": "Bildirimler",
   "gallerySampleSearch": "Ara",
-  "gallerySampleCreate": "Oluştur"
+  "gallerySampleCreate": "Oluştur",
+  "authPhoneTitle": "Telefon numaranla devam et",
+  "authPhoneBody": "Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz. Hesabın yoksa otomatik oluşturulur.",
+  "authPhoneLabel": "Telefon numarası",
+  "authPhoneHint": "5XX XXX XX XX",
+  "authPhoneInvalid": "Geçerli bir cep telefonu numarası gir.",
+  "authSendCode": "Kod gönder",
+  "authCodeTitle": "Doğrulama kodunu gir",
+  "authCodeBody": "{phone} numarasına gönderdiğimiz 6 haneli kodu gir.",
+  "@authCodeBody": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "authCodeLabel": "Doğrulama kodu",
+  "authVerify": "Doğrula",
+  "authResend": "Kodu yeniden gönder",
+  "authResendIn": "Yeniden gönder ({time})",
+  "@authResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authChangeNumber": "Numarayı değiştir",
+  "authCodeSent": "Yeni kod gönderildi.",
+  "authErrorCodeInvalid": "{count, plural, =0{Kod hatalı.} other{Kod hatalı. {count} deneme hakkın kaldı.}}",
+  "@authErrorCodeInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authErrorCodeExpired": "Kodun süresi doldu. Yeni bir kod iste.",
+  "authErrorAttempts": "Çok fazla hatalı deneme yapıldı. Yeni bir kod iste.",
+  "authErrorResendTooSoon": "Az önce bir kod gönderildi. Biraz bekleyip tekrar dene.",
+  "authErrorRateLimited": "Bu numara için çok fazla kod istendi. Daha sonra tekrar dene.",
+  "authErrorSms": "SMS gönderilemedi. Biraz sonra tekrar dene.",
+  "authErrorSuspended": "Bu hesap askıya alınmış.",
+  "authErrorNetwork": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "authErrorUnknown": "Bir şeyler ters gitti. Tekrar dene.",
+  "authLogout": "Çıkış yap",
+  "authSignedInAs": "Oturum: {phone}",
+  "@authSignedInAs": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  }
 }

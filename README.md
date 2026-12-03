@@ -61,6 +61,16 @@ curl -i http://localhost:3100/health
 
 `200 {"status":"ok","database":"up"}` dönmelidir.
 
+#### Giriş (geliştirme)
+
+Giriş telefon numarası ve SMS koduyla yapılır. Geliştirme ortamında gerçek SMS gönderilmez; kod API günlüğüne yazılır:
+
+```
+[SMS] [not sent] to +905XXXXXXXXX: Mecraa doğrulama kodunuz: 123456
+```
+
+Uygulamada numarayı gir, kodu `npm run start:dev` çıktısından oku. `JWT_SECRET` en az 32 karakter olmalıdır; `.env.example` içindeki değer yalnızca yerel geliştirme içindir. Kod ve oturum süreleri `.env` içindeki `OTP_*`, `ACCESS_TOKEN_TTL_SECONDS` ve `REFRESH_TOKEN_TTL_DAYS` ile değişir. `NODE_ENV=production` iken gerçek bir SMS sağlayıcı bağlı değilse API açılmaz.
+
 ### 4. Mobil
 
 ```bash

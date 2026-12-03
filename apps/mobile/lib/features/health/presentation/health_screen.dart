@@ -6,6 +6,8 @@ import '../../../core/config/env.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/domain/tr_phone.dart';
+import '../../auth/presentation/session_controller.dart';
 import '../domain/health_status.dart';
 import 'health_controller.dart';
 
@@ -30,6 +32,12 @@ class HealthScreen extends ConsumerWidget {
             tooltip: l10n.healthOpenThemePreview,
             icon: const Icon(Icons.palette_outlined),
             onPressed: () => context.push(AppRoutes.themePreview),
+          ),
+          IconButton(
+            tooltip: l10n.authLogout,
+            icon: const Icon(Icons.logout),
+            onPressed: () =>
+                ref.read(sessionControllerProvider.notifier).signOut(),
           ),
         ],
       ),
@@ -126,6 +134,12 @@ class _HealthMessage extends ConsumerWidget {
           style: theme.textTheme.bodySmall,
           textAlign: TextAlign.center,
         ),
+        if (ref.watch(sessionControllerProvider).value case final user?)
+          Text(
+            l10n.authSignedInAs(TrPhone.display(user.phone)),
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
         const SizedBox(height: AppSpacing.sm),
         FilledButton.tonalIcon(
           onPressed: () => ref.invalidate(healthStatusProvider),

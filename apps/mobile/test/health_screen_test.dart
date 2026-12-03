@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mecraa/app.dart';
+import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/health/domain/health_status.dart';
+
+import 'support/fakes.dart';
 
 class _FakeHealthRepository implements HealthRepository {
   _FakeHealthRepository(this._fetch);
@@ -23,7 +26,13 @@ class _FakeHealthRepository implements HealthRepository {
 Future<void> _pumpApp(WidgetTester tester, HealthRepository repository) {
   return tester.pumpWidget(
     ProviderScope(
-      overrides: [healthRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        // The health screen sits behind sign-in.
+        sessionStoreProvider.overrideWithValue(
+          InMemorySessionStore(testSession),
+        ),
+        healthRepositoryProvider.overrideWithValue(repository),
+      ],
       child: const MecraaApp(),
     ),
   );
