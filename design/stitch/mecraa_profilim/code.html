@@ -1,0 +1,823 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mecraa Profil — Azurea Minimal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'turquoise-accent': '#06B6D4',
+        'azure-accent': '#2563EB',
+        'primary-80': '#6CD3F7',
+        'primary-95': '#DDF4FF',
+        'secondary-95': '#EFEFFF',
+        'light-primary': '#00647C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#007F9D',
+        'light-on-primary-container': '#FAFDFF',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#894E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A86516',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#D9E4EA',
+        'light-on-surface-variant': '#3E484D',
+        'light-outline': '#6E797E',
+        'light-outline-variant': '#BDC8CE',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#6CD3F7',
+        'dark-primary': '#6CD3F7',
+        'dark-on-primary': '#003543',
+        'dark-primary-container': '#269DBE',
+        'dark-on-primary-container': '#00212B',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#FFB873',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#C98031',
+        'dark-on-tertiary-container': '#301800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#3E484D',
+        'dark-on-surface-variant': '#BDC8CE',
+        'dark-outline': '#879298',
+        'dark-outline-variant': '#3E484D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#006780',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface-container-lowest flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant/30 px-page-margin pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-sm">
+      <!-- Centered Brand & Location Label -->
+      <div class="flex justify-center">
+        <div class="inline-flex flex-col items-center gap-0.5">
+          <span data-design-text-token="label-md" class="font-headline text-label-md font-semibold text-light-on-surface tracking-tight whitespace-nowrap leading-tight">Mecraa</span>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-label-sm text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap leading-tight">Kadıköy, İstanbul</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 items-center">
+        <div class="flex items-center justify-self-start">
+          <!-- COMPONENT: button-icon -->
+          <a href="../mecraa-create-post/MecraaCreatePost.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Oluştur" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md">add_box</span>
+          </a>
+        </div>
+
+        <div class="inline-flex items-center justify-center gap-gutter-xs justify-self-center">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">
+            kerem.deniz
+          </span>
+          <span class="w-2 h-2 rounded-full bg-turquoise-accent" aria-hidden="true"></span>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-xs justify-self-end">
+          <!-- COMPONENT: button-icon -->
+          <a href="../mecraa-search/MecraaSearch.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Ara" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md">search</span>
+          </a>
+
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Ayarlar ve menü" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Profile Content -->
+    <main class="flex-1 pb-24 min-w-0 w-full">
+
+      <!-- Profile Hero -->
+      <section aria-label="Profil bilgileri" class="px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex items-start gap-gutter-lg">
+          <!-- Vertical Playing-Card Profile Avatar -->
+          <!-- COMPONENT: avatar-image -->
+          <div data-component-id="avatar-hero" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Kerem Deniz profil fotoğrafı" class="w-20 h-28 rounded-lg p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0">
+            <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU" alt="Kerem Deniz" class="w-full h-full rounded-sm object-cover">
+            </div>
+          </div>
+
+          <!-- Stats & Actions (Top & Bottom Aligned with Avatar) -->
+          <div class="flex-1 min-h-28 flex flex-col justify-between gap-gutter-sm">
+            <div class="grid grid-cols-3 gap-gutter-sm text-center">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary tabular-nums">840</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant leading-tight">Etkileşim Puanı</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">42</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Gönderi</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">1.840</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Network</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-[1fr_1fr_auto] gap-gutter-xs items-center">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-95 transition-transform transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Profili Düzenle</span>
+              </button>
+
+              <button type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant/30 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Profili Paylaş</span>
+              </button>
+
+              <button type="button" aria-label="Kişi önerileri" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant/30 hover:border-turquoise-accent hover:text-light-primary active:scale-95 transition-transform transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md">person_add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Kerem Deniz</h1>
+            <span class="material-symbols-outlined text-light-secondary text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Doğrulanmış hesap">verified</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty max-w-prose">
+            Görsel tasarım, minimal mimari ve kıyı fotoğrafçılığı. Gün ışığı ve sakin kadrajlar.
+          </p>
+          <a href="#portfolio" data-design-text-token="label-md" class="font-label text-label-md text-light-primary hover:underline self-start">
+            mecraa.co/keremdeniz
+          </a>
+        </div>
+      </section>
+
+      <!-- Story Highlights (Last 10 Stories, FIFO on 11th) -->
+      <section aria-label="Son Hikayeler" class="border-b border-light-outline-variant/30 py-gutter-md flex flex-col gap-gutter-sm">
+        <div class="px-page-margin flex items-center justify-between gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-xs" role="tablist" aria-label="Hikaye sekmeleri">
+            <button type="button" role="tab" aria-selected="true" data-story-view-tab="recent" class="px-gutter-md py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">Son Hikayeler</button>
+            <button type="button" role="tab" aria-selected="false" data-story-view-tab="archive" class="px-gutter-md py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change">Hikaye Arşivi</button>
+          </div>
+          <span data-design-text-token="mono-sm" data-story-count class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10/10</span>
+        </div>
+
+        <div data-story-rail class="flex items-start gap-gutter-md overflow-x-auto no-scrollbar px-page-margin">
+
+          <!-- Add Story -->
+          <div class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs">
+            <!-- COMPONENT: avatar-editable -->
+            <button type="button" data-add-story-btn data-component-id="highlight-add" data-component-type="avatar" data-component-variant="add" aria-label="Yeni hikaye ekle" class="relative w-16 h-24 rounded-lg border border-dashed border-light-primary/60 bg-light-surface-container-low shrink-0 flex items-center justify-center text-light-primary hover:bg-primary-95/50 active:scale-95 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-headline-md">add</span>
+            </button>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Yeni</span>
+          </div>
+
+          <!-- Story 1 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=0" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Ege hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt="Ege" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface text-center">Ege</span>
+            </a>
+          </div>
+
+          <!-- Story 2 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=1" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Mimari hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnRMx-4wAOAPVC-C5DcJW1HBsYNWNs_GX_ZplrmFJqKwd_uQe0Q8dW5jwq06hRvOu80pA_j6RwCkgS_9IKKvERXSDDZD7Ac3npOcJ1izURBxIyXHncusgYdWRkyLmNGISL7ESQ1BM7c5uOw2fJ8MDVfUEPe2GkYzBiS7vBuQ11AzULV4n-C1SEUgseAjMXyz2ddRpjixcsFpTEu0HAnCI1DuN4Xda6llkEo9eY4Kl6pELYGPyBXGW7_MrDAA" alt="Mimari" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface text-center">Mimari</span>
+            </a>
+          </div>
+
+          <!-- Story 3 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=2" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Stüdyo hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEsRbIOyXKb5BaDpch_XEzqHTJlrxOUcQwMhcYxR0se2CMaRDm_yFheoAj437RpGk4XqRRjqKTFUfoh-K0xo9jac-rJMWDQGmckT5y__5ZR4c3N1BvrLvo7T7nfWeQDWwO43VJ2phm45GnlUAM9bqPvW3U2hvo1Vb4xw-kTOcgSXLMGFEDrcAVF51VPqKJeW8qcO3tRt6aUgJa2F_U4TlsESASVMv8HhtzHHHVQoMDZ9taPr51CBqEcVEo" alt="Stüdyo" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Stüdyo</span>
+            </a>
+          </div>
+
+          <!-- Story 4 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=3" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Kahve hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUfF_hHxiYvRnU_OJRAu-C5PfGFNm46orN66OxxZT1O990MG6MvKBV9SNxA0mni9bKv_EM3oOabJjbJBP_fr3z71VdfkI7aAbbHMXrZcQ9y3wQ3W6TK3HUXnmeME6O4dE-1IjCgAjGx2IVJ8uDT3n7SLJTxen4WwhM9oCCn54nrA-PNjh1BccTNgG5Dor12-Q7vk4H1BxziTQQVEb-7BtqK6lAA-EkdJHOoMNFk2DGSX_yET2_i4xX8af7KYCK" alt="Kahve" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Kahve</span>
+            </a>
+          </div>
+
+          <!-- Story 5 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=0" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Moda hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw" alt="Moda" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Moda</span>
+            </a>
+          </div>
+
+          <!-- Story 6 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=1" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Seramik hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAld5ltVvAd8zx9Zi8eSdoToFc6r0-JqQmzpB7Wo8CT5qOvCgPKzO6A51g8EzpzEq2v6MySZ-o5oqFKYpCcW89bCDnruuteFHZkzEMWh7fWxLsN2qS8ZD38ZscacPjM8KaodccUdAD33LtEVjL-fUYlwmXLzkXxIUDFyXldsQs9w9-hqSB2FOn9Rjmqettv_OrRbCsOQMDkK8UBry27dMN5oOunQlhUlhtKJnNxHu9WBE-GAbFyDFJaNIw" alt="Seramik" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Seramik</span>
+            </a>
+          </div>
+
+          <!-- Story 7 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=2" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Sahil hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt="Sahil" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Sahil</span>
+            </a>
+          </div>
+
+          <!-- Story 8 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=3" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Kadıköy hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnRMx-4wAOAPVC-C5DcJW1HBsYNWNs_GX_ZplrmFJqKwd_uQe0Q8dW5jwq06hRvOu80pA_j6RwCkgS_9IKKvERXSDDZD7Ac3npOcJ1izURBxIyXHncusgYdWRkyLmNGISL7ESQ1BM7c5uOw2fJ8MDVfUEPe2GkYzBiS7vBuQ11AzULV4n-C1SEUgseAjMXyz2ddRpjixcsFpTEu0HAnCI1DuN4Xda6llkEo9eY4Kl6pELYGPyBXGW7_MrDAA" alt="Kadıköy" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Kadıköy</span>
+            </a>
+          </div>
+
+          <!-- Story 9 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=0" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Sabah hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUfF_hHxiYvRnU_OJRAu-C5PfGFNm46orN66OxxZT1O990MG6MvKBV9SNxA0mni9bKv_EM3oOabJjbJBP_fr3z71VdfkI7aAbbHMXrZcQ9y3wQ3W6TK3HUXnmeME6O4dE-1IjCgAjGx2IVJ8uDT3n7SLJTxen4WwhM9oCCn54nrA-PNjh1BccTNgG5Dor12-Q7vk4H1BxziTQQVEb-7BtqK6lAA-EkdJHOoMNFk2DGSX_yET2_i4xX8af7KYCK" alt="Sabah" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Sabah</span>
+            </a>
+          </div>
+
+          <!-- Story 10 -->
+          <div data-profile-story class="relative flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group">
+            <button type="button" data-archive-story-btn aria-label="Arşive ekle" title="Arşive Ekle" class="absolute top-1 right-2 z-10 w-6 h-6 rounded-full bg-dark-surface/75 text-light-on-primary border border-light-on-primary/25 flex items-center justify-center hover:bg-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm">archive</span>
+            </button>
+            <a href="../mecraa-story/MecraaStory.html#story=1" class="flex flex-col items-center gap-gutter-xs focus-visible:outline-none">
+              <div role="img" aria-label="Atölye hikayesi" class="w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/60 shrink-0 group-active:scale-95 transition-transform duration-state-change ease-state-change">
+                <div class="w-full h-full rounded-md p-0.5 bg-light-surface-container-lowest overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEsRbIOyXKb5BaDpch_XEzqHTJlrxOUcQwMhcYxR0se2CMaRDm_yFheoAj437RpGk4XqRRjqKTFUfoh-K0xo9jac-rJMWDQGmckT5y__5ZR4c3N1BvrLvo7T7nfWeQDWwO43VJ2phm45GnlUAM9bqPvW3U2hvo1Vb4xw-kTOcgSXLMGFEDrcAVF51VPqKJeW8qcO3tRt6aUgJa2F_U4TlsESASVMv8HhtzHHHVQoMDZ9taPr51CBqEcVEo" alt="Atölye" class="w-full h-full rounded-sm object-cover">
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Atölye</span>
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Story Archive Rail (Hidden by default) -->
+        <div data-story-archive class="hidden flex items-start gap-gutter-md overflow-x-auto no-scrollbar px-page-margin">
+          <a href="../mecraa-story/MecraaStory.html#story=0" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group focus-visible:outline-none">
+            <div class="relative w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/40 shrink-0 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw" alt="Ekim arşivi" class="w-full h-full rounded-md object-cover">
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Ekim</span>
+          </a>
+          <a href="../mecraa-story/MecraaStory.html#story=1" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group focus-visible:outline-none">
+            <div class="relative w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/40 shrink-0 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAld5ltVvAd8zx9Zi8eSdoToFc6r0-JqQmzpB7Wo8CT5qOvCgPKzO6A51g8EzpzEq2v6MySZ-o5oqFKYpCcW89bCDnruuteFHZkzEMWh7fWxLsN2qS8ZD38ZscacPjM8KaodccUdAD33LtEVjL-fUYlwmXLzkXxIUDFyXldsQs9w9-hqSB2FOn9Rjmqettv_OrRbCsOQMDkK8UBry27dMN5oOunQlhUlhtKJnNxHu9WBE-GAbFyDFJaNIw" alt="Eylül arşivi" class="w-full h-full rounded-md object-cover">
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Eylül</span>
+          </a>
+          <a href="../mecraa-story/MecraaStory.html#story=2" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group focus-visible:outline-none">
+            <div class="relative w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/40 shrink-0 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt="Ağustos arşivi" class="w-full h-full rounded-md object-cover">
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">Ağustos</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Profile Content Tabs -->
+      <div role="tablist" aria-label="Profil içerik sekmeleri" class="grid grid-cols-3 border-b border-light-outline-variant/30">
+        <button type="button" role="tab" aria-selected="true" data-profile-tab="posts" class="py-gutter-md flex items-center justify-center border-b-2 border-turquoise-accent text-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md">grid_on</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" data-profile-tab="videos" class="py-gutter-md flex items-center justify-center border-b-2 border-transparent text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md">play_circle</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" data-profile-tab="tagged" class="py-gutter-md flex items-center justify-center border-b-2 border-transparent text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md">person_pin</span>
+        </button>
+      </div>
+
+      <!-- Tab Panel: Posts Grid -->
+      <section data-profile-panel="posts" class="p-gutter-xs grid grid-cols-3 gap-gutter-xs">
+        <a href="#post-1" class="relative aspect-square rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt="Turkuaz denizde beyaz yelkenli" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+        </a>
+
+        <a href="#post-2" class="relative aspect-square rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnRMx-4wAOAPVC-C5DcJW1HBsYNWNs_GX_ZplrmFJqKwd_uQe0Q8dW5jwq06hRvOu80pA_j6RwCkgS_9IKKvERXSDDZD7Ac3npOcJ1izURBxIyXHncusgYdWRkyLmNGISL7ESQ1BM7c5uOw2fJ8MDVfUEPe2GkYzBiS7vBuQ11AzULV4n-C1SEUgseAjMXyz2ddRpjixcsFpTEu0HAnCI1DuN4Xda6llkEo9eY4Kl6pELYGPyBXGW7_MrDAA" alt="Beyaz minimalist mimari cephe" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+          <span class="material-symbols-outlined absolute top-gutter-xs right-gutter-xs text-light-surface-container-lowest text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Video gönderi">play_circle</span>
+        </a>
+
+        <a href="#post-3" class="relative aspect-square rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw" alt="Alaçatı beyaz teras ve Ege denizi" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+        </a>
+
+        <a href="#post-4" class="relative aspect-square rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEsRbIOyXKb5BaDpch_XEzqHTJlrxOUcQwMhcYxR0se2CMaRDm_yFheoAj437RpGk4XqRRjqKTFUfoh-K0xo9jac-rJMWDQGmckT5y__5ZR4c3N1BvrLvo7T7nfWeQDWwO43VJ2phm45GnlUAM9bqPvW3U2hvo1Vb4xw-kTOcgSXLMGFEDrcAVF51VPqKJeW8qcO3tRt6aUgJa2F_U4TlsESASVMv8HhtzHHHVQoMDZ9taPr51CBqEcVEo" alt="Minimalist çalışma masası" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+        </a>
+
+        <a href="#post-5" class="relative aspect-square rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUfF_hHxiYvRnU_OJRAu-C5PfGFNm46orN66OxxZT1O990MG6MvKBV9SNxA0mni9bKv_EM3oOabJjbJBP_fr3z71VdfkI7aAbbHMXrZcQ9y3wQ3W6TK3HUXnmeME6O4dE-1IjCgAjGx2IVJ8uDT3n7SLJTxen4WwhM9oCCn54nrA-PNjh1BccTNgG5Dor12-Q7vk4H1BxziTQQVEb-7BtqK6lAA-EkdJHOoMNFk2DGSX_yET2_i4xX8af7KYCK" alt="Mermer masada soğuk kahve" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+        </a>
+
+        <a href="#post-6" class="relative aspect-square rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAld5ltVvAd8zx9Zi8eSdoToFc6r0-JqQmzpB7Wo8CT5qOvCgPKzO6A51g8EzpzEq2v6MySZ-o5oqFKYpCcW89bCDnruuteFHZkzEMWh7fWxLsN2qS8ZD38ZscacPjM8KaodccUdAD33LtEVjL-fUYlwmXLzkXxIUDFyXldsQs9w9-hqSB2FOn9Rjmqettv_OrRbCsOQMDkK8UBry27dMN5oOunQlhUlhtKJnNxHu9WBE-GAbFyDFJaNIw" alt="Beyaz seramik vazo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+        </a>
+      </section>
+
+      <!-- Tab Panel: Videos Grid (Hidden by default) -->
+      <section data-profile-panel="videos" class="hidden p-gutter-xs grid grid-cols-3 gap-gutter-xs">
+        <a href="#video-1" class="relative aspect-[3/4] rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw" alt="Ege kıyısı videosu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+          <span data-design-text-token="mono-sm" class="absolute bottom-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded-sm bg-light-inverse-surface/75 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums">
+            <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            0:24
+          </span>
+        </a>
+
+        <a href="#video-2" class="relative aspect-[3/4] rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt="Yelkenli videosu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+          <span data-design-text-token="mono-sm" class="absolute bottom-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded-sm bg-light-inverse-surface/75 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums">
+            <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            0:18
+          </span>
+        </a>
+
+        <a href="#video-3" class="relative aspect-[3/4] rounded-sm overflow-hidden bg-light-surface-container-low group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnRMx-4wAOAPVC-C5DcJW1HBsYNWNs_GX_ZplrmFJqKwd_uQe0Q8dW5jwq06hRvOu80pA_j6RwCkgS_9IKKvERXSDDZD7Ac3npOcJ1izURBxIyXHncusgYdWRkyLmNGISL7ESQ1BM7c5uOw2fJ8MDVfUEPe2GkYzBiS7vBuQ11AzULV4n-C1SEUgseAjMXyz2ddRpjixcsFpTEu0HAnCI1DuN4Xda6llkEo9eY4Kl6pELYGPyBXGW7_MrDAA" alt="Mimari ışık çalışması" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-state-change">
+          <span data-design-text-token="mono-sm" class="absolute bottom-gutter-xs left-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded-sm bg-light-inverse-surface/75 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums">
+            <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            0:42
+          </span>
+        </a>
+      </section>
+
+      <!-- Tab Panel: Tagged (Hidden by default) -->
+      <section data-profile-panel="tagged" class="hidden p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+        <div class="w-12 h-12 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md">person_pin</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Etiketlenen Gönderiler</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose">
+          Diğer kullanıcılar seni fotoğraf veya videolara etiketlediğinde burada görünecek.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar (Shell Parity with Mecraa Anasayfa) -->
+    <nav aria-label="Ana menü" class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant/30 px-gutter-xl py-gutter-sm flex items-center justify-between">
+      <a href="../instagram-home/InstagramHome.html" aria-label="Anasayfa" class="flex flex-col items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+      </a>
+
+      <a href="../mecraa-explore/MecraaExplore.html" aria-label="Kent Duvarı" class="flex flex-col items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md">smart_display</span>
+      </a>
+
+      <button type="button" data-mecraa-menu-btn aria-label="Mecraa" aria-haspopup="dialog" class="relative -mt-6 flex items-center justify-center w-16 h-16 rounded-full bg-light-surface-container-lowest border-2 border-turquoise-accent ring-2 ring-turquoise-accent/20 hover:border-light-primary active:scale-95 transition-transform transition-colors duration-state-change">
+        <span class="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_9Tkw7aBcGOUjdg9xBe3PVeDLu1eftloW4V0UJpvXiPwmk-T9eZHSZojv0yPPs9BhxIMu9EfBEt281gF1blOQiZxnFxJnaxgEK7VaMWaY_KpkhfmT3JSxW1xTDEvAnt7rWq-2YRsTiQ-AJkj_RcEOgZMqhdapcCMddCjNnggJ5UOht2O9wGyXUXrB5K0I23OvkeRNGK8PkNJbBIXBbTBQltSRrc-nZQGpBzFXKbTEx5paUbpDU_8x9DA" alt="Mecraa logosu" class="w-full h-full object-cover object-top scale-125 mix-blend-multiply">
+        </span>
+      </button>
+
+      <a href="../mecraa-messages/MecraaMessages.html" aria-label="Mesajlar" class="relative flex flex-col items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md">send</span>
+        <span data-design-text-token="label-sm" class="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm flex items-center justify-center tabular-nums">3</span>
+      </a>
+
+      <button type="button" aria-label="Profil" aria-current="page" class="flex items-center justify-center w-11 h-11 rounded-full bg-primary-95/60 transition-opacity duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU" alt="Profilim" class="w-6 h-8 rounded-sm object-cover ring-2 ring-light-primary">
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('[data-profile-tab]');
+      const panels = document.querySelectorAll('[data-profile-panel]');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-profile-tab');
+
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('border-turquoise-accent', active);
+            t.classList.toggle('text-light-primary', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-light-on-surface-variant', !active);
+          });
+
+          panels.forEach((p) => {
+            p.classList.toggle('hidden', p.getAttribute('data-profile-panel') !== target);
+          });
+        });
+      });
+
+      const addStoryBtn = document.querySelector('[data-add-story-btn]');
+      const storyRail = document.querySelector('[data-story-rail]');
+      const storyCount = document.querySelector('[data-story-count]');
+      if (addStoryBtn && storyRail) {
+        let addedCount = 0;
+        addStoryBtn.addEventListener('click', () => {
+          addedCount += 1;
+          const addWrapper = addStoryBtn.closest('div');
+          const firstStory = storyRail.querySelector('[data-profile-story]');
+          if (!firstStory) return;
+          const clone = firstStory.cloneNode(true);
+          const label = clone.querySelector('a > span');
+          if (label) label.textContent = `Yeni ${addedCount}`;
+          const clonedArchiveBtn = clone.querySelector('[data-archive-story-btn]');
+          if (clonedArchiveBtn) {
+            delete clonedArchiveBtn.dataset.archived;
+            clonedArchiveBtn.setAttribute('aria-pressed', 'false');
+            clonedArchiveBtn.setAttribute('title', 'Arşive Ekle');
+            clonedArchiveBtn.classList.add('bg-dark-surface/75', 'border-light-on-primary/25');
+            clonedArchiveBtn.classList.remove('bg-light-primary', 'border-turquoise-accent');
+            const clonedIcon = clonedArchiveBtn.querySelector('.material-symbols-outlined');
+            if (clonedIcon) clonedIcon.style.fontVariationSettings = "'FILL' 0";
+          }
+          if (addWrapper && addWrapper.nextSibling) {
+            storyRail.insertBefore(clone, addWrapper.nextSibling);
+          } else {
+            storyRail.appendChild(clone);
+          }
+          const stories = storyRail.querySelectorAll('[data-profile-story]');
+          if (stories.length > 10) {
+            stories[stories.length - 1].remove();
+          }
+          if (storyCount) {
+            const count = storyRail.querySelectorAll('[data-profile-story]').length;
+            storyCount.textContent = `${count}/10`;
+          }
+        });
+      }
+
+      const storyViewTabs = document.querySelectorAll('[data-story-view-tab]');
+      const storyArchive = document.querySelector('[data-story-archive]');
+
+      storyRail?.addEventListener('click', (e) => {
+        const archiveBtn = e.target.closest('[data-archive-story-btn]');
+        if (!archiveBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (archiveBtn.dataset.archived === 'true') return;
+        archiveBtn.dataset.archived = 'true';
+        archiveBtn.setAttribute('aria-pressed', 'true');
+        archiveBtn.setAttribute('title', 'Arşivlendi');
+        archiveBtn.classList.remove('bg-dark-surface/75', 'border-light-on-primary/25');
+        archiveBtn.classList.add('bg-light-primary', 'border-turquoise-accent');
+        const icon = archiveBtn.querySelector('.material-symbols-outlined');
+        if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+
+        const storyCard = archiveBtn.closest('[data-profile-story]');
+        const storyLink = storyCard?.querySelector('a');
+        const img = storyLink?.querySelector('img');
+        const label = storyLink?.querySelector('span');
+        if (storyArchive && storyLink && img) {
+          const archivedItem = document.createElement('a');
+          archivedItem.href = storyLink.getAttribute('href') || '../mecraa-story/MecraaStory.html';
+          archivedItem.className = 'flex flex-col items-center gap-gutter-xs shrink-0 min-w-16 px-gutter-xs group focus-visible:outline-none';
+          archivedItem.innerHTML = `
+            <div class="relative w-16 h-24 rounded-lg p-0.5 bg-light-outline-variant/40 shrink-0 overflow-hidden">
+              <img src="${img.getAttribute('src')}" alt="${img.getAttribute('alt') || 'Arşivlenen hikaye'}" class="w-full h-full rounded-md object-cover">
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant text-center">${label ? label.textContent : 'Arşiv'}</span>
+          `;
+          storyArchive.prepend(archivedItem);
+          const archiveTab = document.querySelector('[data-story-view-tab="archive"]');
+          if (storyCount && archiveTab?.getAttribute('aria-selected') === 'true') {
+            storyCount.textContent = `${storyArchive.children.length} arşiv`;
+          }
+        }
+      });
+
+      storyViewTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const mode = tab.getAttribute('data-story-view-tab');
+          storyViewTabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('bg-light-primary', active);
+            t.classList.toggle('text-light-on-primary', active);
+            t.classList.toggle('bg-light-surface-container-low', !active);
+            t.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          if (storyRail) storyRail.classList.toggle('hidden', mode !== 'recent');
+          if (storyArchive) storyArchive.classList.toggle('hidden', mode !== 'archive');
+          if (storyCount) {
+            storyCount.textContent = mode === 'archive'
+              ? `${storyArchive ? storyArchive.children.length : 3} arşiv`
+              : `${storyRail ? storyRail.querySelectorAll('[data-profile-story]').length : 10}/10`;
+          }
+        });
+      });
+    })();
+  </script>
+  <!-- Mecraa Services Pop-up Modal -->
+  <div data-mecraa-modal role="dialog" aria-modal="true" aria-labelledby="mecraa-modal-title" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/40 flex items-end sm:items-center justify-center px-page-margin pb-24 pt-gutter-xl">
+    <div class="w-full max-w-md rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40 overflow-hidden flex flex-col">
+      <div class="px-page-margin py-gutter-md border-b border-light-outline-variant/30 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full overflow-hidden border border-turquoise-accent flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_9Tkw7aBcGOUjdg9xBe3PVeDLu1eftloW4V0UJpvXiPwmk-T9eZHSZojv0yPPs9BhxIMu9EfBEt281gF1blOQiZxnFxJnaxgEK7VaMWaY_KpkhfmT3JSxW1xTDEvAnt7rWq-2YRsTiQ-AJkj_RcEOgZMqhdapcCMddCjNnggJ5UOht2O9wGyXUXrB5K0I23OvkeRNGK8PkNJbBIXBbTBQltSRrc-nZQGpBzFXKbTEx5paUbpDU_8x9DA" alt="Mecraa" class="w-full h-full object-cover object-top scale-125 mix-blend-multiply">
+          </span>
+          <div class="flex flex-col">
+            <h2 id="mecraa-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">Mecraa Servisleri</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Kadıköy, İstanbul</span>
+          </div>
+        </div>
+        <button type="button" data-mecraa-close aria-label="Menüyü kapat" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-md flex flex-wrap justify-center gap-gutter-xs">
+        <a href="#mecraa-yemek" data-mecraa-service="Mecraa Yemek" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCYoZmP-CVSssMpvgMPQq5qaKp9UFfBd1zvzRpcQosZWeKpfCMrUyFcZGSVso8BqTdvkJbjWmIwctnTSn0qD3hrK0XIywOi8bwxtyEqM2P5onDfe8BRzDav5MUSq2dZW6sTZpnZZL-taMKp9T7Yx2bwP8iTBNsapOsLs-zB1jNgaMG_L2AchAmhuut7pRDliTGrgPqAnJrmWq1PT18hiorx9eZ5bnWAkV43qA8WYvAYsb9ix6iGrA" alt="Mecraa Yemek" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Yemek</span>
+        </a>
+        <a href="#mecraa-esnaf" data-mecraa-service="Mecraa Esnaf" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrB7uZnF2S5xq4cSgDKkr-dfIu6dJBdtuD_UMraoOuiu9fDr5x6xo-INNmdmKkDmf3yuQUetmzqh6wikiwW-AqFpxtq5ahKmw424HCARQBntC1qnofD14EEdXKd-L694XjAOwL0To_muAyZQcQu_FYcEF7kzyCnnocikUkg0GZyFV_3SLzKE1JXKmjRgZMzQLe2ddmlQnQ-pPvdsXg6GO0v1Vbb_yi1zO0uysnjw6YA2k9RDPRMGJQ" alt="Mecraa Esnaf" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Esnaf</span>
+        </a>
+        <a href="#mecraa-cicek" data-mecraa-service="Mecraa Çiçek" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBFp92ZEOJiGNchgBPbemGPxrvB5QHypHehMhmbhZXX4fAi7IHYJMYJlB__DOJiCa9z2VEpSlMNbengKxYSfEIN_3OLdQ-HzYcPYdPFVP39nZrCSzpmJAienmIKwEW53OxwVKnOAGjHSvI9dovgiQuf9Hp4Vvx6pvFzOBozFjlmdJ89zgddFkllQZckEyOV4RmEjpzvb9L57BTDVCuBwiZ22i5PCnFzm_uFQx-aagp4WerHTvydkg" alt="Mecraa Çiçek" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Çiçek</span>
+        </a>
+        <a href="#mecraa-emlak" data-mecraa-service="Mecraa Emlak" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrAQ8wLpNUGFHY3DtAe8Uhf0StbR7dFIhrJQKi3tHOsPkR3_BUktuHkxujUBuU-DmSBi6BnS9zWKg7V27jCiiqkG1LQm6m9iA0NOftU65Du_gjHUGae3vCBhV19Y9AIqaEsKZ3X-wg_ZTuXGJYEdsHHbEoBiBueLcsuOZkkIHz-35d8vmLfkLVbhHHqrVs1BXvtjzoSJGnG6w46r0Q4XdDOXzxhFRKML-Q1U2igcdBWHp9hVuEcXLg" alt="Mecraa Emlak" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Emlak</span>
+        </a>
+        <a href="#mecraa-otomotiv" data-mecraa-service="Mecraa Otomotiv" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDm1qw8hUGYCH6rN7whkUQ9Tp8_Rg_2s5W5SAn5GcoDVH54Fe8lTm8124JJWdLPUosCMIBpZLMP90N1E4Mpjdsa8gEWww96JRXWWcItDHqXAc1p1m1A906ASo9J0LyAl6zIxmNPRgwUMOBIpkNZ-YSwpitmJH9p33AYpgHlQ80fvBsV5BAAm7mf5xvyhYJEzDGFUKYiAJcP3fpRoE0OwWWbMtdiOdct3kQ9WVMtH7UilYsFJ3iV3kTxIQ" alt="Mecraa Otomotiv" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Otomotiv</span>
+        </a>
+        <a href="#mecraa-kurye" data-mecraa-service="Mecraa Kurye" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrAIgr3SMXMl3PT6RvbAfv9Vio4695KB5nCNGe6sfL8yAqUJsUO7uMjZKZJXpvs53ro-DAw1XUdUazk1wj4N5sw60QhaE1ONZgJwSC7ZJWrrestdfa6rbts002tMP30nLtvj6PjvFRvmc7Jcq9Owd3CmgmM9ZsBZscxrQVZ1nDKL6r6blNdzVIOB9KdPEE8zd0u8WCVewaaKHSh3aS51Y0Sqgg2WohY-BtDI2k5IHmmFaTf6nhPVMg" alt="Mecraa Kurye" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Kurye</span>
+        </a>
+        <a href="#mecraa-randevu" data-mecraa-service="Mecraa Randevu" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCHETD3MBvOYaoHO2s4QNmIf8j-D-FeTodmaO__6Q-mES11kuuMO7IHumcIVC6szBugEBrqQ7sJS0mSrwa1-lEBSIQccBdKa2cuC9QIONuC8y--jTmElDgOdhevu_E2NXVOMc5zqNlUM7LppjOTEfcdF6A_x-UfY2w3FJg6_ydzIUps9Wr5odhp6OBSZsANh2JFLFjbmonlQnHyRHtd4wzz9ZH8JgSudYJ56O5dIGAKi7eoserbBQUP1g" alt="Mecraa Randevu" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Randevu</span>
+        </a>
+        <a href="#mecraa-konaklama" data-mecraa-service="Mecraa Konaklama" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBH8rlpXkYe0W1YQyDERpftjM_7rXd3akgUU-xmAB9KInEXJjsib5ygy1d4OSqmap4z2CW044GzFoUVnJLXje-c1Pm5cVGRJGioOSJ4qFnYpbN-WhzfqwAEx8FgwbLHhuOZ_rFtVotkbXcn8f-1w86DpS47ReaFP28yNep4OkbgcFK7forI7mXb0h7AjSSm2ZUm_k7Vh3kjNxqGcTJeMhd-gYBYQMWTrzz2moG6-4sENzKbflls15oDGE8u" alt="Mecraa Konaklama" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Konaklama</span>
+        </a>
+        <a href="#mecraa-taksi" data-mecraa-service="Mecraa Taksi" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDhdXWcTBrAPaSWqMi9VaMcXUdcE8kkiZNwtfGIFXJseBUtrVhwN-Pb8mdXoGAOrDrsuFRNQZf0Kjrb7YaEIMouylwvWoTtUDrqoAn09v0UrTx2ZQKyAvz0Y5DeUk4aSW6uoC9eH-pNJ0Phg2sPkSs-aARf6M505XFlCZObir5-S1strcS4FsF0HFRi9-HdmakY4RIRq3h6SVvkTzF7-KPWA_hgjykHW-9YlkPnga0wj4FEVv5RbA" alt="Mecraa Taksi" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Taksi</span>
+        </a>
+        <a href="#mecraa-kariyer" data-mecraa-service="Mecraa Kariyer" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBpDK8_hW8LSmdiE3oUbL1bwi3NfCvQXlqkOR3uJRu6MzVwmJb9QDWGqralljwnbBMcBJ5JZVRcRnWIJRxlGWcln3C56FTp5GXqSYHh5H7yG6S8NqqwDAMrCIv29AV3nWIjlgyGvz4gvm8ziwmvZmYYWm6iKRsmlmJyRRdzC5xRo7lF8NsQRN66i3caJ3rlOyhKjmmuX-GhpCX7wh4i3-Xgvr5c39DuPdclTD0-mZF6vIlaV9qVL24gSg" alt="Mecraa Kariyer" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Kariyer</span>
+        </a>
+        <a href="#mecraa-alsat" data-mecraa-service="Mecraa Al/Sat" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD080xaB9l1pIhOrM9FruASjgw9f0rAgVUkPqpK91vurmRqYi1D_yNDBwBPuvAG2RQPJBlYJypPjEdeQpFm0S-_8fybz4cMmObB_hkZxtn2p_-LRnYtZRbP6bFDMtvNJEYPNA1A_fnsB314xJ6gjNF27DClnKvz4MVTSA02BeVKz2n4V3Uu_gUtAFGUZly5AnVWijnM1W3-vNvnmWf53yTOusERPmYgP4svss_c6jRUSUEwvj2lFA" alt="Mecraa Al/Sat" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Al/Sat</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const btn = document.querySelector('[data-mecraa-menu-btn]');
+      const modal = document.querySelector('[data-mecraa-modal]');
+      const closeBtn = document.querySelector('[data-mecraa-close]');
+      btn?.addEventListener('click', () => modal?.classList.remove('hidden'));
+      closeBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+      modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    })();
+  </script>
+  <script data-horizontal-scroll-init>
+    (function () {
+      document.querySelectorAll(".overflow-x-auto").forEach(function (el) {
+        if (el.dataset.hScrollBound) return;
+        el.dataset.hScrollBound = "1";
+        el.classList.add("cursor-grab", "active:cursor-grabbing", "select-none", "touch-pan-x");
+        var isDown = false, hasMoved = false, startX = 0, scrollStart = 0;
+        el.addEventListener("mousedown", function (e) {
+          if (e.target.closest("input, select, textarea")) return;
+          isDown = true;
+          hasMoved = false;
+          startX = e.clientX;
+          scrollStart = el.scrollLeft;
+        });
+        window.addEventListener("mouseup", function () { isDown = false; });
+        window.addEventListener("mousemove", function (e) {
+          if (!isDown) return;
+          var dx = e.clientX - startX;
+          if (Math.abs(dx) > 4) hasMoved = true;
+          el.scrollLeft = scrollStart - dx;
+        });
+        el.addEventListener("click", function (e) {
+          if (hasMoved) {
+            hasMoved = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+        el.addEventListener("wheel", function (e) {
+          if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            el.scrollLeft += e.deltaY;
+            e.preventDefault();
+          }
+        }, { passive: false });
+      });
+    })();
+  </script>
+
+
+</body></html>

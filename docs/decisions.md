@@ -1,0 +1,51 @@
+# Kararlar
+
+Ürün ve mimari kararlarının kaydı. Yeni karar en alta, tarihiyle eklenir. Bir karar değişirse eski satır silinmez; "Değişti" olarak işaretlenir ve yeni karar ayrı satır olarak yazılır.
+
+## Kesin ürün kararları
+
+`CLAUDE.md` içindeki değişmez kurallar. Kod bunları her zaman korur; her biri için backend testi yazılır.
+
+| Tarih | Konu | Karar |
+| --- | --- | --- |
+| 2026-12-03 | Sepet | Sepet tek restorana aittir. Farklı restorandan ürün eklenirse kullanıcıya sepeti boşaltma onayı sorulur. |
+| 2026-12-03 | Ödeme | Ödeme kapıda yapılır: `cash_on_delivery` ya da `card_on_delivery`. `payment_method` alanı `online` değerini de içerir ama ilk sürümde arayüzde gösterilmez ve API bu değeri reddeder. |
+| 2026-12-03 | Teslimat | Teslimatı restoran kendi kuryesiyle yapar. Sipariş durumu restoran panelinden elle ilerler: Yeni, Hazırlanıyor, Yola çıktı, Teslim edildi. Restoran siparişi reddedebilir. |
+| 2026-12-03 | Kent Duvarı | Kent Duvarı ilçe bazlıdır. GPS konumu ilçeye çevrilir; gönderi ve restoran ilçe kimliğiyle saklanır. Ham GPS koordinatı saklanmaz. |
+| 2026-12-03 | Network | Network bağlantısı çift taraflıdır (istek ve kabul). Kabul edilmeden sınırsız mesajlaşma açılmaz. |
+| 2026-12-03 | Etkileşim puanı | Puan beğeni, yorum ve paylaşımdan hesaplanır. Her etkileşim `engagement_events` tablosuna olay olarak yazılır; puan bu olaylardan türetilir ve yeniden hesaplanabilir. Geri alınan etkileşim puanı da geri alır. |
+| 2026-12-03 | Sipariş kalemleri | Sipariş kalemleri fiyatı sipariş anındaki haliyle kopyalar. Menü ürünü silinmez, pasife alınır. |
+| 2026-12-03 | Restoran onayı | Restoran, yönetim onayı olmadan sipariş alamaz. |
+| 2026-12-03 | Kayıt | Kayıt telefon numarası ve SMS doğrulamasıyla yapılır. |
+
+## Varsayımlar
+
+Değişebilir; değişirse bu tabloya yeni satır eklenir.
+
+| Tarih | Konu | Varsayım |
+| --- | --- | --- |
+| 2026-12-03 | Puan ağırlıkları | Beğeni 1, yorum 3, paylaşım 5; aynı kişiden aynı gönderiye tekrar sayılmaz. Ağırlıklar kodda sabit değil, yapılandırmadan okunur. |
+| 2026-12-03 | Komisyon | `orders.commission_rate` alanı vardır, varsayılanı 0'dır. |
+| 2026-12-03 | Restoran paneli | Ayrı uygulama değildir; kurumsal hesapta açılan bölümdür. |
+
+## Açık konular
+
+| Konu | Soru |
+| --- | --- |
+| Komisyon | İlk sürümde alınacak mı, ücretsiz mi başlanacak? |
+| Puanın faydası | Puan kullanıcıya ne kazandıracak (öne çıkma, rozet, indirim)? |
+| Pilot bölge | Hangi ilçe ya da ilçelerle açılacak? |
+
+## Mimari ve teknik kararlar
+
+| Tarih | Konu | Karar | Neden |
+| --- | --- | --- | --- |
+| 2026-12-03 | ORM ve migration | TypeORM (`@nestjs/typeorm`). `synchronize` her ortamda kapalıdır; şema yalnızca migration ile değişir. Migration'lar derlenmiş çıktıdan (`dist/`) çalıştırılır. | NestJS'in birinci taraf entegrasyonu; PostGIS `geometry`/`geography` tiplerini yerel destekler (ilçe sınırı eşlemesi için gerekli). |
+| 2026-12-03 | API araç zinciri | NestJS 12 varsayılanları: ESM, Vitest, oxlint. Göreli import'lar `.js` ile biter. | `nest new` çıktısı; ayrıca Jest/ESLint kurulmadı. |
+| 2026-12-03 | NestJS Observe | İskeletin kendiliğinden eklediği `@nestjs/observe` (dış servise telemetri) ve `@nestjs/mau` (dağıtım aracı) kaldırıldı. | Onaylı bağımlılık listesinde yok; hata izleme Faz 7'de ayrıca kararlaştırılacak. |
+| 2026-12-03 | Sağlık ucu | `GET /health`, veritabanına `SELECT 1` atar: 200 `{"status":"ok","database":"up"}` ya da 503. `@nestjs/terminus` kullanılmadı. | Tek kontrol için ek bağımlılık gerekmiyor. Redis ve Meilisearch kontrolleri, istemcileri eklendiğinde gelir. |
+| 2026-12-03 | Ortam değişkenleri | Kök dizinde tek `.env`; Docker Compose ve API aynı dosyayı okur. API açılışta `class-validator` ile doğrular. | Tek doğruluk kaynağı; hatalı yapılandırma açılışta yakalanır. |
+| 2026-12-03 | Yerel portlar | API 3100, PostgreSQL 5433, Redis 6380, Meilisearch 7701 (yalnızca 127.0.0.1'e bağlanır). | Varsayılan portlar geliştirme makinesinde başka projelerce kullanılıyor. |
+| 2026-12-03 | Mobil paket kimliği | `com.mecraa.mecraa` (varsayım; mağaza başvurusundan önce kesinleşmeli). Platformlar: iOS ve Android. | — |
+| 2026-12-03 | Mobil API adresi | `--dart-define=API_BASE_URL` ile verilir; varsayılan `http://localhost:3100`. Düz HTTP yalnızca yerel adreslere (iOS `NSAllowsLocalNetworking`) ve Android debug derlemesine açıktır. | Üretim trafiği HTTPS olacak. |
+| 2026-12-03 | Riverpod | Kod üretimi (`riverpod_generator`) kullanılmıyor; sağlayıcılar elle yazılır. | Daha az araç; ihtiyaç doğarsa yeniden değerlendirilir. |

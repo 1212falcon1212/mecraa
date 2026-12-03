@@ -1,0 +1,540 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mecraa Mesaj Listesi — Azurea Minimal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'turquoise-accent': '#06B6D4',
+        'azure-accent': '#2563EB',
+        'primary-80': '#6CD3F7',
+        'primary-95': '#DDF4FF',
+        'secondary-95': '#EFEFFF',
+        'light-primary': '#00647C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#007F9D',
+        'light-on-primary-container': '#FAFDFF',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#894E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A86516',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#D9E4EA',
+        'light-on-surface-variant': '#3E484D',
+        'light-outline': '#6E797E',
+        'light-outline-variant': '#BDC8CE',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#6CD3F7',
+        'dark-primary': '#6CD3F7',
+        'dark-on-primary': '#003543',
+        'dark-primary-container': '#269DBE',
+        'dark-on-primary-container': '#00212B',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#FFB873',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#C98031',
+        'dark-on-tertiary-container': '#301800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#3E484D',
+        'dark-on-surface-variant': '#BDC8CE',
+        'dark-outline': '#879298',
+        'dark-outline-variant': '#3E484D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#006780',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface-container-lowest flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky App Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant/30 px-page-margin pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-sm">
+      <!-- Centered Brand & Location Label -->
+      <div class="flex justify-center">
+        <div class="inline-flex flex-col items-center gap-0.5">
+          <span data-design-text-token="label-md" class="font-headline text-label-md font-semibold text-light-on-surface tracking-tight whitespace-nowrap leading-tight">Mecraa</span>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-label-sm text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap leading-tight">Kadıköy, İstanbul</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation & Title Row -->
+      <div class="grid grid-cols-3 items-center">
+        <div class="flex items-center justify-self-start">
+          <a href="../instagram-home/InstagramHome.html" aria-label="Anasayfaya dön" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md">arrow_back</span>
+          </a>
+        </div>
+
+        <div class="inline-flex items-center justify-center gap-gutter-xs justify-self-center">
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight whitespace-nowrap">Mesajlar</h1>
+        </div>
+
+        <div class="flex items-center justify-end justify-self-end">
+          
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Inbox Content -->
+    <main class="flex-1 pb-24 flex flex-col">
+
+      <!-- Search & Filter Section -->
+      <section aria-label="Sohbet ara ve filtrele" class="px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-sm">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+          <label for="inbox-search" class="sr-only">Networklerde ve mesajlarda ara</label>
+          <input id="inbox-search" type="search" data-inbox-search placeholder="Networklerde ve mesajlarda ara..." class="w-full rounded-full border border-light-outline-variant/40 bg-light-surface-container-low pl-10 pr-gutter-lg py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+
+        <div class="grid grid-cols-2 border-b border-light-outline-variant/30" role="tablist" aria-label="Network sekmeleri">
+          <button type="button" role="tab" aria-selected="true" data-filter-tab="all" class="py-gutter-sm flex items-center justify-center gap-gutter-xs border-b-2 border-turquoise-accent text-light-primary font-label text-label-md transition-colors duration-state-change">
+            <span>Networkler</span>
+            <span data-design-text-token="mono-sm" class="px-1.5 py-0.5 rounded-full bg-primary-95 text-light-primary font-mono text-mono-sm tabular-nums">6</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter-tab="online" class="py-gutter-sm flex items-center justify-center gap-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span>Aktif Networkler</span>
+            <span data-design-text-token="mono-sm" class="px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-sm tabular-nums">4</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Conversation List -->
+      <section aria-label="Sohbet listesi" class="divide-y divide-light-outline-variant/25" data-thread-list>
+
+        <!-- Thread 1: elif.lens (Unread) -->
+        <a href="../mecraa-chat/MecraaChat.html" data-thread-item data-name="elif.lens" data-unread="true" data-online="true" class="flex items-center gap-gutter-md px-page-margin py-gutter-md bg-primary-95/25 hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="relative w-12 h-16 rounded-md p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDllht4w65Objcgy6DNyxJCVKZYhtOGlCyE8OGTC981JcOeD1UBE7u-yhiY4lu1VtiKe7-txqXqqp6e-ZyBHv1I7M2szk7vNDIClH4LUdYp9c47EMaRv2vpk1MiM0chMNHRYmvui-wGTm878kEY8Nzi8BEpWbBCBUvX2lqbuG0_6LI6TEVeEm54Z2GeCs7OANYWIOlxQ-lUdjL0yst9b3T5Iuap2VdfTde_eGU3ojto1Ryn7OlqWEbe" alt="elif.lens" class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest"></span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">elif.lens</span>
+                <span class="material-symbols-outlined text-light-secondary text-body-sm shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Doğrulanmış hesap">verified</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-primary-95 text-light-primary font-label text-label-sm shrink-0">Network</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary font-semibold tabular-nums shrink-0">12:06</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-light-on-surface truncate">Işık geçişleri çok temiz görünüyor.</p>
+              <span data-design-text-token="label-sm" class="min-w-5 h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm flex items-center justify-center tabular-nums shrink-0">2</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Thread 2: defne.kaya -->
+        <a href="../mecraa-chat/MecraaChat.html" data-thread-item data-name="defne.kaya" data-unread="false" data-online="true" class="flex items-center gap-gutter-md px-page-margin py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="relative w-12 h-16 rounded-md p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB46ijLPvE_CJ6CxG6kzkgrCogVklLjElbjYtaoEV4GTyh_VlMNUTQ_cYq0IpiGbzLuydrc_qiFQ5rEgTCwrndwvMXlvGRCgN7iEE2pjm8TLey5QKBoB4r4XzleqrrzoAGFeBMa11z0RYmKpQoHgXpfUXWXSGehTxEEEikNraZUG6X3FAT5HWb5-giuj3piaGranwGdNdkS6WG2F1lMpKq_JU_8CLHmFPNeuJ7eudZuparAkZ51jgg" alt="defne.kaya" class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest"></span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">defne.kaya</span>
+                <span class="material-symbols-outlined text-light-secondary text-body-sm shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Doğrulanmış hesap">verified</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm shrink-0">Network</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">11:24</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Süper, kahve molasında buluşalım. Yeni çektiğim sahil karelerini de göstereyim.</p>
+            </div>
+          </div>
+        </a>
+
+        <!-- Thread 3: arda.yelken (Unread) -->
+        <a href="../mecraa-chat/MecraaChat.html" data-thread-item data-name="arda.yelken" data-unread="true" data-online="true" class="flex items-center gap-gutter-md px-page-margin py-gutter-md bg-primary-95/25 hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="relative w-12 h-16 rounded-md p-0.5 bg-light-outline-variant/40 shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAMmKlkrA9KbCvRWAJ-UOmchgeziJX-yV20tsNTRIZTFvaCjz584T_1AK7MJfkLEjZcvP5RQJxgm3k12RLNSeSHy7NwbBQqV3q-xWVOblPMYz8Fq1SBl2Sx-TR_XgZXpiJ5ubQvyhxpCwcmbDLUYn2GwzlYCJ3qVx5kKQh5PgRXEELBv1ylk_oweewJxmF9LMtyKmsXVp_ldOuqYqV8rp2t5wnoqejwcP6_KQBeuNmNA5j7R0C4mfD8" alt="arda.yelken" class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest"></span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">arda.yelken</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-primary-95 text-light-primary font-label text-label-sm shrink-0">Network</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary font-semibold tabular-nums shrink-0">10:40</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-light-on-surface truncate">Cumartesi sabahı rüzgar çok iyi görünüyor, gelirsen haber ver.</p>
+              <span data-design-text-token="label-sm" class="min-w-5 h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm flex items-center justify-center tabular-nums shrink-0">1</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Thread 4: mert.arch -->
+        <a href="../mecraa-chat/MecraaChat.html" data-thread-item data-name="mert.arch" data-unread="false" data-online="false" class="flex items-center gap-gutter-md px-page-margin py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="relative w-12 h-16 rounded-md p-0.5 bg-light-outline-variant/40 shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU" alt="mert.arch" class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">mert.arch</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm shrink-0">Network</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">Dün</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Sen: Henüz gitmedim, yarın öğleden sonra geçmeyi planlıyorum.</p>
+            </div>
+          </div>
+        </a>
+
+        <!-- Thread 5: selin.studio -->
+        <a href="../mecraa-chat/MecraaChat.html" data-thread-item data-name="selin.studio" data-unread="false" data-online="false" class="flex items-center gap-gutter-md px-page-margin py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="relative w-12 h-16 rounded-md p-0.5 bg-light-outline-variant/40 shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAld5ltVvAd8zx9Zi8eSdoToFc6r0-JqQmzpB7Wo8CT5qOvCgPKzO6A51g8EzpzEq2v6MySZ-o5oqFKYpCcW89bCDnruuteFHZkzEMWh7fWxLsN2qS8ZD38ZscacPjM8KaodccUdAD33LtEVjL-fUYlwmXLzkXxIUDFyXldsQs9w9-hqSB2FOn9Rjmqettv_OrRbCsOQMDkK8UBry27dMN5oOunQlhUlhtKJnNxHu9WBE-GAbFyDFJaNIw" alt="selin.studio" class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">selin.studio</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm shrink-0">Network</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">Pzt</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Kadıköy’deki seramik atölyesi için saat kaçta uygunsun?</p>
+            </div>
+          </div>
+        </a>
+
+        <!-- Thread 6: can.rota -->
+        <a href="../mecraa-chat/MecraaChat.html" data-thread-item data-name="can.rota" data-unread="false" data-online="true" class="flex items-center gap-gutter-md px-page-margin py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="relative w-12 h-16 rounded-md p-0.5 bg-light-outline-variant/40 shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt="can.rota" class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest"></span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">can.rota</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm shrink-0">Network</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">22 Kas</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Adalar feribot saatlerini paylaştım.</p>
+            </div>
+          </div>
+        </a>
+
+      </section>
+
+      <!-- Empty Search State -->
+      <div data-empty-state class="hidden px-page-margin py-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+        <div class="w-12 h-12 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md">forum</span>
+        </div>
+        <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Eşleşen sohbet bulunamadı</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Farklı bir Network adı veya filtre deneyebilirsin.</p>
+      </div>
+
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar (Shell Parity) -->
+    <nav aria-label="Ana menü" class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant/30 px-gutter-xl py-gutter-sm flex items-center justify-between">
+      <a href="../instagram-home/InstagramHome.html" aria-label="Anasayfa" class="flex flex-col items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+      </a>
+
+      <a href="../mecraa-explore/MecraaExplore.html" aria-label="Kent Duvarı" class="flex flex-col items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md">smart_display</span>
+      </a>
+
+      <button type="button" data-mecraa-menu-btn aria-label="Mecraa" aria-haspopup="dialog" class="relative -mt-6 flex items-center justify-center w-16 h-16 rounded-full bg-light-surface-container-lowest border-2 border-turquoise-accent ring-2 ring-turquoise-accent/20 hover:border-light-primary active:scale-95 transition-transform transition-colors duration-state-change">
+        <span class="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_9Tkw7aBcGOUjdg9xBe3PVeDLu1eftloW4V0UJpvXiPwmk-T9eZHSZojv0yPPs9BhxIMu9EfBEt281gF1blOQiZxnFxJnaxgEK7VaMWaY_KpkhfmT3JSxW1xTDEvAnt7rWq-2YRsTiQ-AJkj_RcEOgZMqhdapcCMddCjNnggJ5UOht2O9wGyXUXrB5K0I23OvkeRNGK8PkNJbBIXBbTBQltSRrc-nZQGpBzFXKbTEx5paUbpDU_8x9DA" alt="Mecraa logosu" class="w-full h-full object-cover object-top scale-125 mix-blend-multiply">
+        </span>
+      </button>
+
+      <button type="button" aria-label="Mesajlar" aria-current="page" class="relative flex flex-col items-center justify-center w-11 h-11 rounded-full bg-primary-95/60 text-light-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">send</span>
+        <span data-design-text-token="label-sm" class="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm flex items-center justify-center tabular-nums">3</span>
+      </button>
+
+      <a href="../mecraa-profile/MecraaProfile.html" aria-label="Profil" class="flex items-center justify-center w-11 h-11 rounded-full hover:bg-light-surface-container-low transition-opacity duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU" alt="Profilim" class="w-6 h-8 rounded-sm object-cover ring-1 ring-light-outline-variant">
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.querySelector('[data-inbox-search]');
+      const filterTabs = document.querySelectorAll('[data-filter-tab]');
+      const threadItems = document.querySelectorAll('[data-thread-item]');
+      const emptyState = document.querySelector('[data-empty-state]');
+
+      let activeFilter = 'all';
+
+      const applyFilters = () => {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        threadItems.forEach((item) => {
+          const name = (item.getAttribute('data-name') || '').toLowerCase();
+          const text = item.textContent.toLowerCase();
+          const isUnread = item.getAttribute('data-unread') === 'true';
+          const isOnline = item.getAttribute('data-online') === 'true';
+
+          const matchesSearch = !query || name.includes(query) || text.includes(query);
+          const matchesTab =
+            activeFilter === 'all' ||
+            (activeFilter === 'unread' && isUnread) ||
+            (activeFilter === 'online' && isOnline);
+
+          const show = matchesSearch && matchesTab;
+          item.classList.toggle('hidden', !show);
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyState) emptyState.classList.toggle('hidden', visibleCount > 0);
+      };
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.getAttribute('data-filter-tab') || 'all';
+          filterTabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('border-turquoise-accent', active);
+            t.classList.toggle('text-light-primary', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-light-on-surface-variant', !active);
+            const badge = t.querySelector('span:last-child');
+            if (badge) {
+              badge.classList.toggle('bg-primary-95', active);
+              badge.classList.toggle('text-light-primary', active);
+              badge.classList.toggle('bg-light-surface-container-low', !active);
+              badge.classList.toggle('text-light-on-surface-variant', !active);
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput?.addEventListener('input', applyFilters);
+    })();
+  </script>
+
+
+
+  <!-- Mecraa Services Pop-up Modal -->
+  <div data-mecraa-modal role="dialog" aria-modal="true" aria-labelledby="mecraa-modal-title" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/40 flex items-end sm:items-center justify-center px-page-margin pb-24 pt-gutter-xl">
+    <div class="w-full max-w-md rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40 overflow-hidden flex flex-col">
+      <div class="px-page-margin py-gutter-md border-b border-light-outline-variant/30 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full overflow-hidden border border-turquoise-accent flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_9Tkw7aBcGOUjdg9xBe3PVeDLu1eftloW4V0UJpvXiPwmk-T9eZHSZojv0yPPs9BhxIMu9EfBEt281gF1blOQiZxnFxJnaxgEK7VaMWaY_KpkhfmT3JSxW1xTDEvAnt7rWq-2YRsTiQ-AJkj_RcEOgZMqhdapcCMddCjNnggJ5UOht2O9wGyXUXrB5K0I23OvkeRNGK8PkNJbBIXBbTBQltSRrc-nZQGpBzFXKbTEx5paUbpDU_8x9DA" alt="Mecraa" class="w-full h-full object-cover object-top scale-125 mix-blend-multiply">
+          </span>
+          <div class="flex flex-col">
+            <h2 id="mecraa-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">Mecraa Servisleri</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Kadıköy, İstanbul</span>
+          </div>
+        </div>
+        <button type="button" data-mecraa-close aria-label="Menüyü kapat" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-md flex flex-wrap justify-center gap-gutter-xs">
+        <a href="#mecraa-yemek" data-mecraa-service="Mecraa Yemek" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCYoZmP-CVSssMpvgMPQq5qaKp9UFfBd1zvzRpcQosZWeKpfCMrUyFcZGSVso8BqTdvkJbjWmIwctnTSn0qD3hrK0XIywOi8bwxtyEqM2P5onDfe8BRzDav5MUSq2dZW6sTZpnZZL-taMKp9T7Yx2bwP8iTBNsapOsLs-zB1jNgaMG_L2AchAmhuut7pRDliTGrgPqAnJrmWq1PT18hiorx9eZ5bnWAkV43qA8WYvAYsb9ix6iGrA" alt="Mecraa Yemek" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Yemek</span>
+        </a>
+        <a href="#mecraa-esnaf" data-mecraa-service="Mecraa Esnaf" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrB7uZnF2S5xq4cSgDKkr-dfIu6dJBdtuD_UMraoOuiu9fDr5x6xo-INNmdmKkDmf3yuQUetmzqh6wikiwW-AqFpxtq5ahKmw424HCARQBntC1qnofD14EEdXKd-L694XjAOwL0To_muAyZQcQu_FYcEF7kzyCnnocikUkg0GZyFV_3SLzKE1JXKmjRgZMzQLe2ddmlQnQ-pPvdsXg6GO0v1Vbb_yi1zO0uysnjw6YA2k9RDPRMGJQ" alt="Mecraa Esnaf" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Esnaf</span>
+        </a>
+        <a href="#mecraa-cicek" data-mecraa-service="Mecraa Çiçek" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBFp92ZEOJiGNchgBPbemGPxrvB5QHypHehMhmbhZXX4fAi7IHYJMYJlB__DOJiCa9z2VEpSlMNbengKxYSfEIN_3OLdQ-HzYcPYdPFVP39nZrCSzpmJAienmIKwEW53OxwVKnOAGjHSvI9dovgiQuf9Hp4Vvx6pvFzOBozFjlmdJ89zgddFkllQZckEyOV4RmEjpzvb9L57BTDVCuBwiZ22i5PCnFzm_uFQx-aagp4WerHTvydkg" alt="Mecraa Çiçek" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Çiçek</span>
+        </a>
+        <a href="#mecraa-emlak" data-mecraa-service="Mecraa Emlak" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrAQ8wLpNUGFHY3DtAe8Uhf0StbR7dFIhrJQKi3tHOsPkR3_BUktuHkxujUBuU-DmSBi6BnS9zWKg7V27jCiiqkG1LQm6m9iA0NOftU65Du_gjHUGae3vCBhV19Y9AIqaEsKZ3X-wg_ZTuXGJYEdsHHbEoBiBueLcsuOZkkIHz-35d8vmLfkLVbhHHqrVs1BXvtjzoSJGnG6w46r0Q4XdDOXzxhFRKML-Q1U2igcdBWHp9hVuEcXLg" alt="Mecraa Emlak" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Emlak</span>
+        </a>
+        <a href="#mecraa-otomotiv" data-mecraa-service="Mecraa Otomotiv" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDm1qw8hUGYCH6rN7whkUQ9Tp8_Rg_2s5W5SAn5GcoDVH54Fe8lTm8124JJWdLPUosCMIBpZLMP90N1E4Mpjdsa8gEWww96JRXWWcItDHqXAc1p1m1A906ASo9J0LyAl6zIxmNPRgwUMOBIpkNZ-YSwpitmJH9p33AYpgHlQ80fvBsV5BAAm7mf5xvyhYJEzDGFUKYiAJcP3fpRoE0OwWWbMtdiOdct3kQ9WVMtH7UilYsFJ3iV3kTxIQ" alt="Mecraa Otomotiv" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Otomotiv</span>
+        </a>
+        <a href="#mecraa-kurye" data-mecraa-service="Mecraa Kurye" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrAIgr3SMXMl3PT6RvbAfv9Vio4695KB5nCNGe6sfL8yAqUJsUO7uMjZKZJXpvs53ro-DAw1XUdUazk1wj4N5sw60QhaE1ONZgJwSC7ZJWrrestdfa6rbts002tMP30nLtvj6PjvFRvmc7Jcq9Owd3CmgmM9ZsBZscxrQVZ1nDKL6r6blNdzVIOB9KdPEE8zd0u8WCVewaaKHSh3aS51Y0Sqgg2WohY-BtDI2k5IHmmFaTf6nhPVMg" alt="Mecraa Kurye" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Kurye</span>
+        </a>
+        <a href="#mecraa-randevu" data-mecraa-service="Mecraa Randevu" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrCHETD3MBvOYaoHO2s4QNmIf8j-D-FeTodmaO__6Q-mES11kuuMO7IHumcIVC6szBugEBrqQ7sJS0mSrwa1-lEBSIQccBdKa2cuC9QIONuC8y--jTmElDgOdhevu_E2NXVOMc5zqNlUM7LppjOTEfcdF6A_x-UfY2w3FJg6_ydzIUps9Wr5odhp6OBSZsANh2JFLFjbmonlQnHyRHtd4wzz9ZH8JgSudYJ56O5dIGAKi7eoserbBQUP1g" alt="Mecraa Randevu" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Randevu</span>
+        </a>
+        <a href="#mecraa-konaklama" data-mecraa-service="Mecraa Konaklama" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBH8rlpXkYe0W1YQyDERpftjM_7rXd3akgUU-xmAB9KInEXJjsib5ygy1d4OSqmap4z2CW044GzFoUVnJLXje-c1Pm5cVGRJGioOSJ4qFnYpbN-WhzfqwAEx8FgwbLHhuOZ_rFtVotkbXcn8f-1w86DpS47ReaFP28yNep4OkbgcFK7forI7mXb0h7AjSSm2ZUm_k7Vh3kjNxqGcTJeMhd-gYBYQMWTrzz2moG6-4sENzKbflls15oDGE8u" alt="Mecraa Konaklama" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Konaklama</span>
+        </a>
+        <a href="#mecraa-taksi" data-mecraa-service="Mecraa Taksi" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDhdXWcTBrAPaSWqMi9VaMcXUdcE8kkiZNwtfGIFXJseBUtrVhwN-Pb8mdXoGAOrDrsuFRNQZf0Kjrb7YaEIMouylwvWoTtUDrqoAn09v0UrTx2ZQKyAvz0Y5DeUk4aSW6uoC9eH-pNJ0Phg2sPkSs-aARf6M505XFlCZObir5-S1strcS4FsF0HFRi9-HdmakY4RIRq3h6SVvkTzF7-KPWA_hgjykHW-9YlkPnga0wj4FEVv5RbA" alt="Mecraa Taksi" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Taksi</span>
+        </a>
+        <a href="#mecraa-kariyer" data-mecraa-service="Mecraa Kariyer" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBpDK8_hW8LSmdiE3oUbL1bwi3NfCvQXlqkOR3uJRu6MzVwmJb9QDWGqralljwnbBMcBJ5JZVRcRnWIJRxlGWcln3C56FTp5GXqSYHh5H7yG6S8NqqwDAMrCIv29AV3nWIjlgyGvz4gvm8ziwmvZmYYWm6iKRsmlmJyRRdzC5xRo7lF8NsQRN66i3caJ3rlOyhKjmmuX-GhpCX7wh4i3-Xgvr5c39DuPdclTD0-mZF6vIlaV9qVL24gSg" alt="Mecraa Kariyer" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Kariyer</span>
+        </a>
+        <a href="#mecraa-alsat" data-mecraa-service="Mecraa Al/Sat" class="w-[calc(33.333%-0.35rem)] rounded-xl bg-light-surface-container-low border border-light-outline-variant/30 p-gutter-xs flex flex-col items-center justify-center gap-1 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+          <div class="w-full h-14 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/20 px-gutter-xs flex items-center justify-center overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrD080xaB9l1pIhOrM9FruASjgw9f0rAgVUkPqpK91vurmRqYi1D_yNDBwBPuvAG2RQPJBlYJypPjEdeQpFm0S-_8fybz4cMmObB_hkZxtn2p_-LRnYtZRbP6bFDMtvNJEYPNA1A_fnsB314xJ6gjNF27DClnKvz4MVTSA02BeVKz2n4V3Uu_gUtAFGUZly5AnVWijnM1W3-vNvnmWf53yTOusERPmYgP4svss_c6jRUSUEwvj2lFA" alt="Mecraa Al/Sat" class="max-w-full max-h-full object-contain"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface text-center">Al/Sat</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const btn = document.querySelector('[data-mecraa-menu-btn]');
+      const modal = document.querySelector('[data-mecraa-modal]');
+      const closeBtn = document.querySelector('[data-mecraa-close]');
+      btn?.addEventListener('click', () => modal?.classList.remove('hidden'));
+      closeBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+      modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    })();
+  </script>
+</body></html>

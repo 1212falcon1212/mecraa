@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mecraa Mesajlar — Azurea Minimal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'turquoise-accent': '#06B6D4',
+        'azure-accent': '#2563EB',
+        'primary-80': '#6CD3F7',
+        'primary-95': '#DDF4FF',
+        'secondary-95': '#EFEFFF',
+        'light-primary': '#00647C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#007F9D',
+        'light-on-primary-container': '#FAFDFF',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#894E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A86516',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#D9E4EA',
+        'light-on-surface-variant': '#3E484D',
+        'light-outline': '#6E797E',
+        'light-outline-variant': '#BDC8CE',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#6CD3F7',
+        'dark-primary': '#6CD3F7',
+        'dark-on-primary': '#003543',
+        'dark-primary-container': '#269DBE',
+        'dark-on-primary-container': '#00212B',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#FFB873',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#C98031',
+        'dark-on-tertiary-container': '#301800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#3E484D',
+        'dark-on-surface-variant': '#BDC8CE',
+        'dark-outline': '#879298',
+        'dark-outline-variant': '#3E484D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#006780',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface-container-lowest flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant/30 px-page-margin pt-gutter-sm pb-gutter-sm flex flex-col gap-gutter-sm">
+      <!-- Centered Brand & Location Label -->
+      <div class="flex justify-center">
+        <div class="inline-flex flex-col items-center gap-0.5">
+          <span data-design-text-token="label-md" class="font-headline text-label-md font-semibold text-light-on-surface tracking-tight whitespace-nowrap leading-tight">Mecraa</span>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-label-sm text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap leading-tight">Kadıköy, İstanbul</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Network Chat Header Row -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <a href="../instagram-home/InstagramHome.html" aria-label="Anasayfaya dön" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-headline-md">arrow_back</span>
+          </a>
+
+          <a href="../mecraa-user-profile/MecraaUserProfile.html" class="relative w-9 h-12 rounded-md p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB46ijLPvE_CJ6CxG6kzkgrCogVklLjElbjYtaoEV4GTyh_VlMNUTQ_cYq0IpiGbzLuydrc_qiFQ5rEgTCwrndwvMXlvGRCgN7iEE2pjm8TLey5QKBoB4r4XzleqrrzoAGFeBMa11z0RYmKpQoHgXpfUXWXSGehTxEEEikNraZUG6X3FAT5HWb5-giuj3piaGranwGdNdkS6WG2F1lMpKq_JU_8CLHmFPNeuJ7eudZuparAkZ51jgg" alt="defne.kaya" data-active-avatar class="w-full h-full rounded-sm object-cover border border-light-surface-container-lowest">
+            <span data-active-online-dot class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest"></span>
+          </a>
+
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-gutter-xs">
+              <h1 data-design-text-token="title-sm" data-active-name class="font-title text-title-sm text-light-on-surface truncate">defne.kaya</h1>
+              <span data-active-verified class="material-symbols-outlined text-light-secondary text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="Doğrulanmış hesap">verified</span>
+            </div>
+            <p data-design-text-token="body-sm" data-active-status class="font-body text-body-sm text-light-primary truncate">Network • Çevrimiçi</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" data-network-toggle-btn class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant/30 hover:border-turquoise-accent active:scale-95 transition-transform transition-colors duration-state-change">
+            <span data-design-text-token="label-md" data-network-toggle-label class="font-label text-label-md whitespace-nowrap">Network</span>
+          </button>
+          <button type="button" aria-label="Sohbet seçenekleri" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md">more_horiz</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Network Switcher Rail -->
+    <section aria-label="Network sohbetleri" class="border-b border-light-outline-variant/30 bg-light-surface-container-lowest py-gutter-sm flex flex-col gap-gutter-xs">
+      <div class="px-page-margin flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Networkler</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">4 çevrimiçi</span>
+      </div>
+
+      <div class="flex items-start gap-gutter-md overflow-x-auto no-scrollbar px-page-margin py-gutter-xs" data-network-rail>
+        <button type="button" data-network-id="defne" aria-pressed="true" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-14 group focus-visible:outline-none">
+          <div class="relative w-11 h-14 rounded-md p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent transition-transform duration-state-change group-active:scale-95">
+            <div class="w-full h-full rounded-sm p-0.5 bg-light-surface-container-lowest overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB46ijLPvE_CJ6CxG6kzkgrCogVklLjElbjYtaoEV4GTyh_VlMNUTQ_cYq0IpiGbzLuydrc_qiFQ5rEgTCwrndwvMXlvGRCgN7iEE2pjm8TLey5QKBoB4r4XzleqrrzoAGFeBMa11z0RYmKpQoHgXpfUXWXSGehTxEEEikNraZUG6X3FAT5HWb5-giuj3piaGranwGdNdkS6WG2F1lMpKq_JU_8CLHmFPNeuJ7eudZuparAkZ51jgg" alt="defne.kaya" class="w-full h-full rounded-sm object-cover">
+            </div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest text-light-primary font-semibold"></span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary font-semibold truncate max-w-14">defne.kaya</span>
+        </button>
+
+        <button type="button" data-network-id="elif" aria-pressed="false" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-14 group focus-visible:outline-none">
+          <div class="relative w-11 h-14 rounded-md p-0.5 bg-light-outline-variant/40 transition-transform duration-state-change group-active:scale-95">
+            <div class="w-full h-full rounded-sm p-0.5 bg-light-surface-container-lowest overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDllht4w65Objcgy6DNyxJCVKZYhtOGlCyE8OGTC981JcOeD1UBE7u-yhiY4lu1VtiKe7-txqXqqp6e-ZyBHv1I7M2szk7vNDIClH4LUdYp9c47EMaRv2vpk1MiM0chMNHRYmvui-wGTm878kEY8Nzi8BEpWbBCBUvX2lqbuG0_6LI6TEVeEm54Z2GeCs7OANYWIOlxQ-lUdjL0yst9b3T5Iuap2VdfTde_eGU3ojto1Ryn7OlqWEbe" alt="elif.lens" class="w-full h-full rounded-sm object-cover">
+            </div>
+            <span data-unread-badge="elif" class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm flex items-center justify-center tabular-nums">2</span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest text-light-on-surface-variant"></span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant truncate max-w-14">elif.lens</span>
+        </button>
+
+        <button type="button" data-network-id="arda" aria-pressed="false" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-14 group focus-visible:outline-none">
+          <div class="relative w-11 h-14 rounded-md p-0.5 bg-light-outline-variant/40 transition-transform duration-state-change group-active:scale-95">
+            <div class="w-full h-full rounded-sm p-0.5 bg-light-surface-container-lowest overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAMmKlkrA9KbCvRWAJ-UOmchgeziJX-yV20tsNTRIZTFvaCjz584T_1AK7MJfkLEjZcvP5RQJxgm3k12RLNSeSHy7NwbBQqV3q-xWVOblPMYz8Fq1SBl2Sx-TR_XgZXpiJ5ubQvyhxpCwcmbDLUYn2GwzlYCJ3qVx5kKQh5PgRXEELBv1ylk_oweewJxmF9LMtyKmsXVp_ldOuqYqV8rp2t5wnoqejwcP6_KQBeuNmNA5j7R0C4mfD8" alt="arda.yelken" class="w-full h-full rounded-sm object-cover">
+            </div>
+            <span data-unread-badge="arda" class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm flex items-center justify-center tabular-nums">1</span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-turquoise-accent ring-2 ring-light-surface-container-lowest text-light-on-surface-variant"></span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant truncate max-w-14">arda.yelken</span>
+        </button>
+
+        <button type="button" data-network-id="mert" aria-pressed="false" class="flex flex-col items-center gap-gutter-xs shrink-0 min-w-14 group focus-visible:outline-none">
+          <div class="relative w-11 h-14 rounded-md p-0.5 bg-light-outline-variant/40 transition-transform duration-state-change group-active:scale-95">
+            <div class="w-full h-full rounded-sm p-0.5 bg-light-surface-container-lowest overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU" alt="mert.arch" class="w-full h-full rounded-sm object-cover">
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant truncate max-w-14">mert.arch</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Chat Message Stream -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-md bg-light-surface min-w-0 w-full" data-message-list><div class="self-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant/25"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">BUGÜN</span></div><div class="self-center max-w-xs w-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/30 p-gutter-sm flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAj1A_ZPXP9ZaJd0G1BusQlP9YnYoOjo3iToHVXGP67CmVqa9aqTiRJD6qzT3NBthpbGP3ZozVn4mDCPowQSuoMIPWD3bc8ddJ8dqy3ZeDzaLrM6ouwWJvpQ8JBrnTglV4KAgCCTfNYds__fZkPt6PhxK8WY_MdYzAF1SXMHCFNsgNyuMPxo7Bla2a0UXbqHdUf14JXFyV7ZNIGDFe5yhU4dAYBS1RAx9lTEJR0knn0I09aWWBJ6VGaluQcJw" alt="Sabahın ilk ışıkları ve turkuaz manzara" class="w-12 h-16 rounded-md object-cover shrink-0">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Paylaşılan Hikaye</span>
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">Sabahın ilk ışıkları ve turkuaz manzara</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">defne.kaya • 2 sa önce</p>
+            </div>
+          </div><div class="self-start max-w-[80%] rounded-xl rounded-bl-sm bg-light-surface-container-lowest border border-light-outline-variant/30 text-light-on-surface px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"><p class="font-body text-body-md text-pretty">Selam Kerem! Kadıköy sahil yürüyüşüne çıkıyor musun bugün?</p><span class="font-mono text-mono-sm text-light-on-surface-variant self-end tabular-nums">11:20</span></div><div class="self-end max-w-[80%] rounded-xl rounded-br-sm bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"><p class="font-body text-body-md text-pretty">Selam Defne! Evet, yarım saat sonra Moda tarafında olacağım.</p><span class="font-mono text-mono-sm text-light-on-primary/80 self-end tabular-nums">11:22</span></div><div class="self-start max-w-[80%] rounded-xl rounded-bl-sm bg-light-surface-container-lowest border border-light-outline-variant/30 text-light-on-surface px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs"><p class="font-body text-body-md text-pretty">Süper, kahve molasında buluşalım. Yeni çektiğim sahil karelerini de göstereyim.</p><span class="font-mono text-mono-sm text-light-on-surface-variant self-end tabular-nums">11:24</span></div></main>
+
+    <!-- Sticky Bottom Composer -->
+    <footer class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant/30 px-page-margin py-gutter-md flex flex-col gap-gutter-xs">
+      <!-- Quick Replies -->
+      
+
+      <!-- Input Row -->
+      <form data-chat-form class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Fotoğraf ekle" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary active:scale-90 transition-transform transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg">add_photo_alternate</span>
+        </button>
+
+        <label for="chat-input" class="sr-only">Mesaj yaz</label>
+        <input id="chat-input" type="text" data-chat-input placeholder="Networküne mesaj yaz..." class="flex-1 rounded-full border border-light-outline-variant/40 bg-light-surface-container-low px-gutter-lg py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+
+        <button type="submit" data-send-btn aria-label="Gönder" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-90 transition-transform transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg">send</span>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="d5e713ca29514c85===../../images/avatar_user_1.jpg|||fc13e4784a1f4b0f===../../images/post_aegean_coast.jpg|||c050c50adaef6ab6===../../images/avatar_user_4.jpg|||3e4fab21b159e822===../../images/grid_ceramic_vase.jpg|||3eced2bfb29550fb===../../images/avatar_user_3.jpg|||ab00ad1485eaa9ee===../../images/grid_sailing.jpg|||a55061ad428c5de0===../../images/avatar_user_2.jpg|||1c5ec753800260fc===../../images/grid_architecture.jpg">
+    (function () {
+      const threads = {
+        defne: {
+          name: 'defne.kaya',
+          avatar: 'https://lh3.googleusercontent.com/aida/ALJJyrB46ijLPvE_CJ6CxG6kzkgrCogVklLjElbjYtaoEV4GTyh_VlMNUTQ_cYq0IpiGbzLuydrc_qiFQ5rEgTCwrndwvMXlvGRCgN7iEE2pjm8TLey5QKBoB4r4XzleqrrzoAGFeBMa11z0RYmKpQoHgXpfUXWXSGehTxEEEikNraZUG6X3FAT5HWb5-giuj3piaGranwGdNdkS6WG2F1lMpKq_JU_8CLHmFPNeuJ7eudZuparAkZ51jgg',
+          verified: true,
+          online: true,
+          status: 'Network • Çevrimiçi',
+          isNetwork: true,
+          sharedCard: {
+            image: 'https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw',
+            eyebrow: 'Paylaşılan Hikaye',
+            title: 'Sabahın ilk ışıkları ve turkuaz manzara',
+            meta: 'defne.kaya • 2 sa önce'
+          },
+          messages: [
+            { from: 'them', text: 'Selam Kerem! Kadıköy sahil yürüyüşüne çıkıyor musun bugün?', time: '11:20' },
+            { from: 'me', text: 'Selam Defne! Evet, yarım saat sonra Moda tarafında olacağım.', time: '11:22' },
+            { from: 'them', text: 'Süper, kahve molasında buluşalım. Yeni çektiğim sahil karelerini de göstereyim.', time: '11:24' }
+          ]
+        },
+        elif: {
+          name: 'elif.lens',
+          avatar: 'https://lh3.googleusercontent.com/aida/ALJJyrDllht4w65Objcgy6DNyxJCVKZYhtOGlCyE8OGTC981JcOeD1UBE7u-yhiY4lu1VtiKe7-txqXqqp6e-ZyBHv1I7M2szk7vNDIClH4LUdYp9c47EMaRv2vpk1MiM0chMNHRYmvui-wGTm878kEY8Nzi8BEpWbBCBUvX2lqbuG0_6LI6TEVeEm54Z2GeCs7OANYWIOlxQ-lUdjL0yst9b3T5Iuap2VdfTde_eGU3ojto1Ryn7OlqWEbe',
+          verified: true,
+          online: true,
+          status: 'Network • Çevrimiçi',
+          isNetwork: true,
+          sharedCard: {
+            image: 'https://lh3.googleusercontent.com/aida/ALJJyrCAld5ltVvAd8zx9Zi8eSdoToFc6r0-JqQmzpB7Wo8CT5qOvCgPKzO6A51g8EzpzEq2v6MySZ-o5oqFKYpCcW89bCDnruuteFHZkzEMWh7fWxLsN2qS8ZD38ZscacPjM8KaodccUdAD33LtEVjL-fUYlwmXLzkXxIUDFyXldsQs9w9-hqSB2FOn9Rjmqettv_OrRbCsOQMDkK8UBry27dMN5oOunQlhUlhtKJnNxHu9WBE-GAbFyDFJaNIw',
+            eyebrow: 'Paylaşılan Gönderi',
+            title: 'Stüdyoda doğal ışık ve seramik detaylar',
+            meta: 'elif.lens • 45 dk önce'
+          },
+          messages: [
+            { from: 'them', text: 'Merhaba! Son paylaştığın mimari seride hangi lensi kullandın?', time: '12:05' },
+            { from: 'them', text: 'Işık geçişleri çok temiz görünüyor.', time: '12:06' }
+          ]
+        },
+        arda: {
+          name: 'arda.yelken',
+          avatar: 'https://lh3.googleusercontent.com/aida/ALJJyrAMmKlkrA9KbCvRWAJ-UOmchgeziJX-yV20tsNTRIZTFvaCjz584T_1AK7MJfkLEjZcvP5RQJxgm3k12RLNSeSHy7NwbBQqV3q-xWVOblPMYz8Fq1SBl2Sx-TR_XgZXpiJ5ubQvyhxpCwcmbDLUYn2GwzlYCJ3qVx5kKQh5PgRXEELBv1ylk_oweewJxmF9LMtyKmsXVp_ldOuqYqV8rp2t5wnoqejwcP6_KQBeuNmNA5j7R0C4mfD8',
+          verified: false,
+          online: true,
+          status: 'Network • Çevrimiçi',
+          isNetwork: true,
+          sharedCard: {
+            image: 'https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw',
+            eyebrow: 'Paylaşılan Rota',
+            title: 'Hafta sonu Kalamış – Adalar rotası',
+            meta: 'arda.yelken • 1 sa önce'
+          },
+          messages: [
+            { from: 'me', text: 'Yelkenli fotoğrafları harika olmuş Arda!', time: '10:15' },
+            { from: 'them', text: 'Teşekkürler! Cumartesi sabahı rüzgar çok iyi görünüyor, gelirsen haber ver.', time: '10:40' }
+          ]
+        },
+        mert: {
+          name: 'mert.arch',
+          avatar: 'https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU',
+          verified: false,
+          online: false,
+          status: 'Network • 1 sa önce aktifti',
+          isNetwork: true,
+          sharedCard: {
+            image: 'https://lh3.googleusercontent.com/aida/ALJJyrAnRMx-4wAOAPVC-C5DcJW1HBsYNWNs_GX_ZplrmFJqKwd_uQe0Q8dW5jwq06hRvOu80pA_j6RwCkgS_9IKKvERXSDDZD7Ac3npOcJ1izURBxIyXHncusgYdWRkyLmNGISL7ESQ1BM7c5uOw2fJ8MDVfUEPe2GkYzBiS7vBuQ11AzULV4n-C1SEUgseAjMXyz2ddRpjixcsFpTEu0HAnCI1DuN4Xda6llkEo9eY4Kl6pELYGPyBXGW7_MrDAA',
+            eyebrow: 'Paylaşılan Gönderi',
+            title: 'Minimalist cephe ve gölge çalışması',
+            meta: 'mert.arch • Dün'
+          },
+          messages: [
+            { from: 'them', text: 'Yeldeğirmeni’ndeki yeni sergiye uğradın mı?', time: 'Dün' },
+            { from: 'me', text: 'Henüz gitmedim, yarın öğleden sonra geçmeyi planlıyorum.', time: 'Dün' }
+          ]
+        }
+      };
+
+      let activeId = 'defne';
+
+      const activeAvatar = document.querySelector('[data-active-avatar]');
+      const activeOnlineDot = document.querySelector('[data-active-online-dot]');
+      const activeName = document.querySelector('[data-active-name]');
+      const activeVerified = document.querySelector('[data-active-verified]');
+      const activeStatus = document.querySelector('[data-active-status]');
+      const networkToggleBtn = document.querySelector('[data-network-toggle-btn]');
+      const networkToggleLabel = document.querySelector('[data-network-toggle-label]');
+      const messageList = document.querySelector('[data-message-list]');
+      const networkRail = document.querySelector('[data-network-rail]');
+      const chatForm = document.querySelector('[data-chat-form]');
+      const chatInput = document.querySelector('[data-chat-input]');
+      const quickReplyBtns = document.querySelectorAll('[data-quick-reply]');
+
+      const renderThread = () => {
+        const thread = threads[activeId];
+        if (!thread || !messageList) return;
+
+        if (activeAvatar) {
+          activeAvatar.src = thread.avatar;
+          activeAvatar.alt = thread.name;
+        }
+        if (activeOnlineDot) activeOnlineDot.classList.toggle('hidden', !thread.online);
+        if (activeName) activeName.textContent = thread.name;
+        if (activeVerified) activeVerified.classList.toggle('hidden', !thread.verified);
+        if (activeStatus) activeStatus.textContent = thread.status;
+
+        if (networkToggleLabel) {
+          networkToggleLabel.textContent = thread.isNetwork ? 'Network' : 'UnNetwork';
+        }
+        if (networkToggleBtn) {
+          networkToggleBtn.classList.toggle('bg-light-surface-container-low', thread.isNetwork);
+          networkToggleBtn.classList.toggle('text-light-primary', thread.isNetwork);
+          networkToggleBtn.classList.toggle('bg-light-primary', !thread.isNetwork);
+          networkToggleBtn.classList.toggle('text-light-on-primary', !thread.isNetwork);
+        }
+
+        // Update rail active states
+        document.querySelectorAll('[data-network-id]').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-network-id') === activeId;
+          btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+          const frame = btn.querySelector('div');
+          const label = btn.querySelector('span:last-child');
+          if (frame) {
+            frame.classList.toggle('bg-gradient-to-tr', isCurrent);
+            frame.classList.toggle('from-turquoise-accent', isCurrent);
+            frame.classList.toggle('to-azure-accent', isCurrent);
+            frame.classList.toggle('bg-light-outline-variant/40', !isCurrent);
+          }
+          if (label) {
+            label.classList.toggle('text-light-primary', isCurrent);
+            label.classList.toggle('font-semibold', isCurrent);
+            label.classList.toggle('text-light-on-surface-variant', !isCurrent);
+          }
+        });
+
+        // Clear unread badge on active network
+        const unreadBadge = document.querySelector(`[data-unread-badge="${activeId}"]`);
+        if (unreadBadge) unreadBadge.classList.add('hidden');
+
+        // Render messages
+        messageList.innerHTML = '';
+
+        const datePill = document.createElement('div');
+        datePill.className = 'self-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant/25';
+        datePill.innerHTML = '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">BUGÜN</span>';
+        messageList.appendChild(datePill);
+
+        if (thread.sharedCard) {
+          const card = document.createElement('div');
+          card.className = 'self-center max-w-xs w-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/30 p-gutter-sm flex items-center gap-gutter-md';
+          card.innerHTML = `
+            <img src="${thread.sharedCard.image}" alt="${thread.sharedCard.title}" class="w-12 h-16 rounded-md object-cover shrink-0">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">${thread.sharedCard.eyebrow}</span>
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">${thread.sharedCard.title}</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">${thread.sharedCard.meta}</p>
+            </div>
+          `;
+          messageList.appendChild(card);
+        }
+
+        thread.messages.forEach((msg) => {
+          const bubble = document.createElement('div');
+          const isMe = msg.from === 'me';
+          bubble.className = isMe
+            ? 'self-end max-w-[80%] rounded-xl rounded-br-sm bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs'
+            : 'self-start max-w-[80%] rounded-xl rounded-bl-sm bg-light-surface-container-lowest border border-light-outline-variant/30 text-light-on-surface px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs';
+
+          const p = document.createElement('p');
+          p.className = 'font-body text-body-md text-pretty';
+          p.textContent = msg.text;
+
+          const time = document.createElement('span');
+          time.className = isMe
+            ? 'font-mono text-mono-sm text-light-on-primary/80 self-end tabular-nums'
+            : 'font-mono text-mono-sm text-light-on-surface-variant self-end tabular-nums';
+          time.textContent = msg.time;
+
+          bubble.appendChild(p);
+          bubble.appendChild(time);
+          messageList.appendChild(bubble);
+        });
+      };
+
+      const sendMessage = (text) => {
+        const clean = text.trim();
+        if (!clean) return;
+        threads[activeId].messages.push({ from: 'me', text: clean, time: 'Şimdi' });
+        if (chatInput) chatInput.value = '';
+        renderThread();
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      };
+
+      networkRail?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-network-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-network-id');
+        if (id && threads[id]) {
+          activeId = id;
+          renderThread();
+        }
+      });
+
+      networkToggleBtn?.addEventListener('click', () => {
+        const thread = threads[activeId];
+        thread.isNetwork = !thread.isNetwork;
+        thread.status = thread.isNetwork
+          ? (thread.online ? 'Network • Çevrimiçi' : 'Network • 1 sa önce aktifti')
+          : 'UnNetwork';
+        renderThread();
+      });
+
+      chatForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (chatInput) sendMessage(chatInput.value);
+      });
+
+      quickReplyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const reply = btn.getAttribute('data-quick-reply');
+          if (reply) sendMessage(reply);
+        });
+      });
+
+      renderThread();
+    })();
+  </script>
+
+
+
+  <script data-horizontal-scroll-init>
+    (function () {
+      document.querySelectorAll(".overflow-x-auto").forEach(function (el) {
+        if (el.dataset.hScrollBound) return;
+        el.dataset.hScrollBound = "1";
+        el.classList.add("cursor-grab", "active:cursor-grabbing", "select-none", "touch-pan-x");
+        var isDown = false, hasMoved = false, startX = 0, scrollStart = 0;
+        el.addEventListener("mousedown", function (e) {
+          if (e.target.closest("input, select, textarea")) return;
+          isDown = true;
+          hasMoved = false;
+          startX = e.clientX;
+          scrollStart = el.scrollLeft;
+        });
+        window.addEventListener("mouseup", function () { isDown = false; });
+        window.addEventListener("mousemove", function (e) {
+          if (!isDown) return;
+          var dx = e.clientX - startX;
+          if (Math.abs(dx) > 4) hasMoved = true;
+          el.scrollLeft = scrollStart - dx;
+        });
+        el.addEventListener("click", function (e) {
+          if (hasMoved) {
+            hasMoved = false;
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+        el.addEventListener("wheel", function (e) {
+          if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            el.scrollLeft += e.deltaY;
+            e.preventDefault();
+          }
+        }, { passive: false });
+      });
+    })();
+  </script>
+</body></html>

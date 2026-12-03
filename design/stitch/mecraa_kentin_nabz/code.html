@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mecraa Kentin Nabzı — Azurea Minimal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'turquoise-accent': '#06B6D4',
+        'azure-accent': '#2563EB',
+        'primary-80': '#6CD3F7',
+        'primary-95': '#DDF4FF',
+        'secondary-95': '#EFEFFF',
+        'light-primary': '#00647C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#007F9D',
+        'light-on-primary-container': '#FAFDFF',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#894E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A86516',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#D9E4EA',
+        'light-on-surface-variant': '#3E484D',
+        'light-outline': '#6E797E',
+        'light-outline-variant': '#BDC8CE',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#6CD3F7',
+        'dark-primary': '#6CD3F7',
+        'dark-on-primary': '#003543',
+        'dark-primary-container': '#269DBE',
+        'dark-on-primary-container': '#00212B',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#FFB873',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#C98031',
+        'dark-on-tertiary-container': '#301800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#3E484D',
+        'dark-on-surface-variant': '#BDC8CE',
+        'dark-outline': '#879298',
+        'dark-outline-variant': '#3E484D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#006780',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-light-on-primary antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-surface relative overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Screen Active Story Media -->
+    <div class="absolute inset-0">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw" alt="Hikaye görseli" data-active-story-img class="w-full h-full object-cover">
+    </div>
+
+    <!-- Hidden Image Sources for Safe Slide Switching in srcdoc -->
+    <div class="hidden" aria-hidden="true">
+      <img data-media-src="aegean" src="https://lh3.googleusercontent.com/aida/ALJJyrCN-Yvgw1FkOfOqXGjAka5LOQWl0hKSCoANMnx1SgdFpyYXxx2ETdpF1Lwa30IvoUUKTAlh6L3dh6NhGg1Dwikc7kQVlR8jSuitoDwFDHeHVdZfEHKvVmm27eoK7kGqAeV7kf3XU4bZGbU1l_S9k-wa3KJbNyw0UBlthRZoGsW5XNyffJTsF1hIaD9z25kp-tTOX98ryLkSsfsv8Btxk77vj-sIqjycKb4uQn3tjncMh8kaqE68ZBKRwIP1iw" alt>
+      <img data-media-src="sailing" src="https://lh3.googleusercontent.com/aida/ALJJyrDC8uAioR71IljARutxU7KtYIUJ3BZODIud7GIe7YFjtBolsYLZbEwoVOvnn4KprCAXDB_GsR9uPlwX6bRhQSrrsiNEaBODAUH7hUKbMSLS9P3NWzKFhXPYJ527FmIj5tmEjBQgHhWowgmvvPCPXCbUEXPtnmeyANXubL950AdXmm7KmzvY1ZxYy7RF2jOR5rpPB0TPibibyJVC9hHfD93rW8sc11OJM8F0-1Swvv5-x3Sxkh7sKw" alt>
+      <img data-media-src="vase" src="https://lh3.googleusercontent.com/aida/ALJJyrCAld5ltVvAd8zx9Zi8eSdoToFc6r0-JqQmzpB7Wo8CT5qOvCgPKzO6A51g8EzpzEq2v6MySZ-o5oqFKYpCcW89bCDnruuteFHZkzEMWh7fWxLsN2qS8ZD38ZscacPjM8KaodccUdAD33LtEVjL-fUYlwmXLzkXxIUDFyXldsQs9w9-hqSB2FOn9Rjmqettv_OrRbCsOQMDkK8UBry27dMN5oOunQlhUlhtKJnNxHu9WBE-GAbFyDFJaNIw" alt>
+      <img data-media-src="studio" src="https://lh3.googleusercontent.com/aida/ALJJyrCEsRbIOyXKb5BaDpch_XEzqHTJlrxOUcQwMhcYxR0se2CMaRDm_yFheoAj437RpGk4XqRRjqKTFUfoh-K0xo9jac-rJMWDQGmckT5y__5ZR4c3N1BvrLvo7T7nfWeQDWwO43VJ2phm45GnlUAM9bqPvW3U2hvo1Vb4xw-kTOcgSXLMGFEDrcAVF51VPqKJeW8qcO3tRt6aUgJa2F_U4TlsESASVMv8HhtzHHHVQoMDZ9taPr51CBqEcVEo" alt>
+      <img data-media-src="coffee" src="https://lh3.googleusercontent.com/aida/ALJJyrBUfF_hHxiYvRnU_OJRAu-C5PfGFNm46orN66OxxZT1O990MG6MvKBV9SNxA0mni9bKv_EM3oOabJjbJBP_fr3z71VdfkI7aAbbHMXrZcQ9y3wQ3W6TK3HUXnmeME6O4dE-1IjCgAjGx2IVJ8uDT3n7SLJTxen4WwhM9oCCn54nrA-PNjh1BccTNgG5Dor12-Q7vk4H1BxziTQQVEb-7BtqK6lAA-EkdJHOoMNFk2DGSX_yET2_i4xX8af7KYCK" alt>
+      <img data-media-src="arch" src="https://lh3.googleusercontent.com/aida/ALJJyrAnRMx-4wAOAPVC-C5DcJW1HBsYNWNs_GX_ZplrmFJqKwd_uQe0Q8dW5jwq06hRvOu80pA_j6RwCkgS_9IKKvERXSDDZD7Ac3npOcJ1izURBxIyXHncusgYdWRkyLmNGISL7ESQ1BM7c5uOw2fJ8MDVfUEPe2GkYzBiS7vBuQ11AzULV4n-C1SEUgseAjMXyz2ddRpjixcsFpTEu0HAnCI1DuN4Xda6llkEo9eY4Kl6pELYGPyBXGW7_MrDAA" alt>
+
+      <img data-avatar-src="0" src="https://lh3.googleusercontent.com/aida/ALJJyrB46ijLPvE_CJ6CxG6kzkgrCogVklLjElbjYtaoEV4GTyh_VlMNUTQ_cYq0IpiGbzLuydrc_qiFQ5rEgTCwrndwvMXlvGRCgN7iEE2pjm8TLey5QKBoB4r4XzleqrrzoAGFeBMa11z0RYmKpQoHgXpfUXWXSGehTxEEEikNraZUG6X3FAT5HWb5-giuj3piaGranwGdNdkS6WG2F1lMpKq_JU_8CLHmFPNeuJ7eudZuparAkZ51jgg" alt>
+      <img data-avatar-src="1" src="https://lh3.googleusercontent.com/aida/ALJJyrAMmKlkrA9KbCvRWAJ-UOmchgeziJX-yV20tsNTRIZTFvaCjz584T_1AK7MJfkLEjZcvP5RQJxgm3k12RLNSeSHy7NwbBQqV3q-xWVOblPMYz8Fq1SBl2Sx-TR_XgZXpiJ5ubQvyhxpCwcmbDLUYn2GwzlYCJ3qVx5kKQh5PgRXEELBv1ylk_oweewJxmF9LMtyKmsXVp_ldOuqYqV8rp2t5wnoqejwcP6_KQBeuNmNA5j7R0C4mfD8" alt>
+      <img data-avatar-src="2" src="https://lh3.googleusercontent.com/aida/ALJJyrDllht4w65Objcgy6DNyxJCVKZYhtOGlCyE8OGTC981JcOeD1UBE7u-yhiY4lu1VtiKe7-txqXqqp6e-ZyBHv1I7M2szk7vNDIClH4LUdYp9c47EMaRv2vpk1MiM0chMNHRYmvui-wGTm878kEY8Nzi8BEpWbBCBUvX2lqbuG0_6LI6TEVeEm54Z2GeCs7OANYWIOlxQ-lUdjL0yst9b3T5Iuap2VdfTde_eGU3ojto1Ryn7OlqWEbe" alt>
+      <img data-avatar-src="3" src="https://lh3.googleusercontent.com/aida/ALJJyrDrJlHOAxe84GwENsIt8uFJiUTKdt6QAV_f-hGJamJgQRRSB5rYw_UA84EjZglUSZs6qCRBNw0nU_nGHgtC-6-wM7rQeb-agk68KQGVmI_q27p71yKNZrU-wjXiTKpgN0VYj82_CU-c_Zr5NbgZcSm8RF5jmWKLbXqs93YOj9sfnKy8qavXrxR0TOw6BeWYDmtgLO0_piY9puvgWtrggZTlk5RTrGz7rRF84VQQpeVuMAjplHRwLcU" alt>
+    </div>
+
+    <!-- Top & Bottom Contrast Scrims -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-dark-surface/90 via-dark-surface/70 to-transparent z-10" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-dark-surface/90 via-dark-surface/65 to-transparent z-10" aria-hidden="true"></div>
+
+    <!-- Left / Right Tap Zones (Step within current person's stories) -->
+    <button type="button" data-story-prev aria-label="Önceki hikaye" class="absolute inset-y-24 left-0 w-1/3 z-20 focus-visible:outline-none"></button>
+    <button type="button" data-story-next aria-label="Sonraki hikaye" class="absolute inset-y-24 right-0 w-2/3 z-20 focus-visible:outline-none"></button>
+
+    <!-- Top Progress & Author Chrome -->
+    <header class="relative z-30 px-page-margin pt-gutter-sm flex flex-col gap-gutter-sm">
+      <!-- Centered Screen & Location Label -->
+      <div class="flex justify-center">
+        <div class="inline-flex flex-col items-center gap-0.5">
+          <h1 data-design-text-token="label-md" class="font-headline text-label-md font-semibold text-light-on-primary tracking-tight whitespace-nowrap leading-tight">Mecraa</h1>
+
+          <div class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-label-sm text-turquoise-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary/90 whitespace-nowrap leading-tight">Kadıköy, İstanbul</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segmented Progress Bars (Rendered per active person's stories) -->
+      <div data-story-bars class="grid grid-cols-3 gap-gutter-xs" aria-label="Kişinin hikaye sekmeleri">
+        <div class="h-1 rounded-full bg-light-on-primary/30 overflow-hidden">
+          <div class="h-full w-full bg-turquoise-accent rounded-full"></div>
+        </div>
+        <div class="h-1 rounded-full bg-light-on-primary/30 overflow-hidden">
+          <div class="h-full w-0 bg-turquoise-accent rounded-full"></div>
+        </div>
+        <div class="h-1 rounded-full bg-light-on-primary/30 overflow-hidden">
+          <div class="h-full w-0 bg-turquoise-accent rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Author Row -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <!-- Vertical Playing-Card Story Avatar -->
+          <div class="w-9 h-12 rounded-md p-0.5 bg-gradient-to-tr from-turquoise-accent to-azure-accent shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB46ijLPvE_CJ6CxG6kzkgrCogVklLjElbjYtaoEV4GTyh_VlMNUTQ_cYq0IpiGbzLuydrc_qiFQ5rEgTCwrndwvMXlvGRCgN7iEE2pjm8TLey5QKBoB4r4XzleqrrzoAGFeBMa11z0RYmKpQoHgXpfUXWXSGehTxEEEikNraZUG6X3FAT5HWb5-giuj3piaGranwGdNdkS6WG2F1lMpKq_JU_8CLHmFPNeuJ7eudZuparAkZ51jgg" alt="defne.kaya" data-story-avatar class="w-full h-full rounded-sm object-cover border border-dark-surface">
+          </div>
+
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-gutter-xs">
+              <span data-design-text-token="title-sm" data-story-user class="font-title text-title-sm text-light-on-primary truncate">defne.kaya</span>
+              <span data-design-text-token="mono-sm" data-story-time class="font-mono text-mono-sm text-light-on-primary tabular-nums shrink-0">2 SA</span>
+            </div>
+            <div class="inline-flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-body-sm text-turquoise-accent shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+              <span data-design-text-token="body-sm" data-story-venue class="font-body text-body-sm text-light-on-primary truncate">Soulmate Coffe, İzmir</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" data-story-archive-btn aria-label="Arşive ekle" title="Arşive Ekle" class="inline-flex items-center gap-1 px-gutter-sm h-9 rounded-full bg-dark-surface/40 border border-light-on-primary/20 text-light-on-primary hover:bg-dark-surface/65 active:scale-90 transition-transform transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" data-story-archive-icon>archive</span>
+            <span data-design-text-token="label-sm" data-story-archive-label class="font-label text-label-sm whitespace-nowrap">Arşive Ekle</span>
+          </button>
+
+          <button type="button" data-story-mute aria-label="Sesi aç" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-surface/40 text-light-on-primary hover:bg-dark-surface/60 active:scale-90 transition-transform transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" data-story-mute-icon>volume_off</span>
+          </button>
+
+          <a href="../instagram-home/InstagramHome.html" aria-label="Hikayeyi kapat" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-surface/40 text-light-on-primary hover:bg-dark-surface/60 active:scale-90 transition-transform transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md">close</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom Caption & Reply Bar -->
+    <footer class="relative z-30 px-page-margin pb-gutter-lg pt-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-end justify-between gap-gutter-md">
+        <p data-design-text-token="body-md" data-story-caption class="font-body text-body-md text-light-on-primary text-pretty max-w-prose">
+          Sabahın ilk ışıkları ve turkuaz manzara.
+        </p>
+
+        <!-- Switch Between Users -->
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" data-user-prev-btn aria-label="Önceki kişi" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-dark-surface/50 text-light-on-primary border border-light-on-primary/20 hover:border-turquoise-accent active:scale-90 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-body-lg">chevron_left</span>
+          </button>
+          <button type="button" data-user-next-btn aria-label="Sonraki kişi" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-dark-surface/50 text-light-on-primary border border-light-on-primary/20 hover:border-turquoise-accent active:scale-90 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-body-lg">chevron_right</span>
+          </button>
+        </div>
+      </div>
+
+      <form data-story-reply-form class="flex items-center gap-gutter-sm">
+        <label for="story-reply" class="sr-only">Hikayeye yanıt ver</label>
+        <input id="story-reply" type="text" data-story-reply-input placeholder="Hikayeye yanıt ver..." class="flex-1 rounded-full border border-light-on-primary/30 bg-dark-surface/45 px-gutter-lg py-gutter-sm font-body text-body-md text-light-on-primary placeholder:text-light-on-primary/70 focus:border-turquoise-accent focus:ring-1 focus:ring-turquoise-accent">
+
+        <button type="button" data-story-like aria-label="Beğen" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface/45 border border-light-on-primary/25 text-light-on-primary hover:text-turquoise-accent active:scale-90 transition-transform transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg" data-story-like-icon>favorite</span>
+        </button>
+
+        <button type="submit" aria-label="Gönder" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-90 transition-transform transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg">send</span>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const users = [
+        {
+          user: 'defne.kaya',
+          stories: [
+            { media: 'aegean', time: '2 SA', venue: 'Soulmate Coffe, İzmir', caption: 'Sabahın ilk ışıkları ve turkuaz manzara.' },
+            { media: 'sailing', time: '1 SA', venue: 'Alaçatı Marina, İzmir', caption: 'Öğleden sonra açık denizde rüzgar.' },
+            { media: 'vase', time: '35 DK', venue: 'Urla Seramik Atölyesi', caption: 'El yapımı seramikler ve gün ışığı.' }
+          ]
+        },
+        {
+          user: 'elif.lens',
+          stories: [
+            { media: 'studio', time: '3 SA', venue: 'Moda Atölye, Kadıköy', caption: 'Sabah ışığında masa düzeni ve yeni çekim notları.' },
+            { media: 'coffee', time: '1 SA', venue: 'Montag Coffee, Moda', caption: 'Çekim sonrası kısa bir kahve molası.' }
+          ]
+        },
+        {
+          user: 'can.brew',
+          stories: [
+            { media: 'coffee', time: '4 SA', venue: 'Montag Coffee, Moda', caption: 'Günün ilk soğuk demlemesi hazır.' }
+          ]
+        },
+        {
+          user: 'mert.arch',
+          stories: [
+            { media: 'arch', time: '6 SA', venue: 'Caddebostan Sahil', caption: 'Minimal çizgiler ve öğle gölgeleri.' },
+            { media: 'studio', time: '4 SA', venue: 'Suadiye Ofis', caption: 'Yeni cephe eskizleri tamamlandı.' }
+          ]
+        }
+      ];
+
+      let userIdx = 0;
+      let storyIdx = 0;
+
+      const hashMatch = window.location.hash.match(/story=(\d+)/);
+      if (hashMatch) {
+        const idx = parseInt(hashMatch[1], 10);
+        if (idx >= 0 && idx < users.length) userIdx = idx;
+      }
+
+      const activeImg = document.querySelector('[data-active-story-img]');
+      const barsContainer = document.querySelector('[data-story-bars]');
+      const avatarEl = document.querySelector('[data-story-avatar]');
+      const userEl = document.querySelector('[data-story-user]');
+      const timeEl = document.querySelector('[data-story-time]');
+      const venueEl = document.querySelector('[data-story-venue]');
+      const captionEl = document.querySelector('[data-story-caption]');
+
+      const render = () => {
+        const currentUser = users[userIdx];
+        const currentStory = currentUser.stories[storyIdx];
+
+        const mediaSrcImg = document.querySelector(`[data-media-src="${currentStory.media}"]`);
+        if (activeImg && mediaSrcImg) {
+          activeImg.src = mediaSrcImg.src;
+          activeImg.alt = `${currentUser.user} hikayesi`;
+        }
+
+        const avatarSrcImg = document.querySelector(`[data-avatar-src="${userIdx}"]`);
+        if (avatarEl && avatarSrcImg) {
+          avatarEl.src = avatarSrcImg.src;
+          avatarEl.alt = currentUser.user;
+        }
+
+        if (userEl) userEl.textContent = currentUser.user;
+        if (timeEl) timeEl.textContent = currentStory.time;
+        if (venueEl) venueEl.textContent = currentStory.venue;
+        if (captionEl) captionEl.textContent = currentStory.caption;
+
+        if (barsContainer) {
+          const count = currentUser.stories.length;
+          barsContainer.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+          barsContainer.innerHTML = '';
+          for (let i = 0; i < count; i++) {
+            const track = document.createElement('div');
+            track.className = 'h-1 rounded-full bg-light-on-primary/30 overflow-hidden';
+            const fill = document.createElement('div');
+            fill.className = `h-full rounded-full bg-turquoise-accent ${i <= storyIdx ? 'w-full' : 'w-0'}`;
+            track.appendChild(fill);
+            barsContainer.appendChild(track);
+          }
+        }
+      };
+
+      const nextStory = () => {
+        const currentUser = users[userIdx];
+        if (storyIdx < currentUser.stories.length - 1) {
+          storyIdx += 1;
+        } else {
+          userIdx = (userIdx + 1) % users.length;
+          storyIdx = 0;
+        }
+        render();
+      };
+
+      const prevStory = () => {
+        if (storyIdx > 0) {
+          storyIdx -= 1;
+        } else {
+          userIdx = (userIdx - 1 + users.length) % users.length;
+          storyIdx = users[userIdx].stories.length - 1;
+        }
+        render();
+      };
+
+      const nextUser = () => {
+        userIdx = (userIdx + 1) % users.length;
+        storyIdx = 0;
+        render();
+      };
+
+      const prevUser = () => {
+        userIdx = (userIdx - 1 + users.length) % users.length;
+        storyIdx = 0;
+        render();
+      };
+
+      document.querySelector('[data-story-next]')?.addEventListener('click', nextStory);
+      document.querySelector('[data-story-prev]')?.addEventListener('click', prevStory);
+      document.querySelector('[data-user-next-btn]')?.addEventListener('click', nextUser);
+      document.querySelector('[data-user-prev-btn]')?.addEventListener('click', prevUser);
+
+      // Horizontal touch swipe switches directly between users
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 40) {
+          dx < 0 ? nextUser() : prevUser();
+        }
+      }, { passive: true });
+
+      const muteBtn = document.querySelector('[data-story-mute]');
+      const muteIcon = document.querySelector('[data-story-mute-icon]');
+      let muted = true;
+      muteBtn?.addEventListener('click', () => {
+        muted = !muted;
+        muteBtn.setAttribute('aria-label', muted ? 'Sesi aç' : 'Sesi kapat');
+        if (muteIcon) muteIcon.textContent = muted ? 'volume_off' : 'volume_up';
+      });
+
+      const archiveBtn = document.querySelector('[data-story-archive-btn]');
+      const archiveIcon = document.querySelector('[data-story-archive-icon]');
+      const archiveLabel = document.querySelector('[data-story-archive-label]');
+      let archived = false;
+      archiveBtn?.addEventListener('click', () => {
+        archived = !archived;
+        archiveBtn.setAttribute('aria-pressed', archived ? 'true' : 'false');
+        archiveBtn.classList.toggle('bg-light-primary', archived);
+        archiveBtn.classList.toggle('border-turquoise-accent', archived);
+        archiveBtn.classList.toggle('bg-dark-surface/40', !archived);
+        archiveBtn.classList.toggle('border-light-on-primary/20', !archived);
+        if (archiveIcon) archiveIcon.style.fontVariationSettings = archived ? "'FILL' 1" : "'FILL' 0";
+        if (archiveLabel) archiveLabel.textContent = archived ? 'Arşivlendi' : 'Arşive Ekle';
+      });
+
+      const likeBtn = document.querySelector('[data-story-like]');
+      const likeIcon = document.querySelector('[data-story-like-icon]');
+      let liked = false;
+      likeBtn?.addEventListener('click', () => {
+        liked = !liked;
+        likeBtn.classList.toggle('text-turquoise-accent', liked);
+        likeBtn.classList.toggle('text-light-on-primary', !liked);
+        if (likeIcon) likeIcon.style.fontVariationSettings = liked ? "'FILL' 1" : "'FILL' 0";
+      });
+
+      const replyForm = document.querySelector('[data-story-reply-form]');
+      const replyInput = document.querySelector('[data-story-reply-input]');
+      replyForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!replyInput || !replyInput.value.trim()) return;
+        replyInput.value = '';
+        replyInput.placeholder = 'Yanıt gönderildi!';
+        setTimeout(() => {
+          replyInput.placeholder = 'Hikayeye yanıt ver...';
+        }, 1600);
+      });
+
+      render();
+    })();
+  </script>
+
+
+
+</body></html>

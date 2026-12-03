@@ -1,0 +1,107 @@
+# Mecraa
+
+GPS ile ilçe bazında çalışan, Instagram tarzı sosyal akışı yemek siparişiyle birleştiren mobil uygulama.
+
+- Plan: [docs/plan.md](docs/plan.md)
+- Kararlar: [docs/decisions.md](docs/decisions.md)
+- Çalışma kuralları: [CLAUDE.md](CLAUDE.md)
+
+## Yapı
+
+```
+apps/mobile   Flutter uygulaması (iOS, Android)
+apps/api      NestJS API (TypeORM, PostgreSQL + PostGIS)
+apps/admin    Yönetim paneli (Faz 7'de kurulacak)
+infra         Docker Compose: PostgreSQL + PostGIS, Redis, Meilisearch
+design        Tasarım sistemi ve Stitch ekranları
+docs          Plan ve kararlar
+```
+
+## Gereksinimler
+
+- Docker ve Docker Compose v2
+- Node.js 24+ ve npm
+- Flutter 3.47+ (Dart 3.13+)
+- iOS için Xcode, Android için Android Studio
+
+## Kurulum
+
+Tüm komutlar, aksi belirtilmedikçe depo kökünden çalıştırılır.
+
+### 1. Ortam değişkenleri
+
+```bash
+cp .env.example .env
+```
+
+`.env` hem Docker Compose hem API tarafından okunur. Varsayılan portlar bilerek standart dışıdır (API 3100, PostgreSQL 5433, Redis 6380, Meilisearch 7701); çakışma olursa `.env` içinden değiştir.
+
+### 2. Altyapı
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml up -d --wait
+```
+
+Durdurmak için aynı komutu `down` ile çalıştır. Verileri de silmek için `down -v`.
+
+### 3. API
+
+```bash
+cd apps/api
+npm install
+npm run migration:run
+npm run start:dev
+```
+
+Kontrol:
+
+```bash
+curl -i http://localhost:3100/health
+```
+
+`200 {"status":"ok","database":"up"}` dönmelidir.
+
+### 4. Mobil
+
+```bash
+cd apps/mobile
+flutter pub get
+flutter run
+```
+
+Uygulama açılışta API'nin `/health` ucunu çağırır ve sonucu gösterir. Varsayılan API adresi `http://localhost:3100`'dür (iOS simülatörü için doğru). Diğer durumlar:
+
+```bash
+# Android emülatörü
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3100
+
+# Fiziksel cihaz (bilgisayarın yerel ağ IP'si)
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3100
+```
+
+## Test ve analiz
+
+```bash
+# API (apps/api)
+npm run lint
+npm run test
+npm run test:e2e      # Docker altyapısı çalışıyor olmalı
+
+# Mobil (apps/mobile)
+flutter analyze
+flutter test
+```
+
+## Veritabanı migration'ları
+
+Şema yalnızca migration ile değişir (`apps/api` içinde):
+
+```bash
+npm run migration:generate -- src/database/migrations/<Ad>   # entity farkından üretir
+npm run migration:create -- src/database/migrations/<Ad>     # boş migration
+npm run migration:run
+npm run migration:revert
+npm run migration:show
+```
+
+Komutlar önce projeyi derler ve migration'ları `dist/` altından çalıştırır.

@@ -1,0 +1,20 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Mecraa",
+  "healthTitle": "Sistem durumu",
+  "healthChecking": "Sunucu kontrol ediliyor…",
+  "healthOk": "Sunucu çalışıyor",
+  "healthDatabaseUp": "Veritabanı bağlantısı: çalışıyor",
+  "healthDatabaseDown": "Veritabanı bağlantısı: kapalı",
+  "healthUnavailable": "Sunucu hizmet veremiyor",
+  "healthUnreachable": "Sunucuya ulaşılamadı",
+  "healthApiAddress": "API adresi: {url}",
+  "@healthApiAddress": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRetry": "Yeniden dene"
+}

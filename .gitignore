@@ -1,0 +1,25 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Node (apps/api, apps/admin)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# Flutter (apps/mobile) — platform specifics live in apps/mobile/.gitignore
+.dart_tool/
+build/
+
+# Third-party agent skill files dropped by `nest new`; kept local, not versioned
+apps/api/.agents/
+apps/api/.claude/
