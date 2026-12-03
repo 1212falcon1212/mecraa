@@ -243,6 +243,318 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kartlar gölgeyle değil, ton katmanı ve ince çizgiyle ayrılır.'**
   String get themePreviewCardBody;
+
+  /// No description provided for @healthOpenComponentGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bileşen galerisi'**
+  String get healthOpenComponentGallery;
+
+  /// No description provided for @connectionConnect.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network'**
+  String get connectionConnect;
+
+  /// No description provided for @connectionRequestSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek gönderildi'**
+  String get connectionRequestSent;
+
+  /// No description provided for @connectionAccept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul et'**
+  String get connectionAccept;
+
+  /// No description provided for @connectionDisconnect.
+  ///
+  /// In tr, this message translates to:
+  /// **'UnNetwork'**
+  String get connectionDisconnect;
+
+  /// No description provided for @avatarAddStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayene ekle'**
+  String get avatarAddStory;
+
+  /// No description provided for @avatarOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} profil fotoğrafı'**
+  String avatarOf(String name);
+
+  /// No description provided for @postLike.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beğen'**
+  String get postLike;
+
+  /// No description provided for @postUnlike.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beğeniyi geri al'**
+  String get postUnlike;
+
+  /// No description provided for @postComment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum yap'**
+  String get postComment;
+
+  /// No description provided for @postShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get postShare;
+
+  /// No description provided for @postOptions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi seçenekleri'**
+  String get postOptions;
+
+  /// No description provided for @postViewAllComments.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 yorumu gör} other{{count} yorumun tümünü gör}}'**
+  String postViewAllComments(int count);
+
+  /// No description provided for @postPlayVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Videoyu oynat'**
+  String get postPlayVideo;
+
+  /// No description provided for @postMuteVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi kapat'**
+  String get postMuteVideo;
+
+  /// No description provided for @postUnmuteVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi aç'**
+  String get postUnmuteVideo;
+
+  /// No description provided for @navHome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anasayfa'**
+  String get navHome;
+
+  /// No description provided for @navCityWall.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kent Duvarı'**
+  String get navCityWall;
+
+  /// No description provided for @navMecraa.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mecraa Servisleri'**
+  String get navMecraa;
+
+  /// No description provided for @navMessages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar'**
+  String get navMessages;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
+  /// No description provided for @servicesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mecraa Servisleri'**
+  String get servicesTitle;
+
+  /// No description provided for @servicesClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü kapat'**
+  String get servicesClose;
+
+  /// No description provided for @servicesComingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakında'**
+  String get servicesComingSoon;
+
+  /// No description provided for @serviceFood.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemek'**
+  String get serviceFood;
+
+  /// No description provided for @serviceShops.
+  ///
+  /// In tr, this message translates to:
+  /// **'Esnaf'**
+  String get serviceShops;
+
+  /// No description provided for @serviceFlowers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çiçek'**
+  String get serviceFlowers;
+
+  /// No description provided for @serviceRealEstate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Emlak'**
+  String get serviceRealEstate;
+
+  /// No description provided for @serviceAutomotive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomotiv'**
+  String get serviceAutomotive;
+
+  /// No description provided for @serviceCourier.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurye'**
+  String get serviceCourier;
+
+  /// No description provided for @serviceAppointments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Randevu'**
+  String get serviceAppointments;
+
+  /// No description provided for @serviceLodging.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konaklama'**
+  String get serviceLodging;
+
+  /// No description provided for @serviceTaxi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taksi'**
+  String get serviceTaxi;
+
+  /// No description provided for @serviceCareers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kariyer'**
+  String get serviceCareers;
+
+  /// No description provided for @serviceMarketplace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Al/Sat'**
+  String get serviceMarketplace;
+
+  /// No description provided for @galleryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bileşen galerisi'**
+  String get galleryTitle;
+
+  /// No description provided for @galleryAvatars.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart avatar'**
+  String get galleryAvatars;
+
+  /// No description provided for @galleryIconButtons.
+  ///
+  /// In tr, this message translates to:
+  /// **'Simge düğmeleri'**
+  String get galleryIconButtons;
+
+  /// No description provided for @galleryConnection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı düğmesi'**
+  String get galleryConnection;
+
+  /// No description provided for @galleryPosts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderi kartı'**
+  String get galleryPosts;
+
+  /// No description provided for @galleryServices.
+  ///
+  /// In tr, this message translates to:
+  /// **'Servis çekmecesi'**
+  String get galleryServices;
+
+  /// No description provided for @galleryOpenServices.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çekmeceyi aç'**
+  String get galleryOpenServices;
+
+  /// No description provided for @gallerySampleDistrict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadıköy, İstanbul'**
+  String get gallerySampleDistrict;
+
+  /// No description provided for @gallerySamplePlaceOne.
+  ///
+  /// In tr, this message translates to:
+  /// **'Montag Coffee, Moda'**
+  String get gallerySamplePlaceOne;
+
+  /// No description provided for @gallerySamplePlaceTwo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeldeğirmeni, Kadıköy'**
+  String get gallerySamplePlaceTwo;
+
+  /// No description provided for @gallerySampleCaptionPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazar sabahı soğuk demleme ve sade bir masa. #moda #kahve'**
+  String get gallerySampleCaptionPhoto;
+
+  /// No description provided for @gallerySampleCaptionVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Moda sahilinde gün batımı, martılar ve vapur sesi. #kadıköy'**
+  String get gallerySampleCaptionVideo;
+
+  /// No description provided for @gallerySampleCaptionText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu akşam Yeldeğirmeni\'nde açık hava sineması var, gelen olur mu?'**
+  String get gallerySampleCaptionText;
+
+  /// No description provided for @gallerySampleTimeHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} SA'**
+  String gallerySampleTimeHours(int hours);
+
+  /// No description provided for @gallerySampleNotifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get gallerySampleNotifications;
+
+  /// No description provided for @gallerySampleSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get gallerySampleSearch;
+
+  /// No description provided for @gallerySampleCreate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur'**
+  String get gallerySampleCreate;
 }
 
 class _AppLocalizationsDelegate

@@ -86,4 +86,175 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get themePreviewCardBody =>
       'Kartlar gölgeyle değil, ton katmanı ve ince çizgiyle ayrılır.';
+
+  @override
+  String get healthOpenComponentGallery => 'Bileşen galerisi';
+
+  @override
+  String get connectionConnect => 'Network';
+
+  @override
+  String get connectionRequestSent => 'İstek gönderildi';
+
+  @override
+  String get connectionAccept => 'Kabul et';
+
+  @override
+  String get connectionDisconnect => 'UnNetwork';
+
+  @override
+  String get avatarAddStory => 'Hikayene ekle';
+
+  @override
+  String avatarOf(String name) {
+    return '$name profil fotoğrafı';
+  }
+
+  @override
+  String get postLike => 'Beğen';
+
+  @override
+  String get postUnlike => 'Beğeniyi geri al';
+
+  @override
+  String get postComment => 'Yorum yap';
+
+  @override
+  String get postShare => 'Paylaş';
+
+  @override
+  String get postOptions => 'Gönderi seçenekleri';
+
+  @override
+  String postViewAllComments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yorumun tümünü gör',
+      one: '1 yorumu gör',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get postPlayVideo => 'Videoyu oynat';
+
+  @override
+  String get postMuteVideo => 'Sesi kapat';
+
+  @override
+  String get postUnmuteVideo => 'Sesi aç';
+
+  @override
+  String get navHome => 'Anasayfa';
+
+  @override
+  String get navCityWall => 'Kent Duvarı';
+
+  @override
+  String get navMecraa => 'Mecraa Servisleri';
+
+  @override
+  String get navMessages => 'Mesajlar';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get servicesTitle => 'Mecraa Servisleri';
+
+  @override
+  String get servicesClose => 'Menüyü kapat';
+
+  @override
+  String get servicesComingSoon => 'Yakında';
+
+  @override
+  String get serviceFood => 'Yemek';
+
+  @override
+  String get serviceShops => 'Esnaf';
+
+  @override
+  String get serviceFlowers => 'Çiçek';
+
+  @override
+  String get serviceRealEstate => 'Emlak';
+
+  @override
+  String get serviceAutomotive => 'Otomotiv';
+
+  @override
+  String get serviceCourier => 'Kurye';
+
+  @override
+  String get serviceAppointments => 'Randevu';
+
+  @override
+  String get serviceLodging => 'Konaklama';
+
+  @override
+  String get serviceTaxi => 'Taksi';
+
+  @override
+  String get serviceCareers => 'Kariyer';
+
+  @override
+  String get serviceMarketplace => 'Al/Sat';
+
+  @override
+  String get galleryTitle => 'Bileşen galerisi';
+
+  @override
+  String get galleryAvatars => 'Kart avatar';
+
+  @override
+  String get galleryIconButtons => 'Simge düğmeleri';
+
+  @override
+  String get galleryConnection => 'Bağlantı düğmesi';
+
+  @override
+  String get galleryPosts => 'Gönderi kartı';
+
+  @override
+  String get galleryServices => 'Servis çekmecesi';
+
+  @override
+  String get galleryOpenServices => 'Çekmeceyi aç';
+
+  @override
+  String get gallerySampleDistrict => 'Kadıköy, İstanbul';
+
+  @override
+  String get gallerySamplePlaceOne => 'Montag Coffee, Moda';
+
+  @override
+  String get gallerySamplePlaceTwo => 'Yeldeğirmeni, Kadıköy';
+
+  @override
+  String get gallerySampleCaptionPhoto =>
+      'Pazar sabahı soğuk demleme ve sade bir masa. #moda #kahve';
+
+  @override
+  String get gallerySampleCaptionVideo =>
+      'Moda sahilinde gün batımı, martılar ve vapur sesi. #kadıköy';
+
+  @override
+  String get gallerySampleCaptionText =>
+      'Bu akşam Yeldeğirmeni\'nde açık hava sineması var, gelen olur mu?';
+
+  @override
+  String gallerySampleTimeHours(int hours) {
+    return '$hours SA';
+  }
+
+  @override
+  String get gallerySampleNotifications => 'Bildirimler';
+
+  @override
+  String get gallerySampleSearch => 'Ara';
+
+  @override
+  String get gallerySampleCreate => 'Oluştur';
 }

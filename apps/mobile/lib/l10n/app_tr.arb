@@ -31,5 +31,78 @@
   "themePreviewSecondaryAction": "Kaydet",
   "themePreviewTextAction": "Vazgeç",
   "themePreviewInputHint": "Bir şeyler yaz…",
-  "themePreviewCardBody": "Kartlar gölgeyle değil, ton katmanı ve ince çizgiyle ayrılır."
+  "themePreviewCardBody": "Kartlar gölgeyle değil, ton katmanı ve ince çizgiyle ayrılır.",
+  "healthOpenComponentGallery": "Bileşen galerisi",
+  "connectionConnect": "Network",
+  "connectionRequestSent": "İstek gönderildi",
+  "connectionAccept": "Kabul et",
+  "connectionDisconnect": "UnNetwork",
+  "avatarAddStory": "Hikayene ekle",
+  "avatarOf": "{name} profil fotoğrafı",
+  "@avatarOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postLike": "Beğen",
+  "postUnlike": "Beğeniyi geri al",
+  "postComment": "Yorum yap",
+  "postShare": "Paylaş",
+  "postOptions": "Gönderi seçenekleri",
+  "postViewAllComments": "{count, plural, =1{1 yorumu gör} other{{count} yorumun tümünü gör}}",
+  "@postViewAllComments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postPlayVideo": "Videoyu oynat",
+  "postMuteVideo": "Sesi kapat",
+  "postUnmuteVideo": "Sesi aç",
+  "navHome": "Anasayfa",
+  "navCityWall": "Kent Duvarı",
+  "navMecraa": "Mecraa Servisleri",
+  "navMessages": "Mesajlar",
+  "navProfile": "Profil",
+  "servicesTitle": "Mecraa Servisleri",
+  "servicesClose": "Menüyü kapat",
+  "servicesComingSoon": "Yakında",
+  "serviceFood": "Yemek",
+  "serviceShops": "Esnaf",
+  "serviceFlowers": "Çiçek",
+  "serviceRealEstate": "Emlak",
+  "serviceAutomotive": "Otomotiv",
+  "serviceCourier": "Kurye",
+  "serviceAppointments": "Randevu",
+  "serviceLodging": "Konaklama",
+  "serviceTaxi": "Taksi",
+  "serviceCareers": "Kariyer",
+  "serviceMarketplace": "Al/Sat",
+  "galleryTitle": "Bileşen galerisi",
+  "galleryAvatars": "Kart avatar",
+  "galleryIconButtons": "Simge düğmeleri",
+  "galleryConnection": "Bağlantı düğmesi",
+  "galleryPosts": "Gönderi kartı",
+  "galleryServices": "Servis çekmecesi",
+  "galleryOpenServices": "Çekmeceyi aç",
+  "gallerySampleDistrict": "Kadıköy, İstanbul",
+  "gallerySamplePlaceOne": "Montag Coffee, Moda",
+  "gallerySamplePlaceTwo": "Yeldeğirmeni, Kadıköy",
+  "gallerySampleCaptionPhoto": "Pazar sabahı soğuk demleme ve sade bir masa. #moda #kahve",
+  "gallerySampleCaptionVideo": "Moda sahilinde gün batımı, martılar ve vapur sesi. #kadıköy",
+  "gallerySampleCaptionText": "Bu akşam Yeldeğirmeni'nde açık hava sineması var, gelen olur mu?",
+  "gallerySampleTimeHours": "{hours} SA",
+  "@gallerySampleTimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySampleNotifications": "Bildirimler",
+  "gallerySampleSearch": "Ara",
+  "gallerySampleCreate": "Oluştur"
 }

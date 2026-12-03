@@ -22,6 +22,11 @@ class HealthScreen extends ConsumerWidget {
         title: Text(l10n.healthTitle),
         actions: [
           IconButton(
+            tooltip: l10n.healthOpenComponentGallery,
+            icon: const Icon(Icons.widgets_outlined),
+            onPressed: () => context.push(AppRoutes.componentGallery),
+          ),
+          IconButton(
             tooltip: l10n.healthOpenThemePreview,
             icon: const Icon(Icons.palette_outlined),
             onPressed: () => context.push(AppRoutes.themePreview),
