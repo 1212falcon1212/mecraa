@@ -85,6 +85,11 @@ class AuthInterceptor extends QueuedInterceptor {
     try {
       request.headers[_authorization] = _bearer(tokens);
       request.extra[_retried] = true;
+      // A multipart body can be sent only once; repeat it from a copy.
+      final body = request.data;
+      if (body is FormData) {
+        request.data = body.clone();
+      }
       handler.resolve(await _refreshClient.fetch<dynamic>(request));
     } on DioException catch (retryError) {
       handler.next(retryError);

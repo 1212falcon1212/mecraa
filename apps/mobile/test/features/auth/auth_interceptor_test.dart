@@ -113,6 +113,26 @@ void main() {
     },
   );
 
+  test('repeats a multipart upload after refreshing the tokens', () async {
+    final (:dio, :adapter) = client(validAccessToken: 'access-2');
+
+    final response = await dio.post<Map<String, dynamic>>(
+      '/media/photos',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes([1, 2, 3], filename: 'photo.jpg'),
+      }),
+    );
+
+    expect(response.data, {'ok': true});
+    expect(adapter.requests.map((r) => r.path), [
+      '/media/photos',
+      AuthInterceptor.refreshPath,
+      '/media/photos',
+    ]);
+    final retried = adapter.requests.last.data as FormData;
+    expect(retried.files.single.value.filename, 'photo.jpg');
+  });
+
   test(
     'refreshes once on 401, stores the new tokens and repeats the request',
     () async {
