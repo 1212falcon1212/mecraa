@@ -1,6 +1,12 @@
 import { HttpException } from '@nestjs/common';
 import sharp from 'sharp';
-import { MAX_PHOTO_EDGE, processPhoto } from './photo-processor.js';
+import {
+  AVATAR_HEIGHT,
+  AVATAR_WIDTH,
+  MAX_PHOTO_EDGE,
+  processAvatar,
+  processPhoto,
+} from './photo-processor.js';
 
 const solid = (width: number, height: number, channels: 3 | 4 = 3) =>
   sharp({
@@ -89,5 +95,69 @@ describe('processPhoto', () => {
     const fake = Buffer.from('<html>not a photo</html>');
 
     expect(await errorCode(processPhoto(fake))).toBe('photo_unsupported');
+  });
+});
+
+describe('processAvatar', () => {
+  const solid = (width: number, height: number) =>
+    sharp({ create: { width, height, channels: 3, background: '#2a7f8f' } })
+      .jpeg()
+      .toBuffer();
+
+  it('crops wide, tall and small photos to the avatar card', async () => {
+    for (const [width, height] of [
+      [1600, 900],
+      [600, 2400],
+      [90, 60],
+    ]) {
+      const avatar = await processAvatar(await solid(width, height));
+
+      expect([avatar.width, avatar.height]).toEqual([
+        AVATAR_WIDTH,
+        AVATAR_HEIGHT,
+      ]);
+      expect(avatar.mimeType).toBe('image/jpeg');
+    }
+  });
+
+  it('keeps the centre of the photo', async () => {
+    // Red on the left third, blue in the middle, red on the right.
+    const red = await sharp({
+      create: { width: 300, height: 300, channels: 3, background: '#ff0000' },
+    })
+      .png()
+      .toBuffer();
+    const striped = await sharp({
+      create: { width: 900, height: 300, channels: 3, background: '#0000ff' },
+    })
+      .composite([
+        { input: red, left: 0, top: 0 },
+        { input: red, left: 600, top: 0 },
+      ])
+      .png()
+      .toBuffer();
+
+    const avatar = await processAvatar(striped);
+    const { data } = await sharp(avatar.body)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    // The top-left pixel comes from the blue middle band.
+    expect(data[0]).toBeLessThan(40);
+    expect(data[2]).toBeGreaterThan(200);
+  });
+
+  it('removes EXIF and rejects files that are not photos', async () => {
+    const withGps = await sharp({
+      create: { width: 400, height: 600, channels: 3, background: '#2a7f8f' },
+    })
+      .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '40/1 59/1 0/1' } })
+      .jpeg()
+      .toBuffer();
+
+    const avatar = await processAvatar(withGps);
+
+    expect((await sharp(avatar.body).metadata()).exif).toBeUndefined();
+    await expect(processAvatar(Buffer.from('not a photo'))).rejects.toThrow();
   });
 });

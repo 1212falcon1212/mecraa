@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/media/photo_messages.dart';
+import '../../../core/media/photo_picker.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/azurea_tokens.dart';
@@ -11,7 +13,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../../location/domain/district.dart';
 import '../../location/presentation/location_messages.dart';
-import '../data/photo_picker.dart';
 import '../data/post_repository.dart';
 import '../domain/post.dart';
 import '../domain/post_failure.dart';

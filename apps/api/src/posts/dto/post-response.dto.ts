@@ -11,6 +11,7 @@ export class PostAuthorDto {
   id: string;
   username: string;
   displayName: string | null;
+  avatarUrl: string | null;
 }
 
 export class PostResponseDto {

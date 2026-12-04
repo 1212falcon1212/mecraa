@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-export const MEDIA_KINDS = ['photo'] as const;
+export const MEDIA_KINDS = ['photo', 'avatar'] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 /** A file kept in object storage. The bytes live there; this row describes them. */

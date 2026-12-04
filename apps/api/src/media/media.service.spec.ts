@@ -79,4 +79,50 @@ describe('MediaService.uploadPhoto', () => {
 
     expect(storage.objects.size).toBe(0);
   });
+
+  it('stores a profile photo as an avatar under its own prefix', async () => {
+    save.mockImplementation((asset: MediaAsset) =>
+      Promise.resolve(Object.assign(asset, { id: 'asset-2' })),
+    );
+
+    const asset = await service.uploadAvatar('user-1', jpeg);
+
+    expect(asset).toMatchObject({ kind: 'avatar', width: 480, height: 720 });
+    expect(asset.storageKey).toMatch(/^avatars\/\d{4}\/\d{2}\/.+\.jpg$/);
+    expect(storage.objects.has(asset.storageKey)).toBe(true);
+  });
+});
+
+describe('MediaService.remove', () => {
+  const findOneBy = vi.fn();
+  const remove = vi.fn();
+  let storage: InMemoryMediaStorage;
+  let service: MediaService;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    storage = new InMemoryMediaStorage();
+    service = new MediaService(
+      { findOneBy, delete: remove } as unknown as Repository<MediaAsset>,
+      storage,
+    );
+  });
+
+  it('deletes the record and the stored object', async () => {
+    await storage.put('avatars/a.jpg', Buffer.from('x'), 'image/jpeg');
+    findOneBy.mockResolvedValue({ id: 'asset-1', storageKey: 'avatars/a.jpg' });
+
+    await service.remove('asset-1');
+
+    expect(remove).toHaveBeenCalledWith({ id: 'asset-1' });
+    expect(storage.objects.size).toBe(0);
+  });
+
+  it('ignores an asset that does not exist', async () => {
+    findOneBy.mockResolvedValue(null);
+
+    await service.remove('missing');
+
+    expect(remove).not.toHaveBeenCalled();
+  });
 });

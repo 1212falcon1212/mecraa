@@ -1,18 +1,27 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
   Put,
   Query,
   UnauthorizedException,
+  UploadedFile,
+  UseFilters,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { AccessTokenGuard } from '../auth/access-token.guard.js';
 import { CurrentAuth } from '../auth/current-auth.decorator.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
+import {
+  PhotoTooLargeFilter,
+  photoUploadInterceptor,
+  type UploadedPhoto,
+} from '../media/photo-upload.js';
 import type { PublicProfileDto } from './dto/public-profile.dto.js';
 import { SetDistrictDto } from './dto/set-district.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
@@ -43,6 +52,26 @@ export class UsersController {
     @Body() dto: UpdateProfileDto,
   ): Promise<UserResponseDto> {
     const user = await this.usersService.updateProfile(auth.userId, dto);
+    return this.usersService.toResponse(user);
+  }
+
+  /** Multipart upload; the photo is the `file` field. */
+  @Put('me/avatar')
+  @UseFilters(PhotoTooLargeFilter)
+  @UseInterceptors(photoUploadInterceptor())
+  async setAvatar(
+    @CurrentAuth() auth: AuthContext,
+    @UploadedFile() file: UploadedPhoto | undefined,
+  ): Promise<UserResponseDto> {
+    const user = await this.usersService.setAvatar(auth.userId, file?.buffer);
+    return this.usersService.toResponse(user);
+  }
+
+  @Delete('me/avatar')
+  async removeAvatar(
+    @CurrentAuth() auth: AuthContext,
+  ): Promise<UserResponseDto> {
+    const user = await this.usersService.removeAvatar(auth.userId);
     return this.usersService.toResponse(user);
   }
 

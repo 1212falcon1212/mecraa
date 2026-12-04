@@ -9,6 +9,7 @@ class AuthUser {
     this.username,
     this.displayName,
     this.bio,
+    this.avatarUrl,
     this.district,
   });
 
@@ -20,6 +21,7 @@ class AuthUser {
       username: json['username'] as String?,
       displayName: json['displayName'] as String?,
       bio: json['bio'] as String?,
+      avatarUrl: json['avatarUrl'] as String?,
       district: switch (json['district']) {
         final Map<String, dynamic> district => District.fromJson(district),
         _ => null,
@@ -40,6 +42,9 @@ class AuthUser {
   final String? displayName;
   final String? bio;
 
+  /// Null when the user has no profile photo.
+  final String? avatarUrl;
+
   /// Null until the user's district has been determined.
   final District? district;
 
@@ -50,10 +55,11 @@ class AuthUser {
     username: username,
     displayName: displayName,
     bio: bio,
+    avatarUrl: avatarUrl,
     district: district,
   );
 
-  /// This user with the username, display name and bio of [other].
+  /// This user with the username, display name, bio and photo of [other].
   AuthUser withProfileOf(AuthUser other) => AuthUser(
     id: id,
     phone: phone,
@@ -61,6 +67,7 @@ class AuthUser {
     username: other.username,
     displayName: other.displayName,
     bio: other.bio,
+    avatarUrl: other.avatarUrl,
     district: district,
   );
 
@@ -71,6 +78,7 @@ class AuthUser {
     'username': username,
     'displayName': displayName,
     'bio': bio,
+    'avatarUrl': avatarUrl,
     'district': district?.toJson(),
   };
 }

@@ -46,6 +46,10 @@ export class User {
   @Column({ type: 'varchar', length: 150, nullable: true })
   bio: string | null;
 
+  /** The profile photo, a `media_assets` row of kind `avatar`. */
+  @Column({ name: 'avatar_media_id', type: 'uuid', nullable: true })
+  avatarMediaId: string | null;
+
   /**
    * The district the user was last seen in. Only the district is kept; the
    * coordinates it was resolved from are never stored.

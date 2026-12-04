@@ -206,6 +206,7 @@ describe('Auth (e2e)', () => {
         username: null,
         displayName: null,
         bio: null,
+        avatarUrl: null,
         district: null,
         stats: { engagementScore: 0, postCount: 0, networkCount: 0 },
       });

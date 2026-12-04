@@ -1234,6 +1234,30 @@ abstract class AppLocalizations {
   /// **'Galeriden seç ya da yeni bir fotoğraf çek.'**
   String get createPostPickPhotoHint;
 
+  /// No description provided for @profileAvatarAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ekle'**
+  String get profileAvatarAdd;
+
+  /// No description provided for @profileAvatarChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı değiştir'**
+  String get profileAvatarChange;
+
+  /// No description provided for @profileAvatarRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı kaldır'**
+  String get profileAvatarRemove;
+
+  /// No description provided for @profileAvatarSaving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil fotoğrafı kaydediliyor'**
+  String get profileAvatarSaving;
+
   /// No description provided for @createPostChangePhoto.
   ///
   /// In tr, this message translates to:

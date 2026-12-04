@@ -17,11 +17,17 @@ export class UserResponseDto {
   username: string | null;
   displayName: string | null;
   bio: string | null;
+  /** Null when the user has no profile photo. */
+  avatarUrl: string | null;
   /** Null until the user's district has been determined. */
   district: DistrictResponseDto | null;
   stats: UserStatsDto;
 
-  static from(user: User, district: District | null): UserResponseDto {
+  static from(
+    user: User,
+    district: District | null,
+    avatarUrl: string | null,
+  ): UserResponseDto {
     const dto = new UserResponseDto();
     dto.id = user.id;
     dto.phone = user.phone;
@@ -29,6 +35,7 @@ export class UserResponseDto {
     dto.username = user.username;
     dto.displayName = user.displayName;
     dto.bio = user.bio;
+    dto.avatarUrl = avatarUrl;
     dto.district = district ? DistrictResponseDto.from(district) : null;
     // The network and engagement do not exist yet; those two become real
     // counts as their modules arrive.

@@ -207,11 +207,19 @@ export class PostsService {
       unique(posts.flatMap((post) => post.placeId ?? [])),
     );
 
-    const authors = new Map<string, PostAuthorDto>();
+    const users: User[] = [];
     for (const authorId of unique(posts.map((post) => post.authorId))) {
-      const author = toAuthor(await this.users.findById(authorId));
+      const user = await this.users.findById(authorId);
+      if (user) {
+        users.push(user);
+      }
+    }
+    const avatarUrls = await this.users.avatarUrls(users);
+    const authors = new Map<string, PostAuthorDto>();
+    for (const user of users) {
+      const author = toAuthor(user, avatarUrls.get(user.id) ?? null);
       if (author) {
-        authors.set(authorId, author);
+        authors.set(user.id, author);
       }
     }
     const districts = new Map<number, DistrictResponseDto>();
@@ -256,14 +264,15 @@ function canSee(post: Post, viewerId: string): boolean {
   return post.authorId === viewerId || post.visibility === 'public';
 }
 
-function toAuthor(user: User | null): PostAuthorDto | null {
-  if (!user || user.status !== 'active' || user.username === null) {
+function toAuthor(user: User, avatarUrl: string | null): PostAuthorDto | null {
+  if (user.status !== 'active' || user.username === null) {
     return null;
   }
   return {
     id: user.id,
     username: user.username,
     displayName: user.displayName,
+    avatarUrl,
   };
 }
 

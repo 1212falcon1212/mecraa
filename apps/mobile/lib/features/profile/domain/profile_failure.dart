@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 enum ProfileFailureCode {
   usernameTaken,
   usernameReserved,
+  photoTooLarge,
+  photoUnsupported,
 
   /// No visible user has the requested username.
   userNotFound,
@@ -17,7 +19,8 @@ enum ProfileFailureCode {
 class ProfileFailure implements Exception {
   const ProfileFailure(this.code);
 
-  /// Maps an API error (see `users.errors.ts` on the backend) or a
+  /// Maps an API error (see `users.errors.ts` and `media.errors.ts` on the
+  /// backend) or a
   /// transport error to a failure.
   factory ProfileFailure.fromDio(DioException error) {
     final response = error.response;
@@ -30,6 +33,10 @@ class ProfileFailure implements Exception {
       'username_taken' => ProfileFailureCode.usernameTaken,
       'username_reserved' => ProfileFailureCode.usernameReserved,
       'user_not_found' => ProfileFailureCode.userNotFound,
+      'photo_too_large' => ProfileFailureCode.photoTooLarge,
+      'photo_unsupported' ||
+      'photo_missing' => ProfileFailureCode.photoUnsupported,
+      _ when response.statusCode == 413 => ProfileFailureCode.photoTooLarge,
       _ when response.statusCode == 400 => ProfileFailureCode.invalid,
       _ => ProfileFailureCode.unknown,
     });

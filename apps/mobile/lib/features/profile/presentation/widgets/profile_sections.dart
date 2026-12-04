@@ -54,11 +54,13 @@ class ProfileHero extends StatelessWidget {
     super.key,
     required this.name,
     required this.stats,
+    this.avatar,
     this.action,
   });
 
-  /// Shown as the avatar's initial until profile photos exist.
+  /// Used for the initial shown when there is no [avatar].
   final String name;
+  final ImageProvider? avatar;
 
   /// Null while the profile is loading.
   final ProfileStats? stats;
@@ -82,6 +84,7 @@ class ProfileHero extends StatelessWidget {
         children: [
           CardAvatar(
             name: name,
+            image: avatar,
             size: CardAvatarSize.profile,
             ring: CardAvatarRing.seen,
             semanticLabel: l10n.avatarOf(name),

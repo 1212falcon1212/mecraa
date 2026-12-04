@@ -51,6 +51,7 @@ class PublicProfile {
     required this.stats,
     this.displayName,
     this.bio,
+    this.avatarUrl,
     this.district,
   });
 
@@ -61,6 +62,7 @@ class PublicProfile {
       username: json['username'] as String,
       displayName: json['displayName'] as String?,
       bio: json['bio'] as String?,
+      avatarUrl: json['avatarUrl'] as String?,
       district: district == null
           ? null
           : District.fromJson(district as Map<String, dynamic>),
@@ -72,6 +74,7 @@ class PublicProfile {
   final String username;
   final String? displayName;
   final String? bio;
+  final String? avatarUrl;
   final District? district;
   final ProfileStats stats;
 }

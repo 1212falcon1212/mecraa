@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/media/media_image.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../posts/presentation/post_controllers.dart';
@@ -71,7 +72,7 @@ class UserProfileScreen extends ConsumerWidget {
   }
 }
 
-class _Profile extends StatelessWidget {
+class _Profile extends ConsumerWidget {
   const _Profile({
     required this.profile,
     required this.refreshFailed,
@@ -83,9 +84,13 @@ class _Profile extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final username = profile.username;
+    final avatar = switch (profile.avatarUrl) {
+      final url? => ref.watch(mediaImageResolverProvider)(url),
+      null => null,
+    };
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -97,6 +102,7 @@ class _Profile extends StatelessWidget {
           ),
         ProfileHero(
           name: profile.displayName ?? username,
+          avatar: avatar,
           stats: profile.stats,
         ),
         ProfileBio(displayName: profile.displayName, bio: profile.bio),

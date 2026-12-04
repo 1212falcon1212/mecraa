@@ -1,10 +1,16 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import sharp from 'sharp';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module.js';
 import { SmsSender } from './../src/auth/sms/sms-sender.js';
+import { MAX_PHOTO_BYTES } from './../src/media/photo-processor.js';
+import {
+  InMemoryMediaStorage,
+  MediaStorage,
+} from './../src/media/storage/media-storage.js';
 
 class CapturingSmsSender extends SmsSender {
   readonly codes = new Map<string, string>();
@@ -22,6 +28,7 @@ interface UserBody {
   username: string | null;
   displayName: string | null;
   bio: string | null;
+  avatarUrl: string | null;
   district: unknown;
   stats: { engagementScore: number; postCount: number; networkCount: number };
 }
@@ -30,6 +37,8 @@ describe('Profile (e2e)', () => {
   let app: INestApplication<App>;
   let dataSource: DataSource;
   const sms = new CapturingSmsSender();
+  const storage = new InMemoryMediaStorage();
+  let jpeg: Buffer;
   const usedPhones: string[] = [];
 
   const http = () => request(app.getHttpServer());
@@ -80,6 +89,8 @@ describe('Profile (e2e)', () => {
     })
       .overrideProvider(SmsSender)
       .useValue(sms)
+      .overrideProvider(MediaStorage)
+      .useValue(storage)
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -92,9 +103,18 @@ describe('Profile (e2e)', () => {
     );
     await app.init();
     dataSource = app.get(DataSource);
+    jpeg = await sharp({
+      create: { width: 640, height: 480, channels: 3, background: '#2a7f8f' },
+    })
+      .jpeg()
+      .toBuffer();
   });
 
   afterAll(async () => {
+    await dataSource.query(
+      'DELETE FROM media_assets WHERE owner_id IN (SELECT id FROM users WHERE phone = ANY($1))',
+      [usedPhones],
+    );
     await dataSource.query('DELETE FROM users WHERE phone = ANY($1)', [
       usedPhones,
     ]);
@@ -269,6 +289,7 @@ describe('Profile (e2e)', () => {
 
       expect(Object.keys(await me(token)).sort()).toEqual([
         'accountType',
+        'avatarUrl',
         'bio',
         'displayName',
         'district',
@@ -277,6 +298,144 @@ describe('Profile (e2e)', () => {
         'stats',
         'username',
       ]);
+    });
+  });
+
+  describe('profile photo', () => {
+    const putAvatar = (token: string, file: Buffer = jpeg) =>
+      http()
+        .put('/users/me/avatar')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('file', file, 'avatar.jpg');
+
+    const keyOf = (url: string) => url.replace('memory://media/', '');
+
+    it('requires a session', async () => {
+      await http()
+        .put('/users/me/avatar')
+        .attach('file', jpeg, 'a.jpg')
+        .expect(401);
+      await http().delete('/users/me/avatar').expect(401);
+    });
+
+    it('stores the photo cropped to the avatar card', async () => {
+      const { token } = await signIn();
+      expect((await me(token)).avatarUrl).toBeNull();
+
+      const response = await putAvatar(token).expect(200);
+
+      const { avatarUrl } = response.body as UserBody;
+      expect(avatarUrl).toMatch(/^memory:\/\/media\/avatars\//);
+      expect((await me(token)).avatarUrl).toBe(avatarUrl);
+      const stored = storage.objects.get(keyOf(avatarUrl!));
+      const metadata = await sharp(stored!.body).metadata();
+      expect([metadata.width, metadata.height]).toEqual([480, 720]);
+    });
+
+    it('shows the photo on the public profile', async () => {
+      const owner = await signIn();
+      const username = newUsername();
+      await patch(owner.token, { username, displayName: 'Defne' }).expect(200);
+      const uploaded = (await putAvatar(owner.token).expect(200))
+        .body as UserBody;
+      const viewer = await signIn();
+
+      const response = await http()
+        .get(`/users/by-username/${username}`)
+        .set('Authorization', `Bearer ${viewer.token}`)
+        .expect(200);
+
+      expect((response.body as UserBody).avatarUrl).toBe(uploaded.avatarUrl);
+    });
+
+    it('deletes the photo it replaces', async () => {
+      const { token } = await signIn();
+      const first = (await putAvatar(token).expect(200)).body as UserBody;
+
+      const second = (await putAvatar(token).expect(200)).body as UserBody;
+
+      expect(second.avatarUrl).not.toBe(first.avatarUrl);
+      expect(storage.objects.has(keyOf(first.avatarUrl!))).toBe(false);
+      expect(storage.objects.has(keyOf(second.avatarUrl!))).toBe(true);
+    });
+
+    it('removes the photo and its stored file', async () => {
+      const { token } = await signIn();
+      const uploaded = (await putAvatar(token).expect(200)).body as UserBody;
+
+      const response = await http()
+        .delete('/users/me/avatar')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+
+      expect((response.body as UserBody).avatarUrl).toBeNull();
+      expect((await me(token)).avatarUrl).toBeNull();
+      expect(storage.objects.has(keyOf(uploaded.avatarUrl!))).toBe(false);
+      // Removing again is harmless.
+      await http()
+        .delete('/users/me/avatar')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+    });
+
+    it('only ever changes the signed-in user', async () => {
+      const owner = await signIn();
+      const other = await signIn();
+      const uploaded = (await putAvatar(owner.token).expect(200))
+        .body as UserBody;
+
+      await http()
+        .delete('/users/me/avatar')
+        .set('Authorization', `Bearer ${other.token}`)
+        .expect(200);
+
+      expect((await me(owner.token)).avatarUrl).toBe(uploaded.avatarUrl);
+    });
+
+    it('rejects a missing, unsupported or oversized file and keeps the photo', async () => {
+      const { token } = await signIn();
+      const uploaded = (await putAvatar(token).expect(200)).body as UserBody;
+
+      const missing = await http()
+        .put('/users/me/avatar')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(400);
+      const unsupported = await putAvatar(token, Buffer.from('not a photo'));
+      const tooLarge = await putAvatar(
+        token,
+        Buffer.alloc(MAX_PHOTO_BYTES + 1),
+      );
+
+      expect((missing.body as { code: string }).code).toBe('photo_missing');
+      expect(unsupported.status).toBe(415);
+      expect((unsupported.body as { code: string }).code).toBe(
+        'photo_unsupported',
+      );
+      expect(tooLarge.status).toBe(413);
+      expect((tooLarge.body as { code: string }).code).toBe('photo_too_large');
+      expect((await me(token)).avatarUrl).toBe(uploaded.avatarUrl);
+    });
+
+    it('cannot be attached to a post', async () => {
+      const { token, userId } = await signIn();
+      await putAvatar(token).expect(200);
+      const rows: { avatar_media_id: string }[] = await dataSource.query(
+        'SELECT avatar_media_id FROM users WHERE id = $1',
+        [userId],
+      );
+
+      const response = await http()
+        .post('/posts')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          type: 'photo',
+          mediaId: rows[0].avatar_media_id,
+          visibility: 'public',
+          commentsEnabled: true,
+        });
+
+      expect(response.status).toBeGreaterThanOrEqual(400);
+      expect(response.status).toBeLessThan(500);
     });
   });
 
@@ -372,6 +531,7 @@ describe('Profile (e2e)', () => {
         username: defne.username,
         displayName: 'Defne Kaya',
         bio: 'Ege sabahları.',
+        avatarUrl: null,
         district: null,
         stats: { engagementScore: 0, postCount: 0, networkCount: 0 },
       });

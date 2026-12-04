@@ -39,7 +39,12 @@ interface PostBody {
   visibility: string;
   commentsEnabled: boolean;
   createdAt: string;
-  author: { id: string; username: string; displayName: string | null };
+  author: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+  };
 }
 
 interface PageBody {
@@ -130,6 +135,25 @@ describe('Posts (e2e)', () => {
     const response = await upload(token).expect(201);
     return response.body as MediaBody;
   }
+
+  it("carries the author's profile photo", async () => {
+    const author = await account();
+    const avatar = await http()
+      .put('/users/me/avatar')
+      .set('Authorization', bearer(author.token))
+      .attach('file', jpeg, 'avatar.jpg')
+      .expect(200);
+    const post = await textPost(author.token);
+
+    const response = await http()
+      .get(`/posts/${post.id}`)
+      .set('Authorization', bearer(author.token))
+      .expect(200);
+
+    const { avatarUrl } = avatar.body as { avatarUrl: string };
+    expect(avatarUrl).toMatch(/avatars\//);
+    expect((response.body as PostBody).author.avatarUrl).toBe(avatarUrl);
+  });
 
   const createPost = (token: string, body: object) =>
     http().post('/posts').set('Authorization', bearer(token)).send(body);
@@ -327,6 +351,7 @@ describe('Posts (e2e)', () => {
           id: author.userId,
           username: author.username,
           displayName: 'E2E User',
+          avatarUrl: null,
         },
       });
       expect(Number.isNaN(Date.parse(post.createdAt))).toBe(false);

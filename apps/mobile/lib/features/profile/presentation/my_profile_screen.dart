@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/media/media_image.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_icon_button.dart';
@@ -125,6 +126,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 ),
               ProfileHero(
                 name: user.displayName ?? user.username ?? '',
+                avatar: switch (user.avatarUrl) {
+                  final url? => ref.watch(mediaImageResolverProvider)(url),
+                  null => null,
+                },
                 stats: profile.value?.stats,
                 action: FilledButton(
                   onPressed: _editProfile,

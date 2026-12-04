@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/media/photo_picker.dart';
 import '../../../core/network/dio_provider.dart';
 import '../domain/profile.dart';
 import '../domain/profile_failure.dart';
@@ -44,6 +45,41 @@ class ProfileRepository {
       final response = await _dio.patch<Map<String, dynamic>>(
         '/users/me',
         data: {'username': ?username, 'displayName': ?displayName, 'bio': ?bio},
+      );
+      return MyProfile.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw ProfileFailure.fromDio(error);
+    }
+  }
+
+  /// Large uploads on a mobile connection need longer than the default.
+  static const Duration _uploadTimeout = Duration(seconds: 60);
+
+  /// Makes [photo] the profile photo; the API crops it to the avatar card.
+  /// Throws [ProfileFailure].
+  Future<MyProfile> setAvatar(PickedPhoto photo) async {
+    try {
+      final response = await _dio.put<Map<String, dynamic>>(
+        '/users/me/avatar',
+        data: FormData.fromMap({
+          'file': MultipartFile.fromBytes(photo.bytes, filename: photo.name),
+        }),
+        options: Options(
+          sendTimeout: _uploadTimeout,
+          receiveTimeout: _uploadTimeout,
+        ),
+      );
+      return MyProfile.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw ProfileFailure.fromDio(error);
+    }
+  }
+
+  /// Throws [ProfileFailure].
+  Future<MyProfile> removeAvatar() async {
+    try {
+      final response = await _dio.delete<Map<String, dynamic>>(
+        '/users/me/avatar',
       );
       return MyProfile.fromJson(response.data!);
     } on DioException catch (error) {

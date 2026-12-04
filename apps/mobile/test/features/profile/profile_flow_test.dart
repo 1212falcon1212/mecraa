@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mecraa/app.dart';
+import 'package:mecraa/core/media/media_image.dart';
+import 'package:mecraa/core/media/photo_picker.dart';
 import 'package:mecraa/core/theme/app_theme.dart';
 import 'package:mecraa/core/widgets/card_avatar.dart';
 import 'package:mecraa/features/auth/data/auth_repository.dart';
@@ -23,6 +25,7 @@ void main() {
   late InMemorySessionStore store;
   late FakeProfileRepository profiles;
   late FakeAuthRepository auth;
+  late FakePhotoPicker picker;
 
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -37,6 +40,10 @@ void main() {
           ),
           postRepositoryProvider.overrideWithValue(FakePostRepository()),
           profileRepositoryProvider.overrideWithValue(profiles),
+          photoPickerProvider.overrideWithValue(picker),
+          mediaImageResolverProvider.overrideWithValue(
+            (url) => MemoryImage(tinyPng),
+          ),
         ],
         child: const MecraaApp(),
       ),
@@ -46,6 +53,13 @@ void main() {
 
   Finder field(String label) => find.widgetWithText(TextField, label);
 
+  /// The form scrolls; the save button can be below the fold.
+  Future<void> submit(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+  }
+
   void useStore(StoredSession session) {
     store = InMemorySessionStore(session);
     profiles = FakeProfileRepository(store);
@@ -53,6 +67,7 @@ void main() {
 
   setUp(() {
     auth = FakeAuthRepository();
+    picker = FakePhotoPicker();
     useStore(testSession);
   });
 
@@ -104,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Bu kullanıcı adı alınmış.'), findsOneWidget);
 
-      await tester.tap(find.text('Devam et'));
+      await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
 
       expect(profiles.updates, isEmpty);
@@ -116,7 +131,7 @@ void main() {
 
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Devam et'));
+      await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
 
       expect(find.text('Adını yaz.'), findsOneWidget);
@@ -129,7 +144,7 @@ void main() {
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.enterText(field('Ad'), '  Şahin   Kaya ');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Devam et'));
+      await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
 
       expect(profiles.updates, [
@@ -153,7 +168,7 @@ void main() {
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.enterText(field('Ad'), 'Şahin');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Devam et'));
+      await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
 
       expect(find.text('Bu kullanıcı adı alınmış.'), findsOneWidget);
@@ -168,7 +183,7 @@ void main() {
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.enterText(field('Ad'), 'Şahin');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Devam et'));
+      await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Sunucuya ulaşılamadı.'), findsOneWidget);
@@ -431,6 +446,146 @@ void main() {
       expect(find.text('Kaydet'), findsNothing);
       expect(find.text('Şahin Kaya'), findsOneWidget);
       expect(profiles.updates, isEmpty);
+    });
+  });
+  group('profile photo', () {
+    const withPhoto = StoredSession(
+      tokens: AuthTokens(accessToken: 'access-1', refreshToken: 'refresh-1'),
+      user: AuthUser(
+        id: 'user-1',
+        phone: '+905321234567',
+        accountType: 'individual',
+        username: 'sahin.k',
+        displayName: 'Şahin Kaya',
+        avatarUrl: 'https://media.test/old.jpg',
+        district: kadikoy,
+      ),
+    );
+
+    Future<void> openEditor(WidgetTester tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Profili düzenle'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(
+      WidgetTester tester,
+      String button,
+      String option,
+    ) async {
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+    }
+
+    bool heroHasPhoto(WidgetTester tester) => tester
+        .widgetList<CardAvatar>(find.byType(CardAvatar))
+        .any(
+          (avatar) =>
+              avatar.size == CardAvatarSize.profile && avatar.image != null,
+        );
+
+    testWidgets('uploads a photo from the gallery and shows it', (
+      tester,
+    ) async {
+      await openEditor(tester);
+      expect(heroHasPhoto(tester), isFalse);
+
+      await choose(tester, 'Fotoğraf ekle', 'Galeriden seç');
+
+      expect(picker.sources, [PhotoSource.gallery]);
+      expect(profiles.avatarUploads, hasLength(1));
+      expect(find.text('Fotoğrafı değiştir'), findsOneWidget);
+      expect(heroHasPhoto(tester), isTrue);
+      expect(store.session!.user.avatarUrl, 'https://media.test/avatar-1.jpg');
+
+      // Nothing was typed, so the editor closes without asking, and the
+      // profile shows the photo too.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Değişiklikler kaydedilmedi'), findsNothing);
+      expect(heroHasPhoto(tester), isTrue);
+    });
+
+    testWidgets('takes a photo with the camera', (tester) async {
+      await openEditor(tester);
+
+      await choose(tester, 'Fotoğraf ekle', 'Fotoğraf çek');
+
+      expect(picker.sources, [PhotoSource.camera]);
+      expect(profiles.avatarUploads, hasLength(1));
+    });
+
+    testWidgets('offers removal only when there is a photo', (tester) async {
+      await openEditor(tester);
+
+      await tester.tap(find.text('Fotoğraf ekle'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Galeriden seç'), findsOneWidget);
+      expect(find.text('Fotoğrafı kaldır'), findsNothing);
+    });
+
+    testWidgets('removes the photo', (tester) async {
+      useStore(withPhoto);
+      await openEditor(tester);
+      expect(heroHasPhoto(tester), isTrue);
+
+      await choose(tester, 'Fotoğrafı değiştir', 'Fotoğrafı kaldır');
+
+      expect(profiles.avatarRemovals, 1);
+      expect(find.text('Fotoğraf ekle'), findsOneWidget);
+      expect(heroHasPhoto(tester), isFalse);
+      expect(store.session!.user.avatarUrl, isNull);
+    });
+
+    testWidgets('backing out of the picker changes nothing', (tester) async {
+      picker.result = null;
+      await openEditor(tester);
+
+      await choose(tester, 'Fotoğraf ekle', 'Galeriden seç');
+
+      expect(profiles.avatarUploads, isEmpty);
+      expect(find.text('Fotoğraf ekle'), findsOneWidget);
+    });
+
+    testWidgets('explains a rejected photo and keeps the current one', (
+      tester,
+    ) async {
+      useStore(withPhoto);
+      profiles.avatarError = const ProfileFailure(
+        ProfileFailureCode.photoUnsupported,
+      );
+      await openEditor(tester);
+
+      await choose(tester, 'Fotoğrafı değiştir', 'Galeriden seç');
+
+      expect(find.textContaining('Bu dosya desteklenmiyor'), findsOneWidget);
+      expect(heroHasPhoto(tester), isTrue);
+      expect(store.session!.user.avatarUrl, 'https://media.test/old.jpg');
+    });
+
+    testWidgets('explains missing access to the photos', (tester) async {
+      picker.error = const PhotoPickFailure(PhotoPickFailureCode.denied);
+      await openEditor(tester);
+
+      await choose(tester, 'Fotoğraf ekle', 'Galeriden seç');
+
+      expect(find.textContaining('erişim izni yok'), findsOneWidget);
+      expect(profiles.avatarUploads, isEmpty);
+    });
+
+    testWidgets('can be added while setting up the profile', (tester) async {
+      useStore(profilelessSession);
+      await pumpApp(tester);
+
+      await choose(tester, 'Fotoğraf ekle', 'Galeriden seç');
+
+      expect(profiles.avatarUploads, hasLength(1));
+      // Still on the setup screen: a photo alone does not finish it.
+      expect(find.text('Profilini oluştur'), findsOneWidget);
+      expect(find.text('Fotoğrafı değiştir'), findsOneWidget);
     });
   });
 }

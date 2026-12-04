@@ -13,6 +13,7 @@ export class PublicProfileDto {
   username: string;
   displayName: string | null;
   bio: string | null;
+  avatarUrl: string | null;
   district: DistrictResponseDto | null;
   stats: UserStatsDto;
 
@@ -21,12 +22,14 @@ export class PublicProfileDto {
     user: User,
     username: string,
     district: District | null,
+    avatarUrl: string | null,
   ): PublicProfileDto {
     const dto = new PublicProfileDto();
     dto.id = user.id;
     dto.username = username;
     dto.displayName = user.displayName;
     dto.bio = user.bio;
+    dto.avatarUrl = avatarUrl;
     dto.district = district ? DistrictResponseDto.from(district) : null;
     // Engagement and the network are constant until their modules exist.
     dto.stats = {

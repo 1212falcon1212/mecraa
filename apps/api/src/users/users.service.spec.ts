@@ -2,6 +2,8 @@ import { HttpException } from '@nestjs/common';
 import { QueryFailedError, type Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import type { GeoService } from '../geo/geo.service.js';
+import type { MediaAsset } from '../media/media-asset.entity.js';
+import type { MediaService } from '../media/media.service.js';
 import type { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
 
@@ -12,6 +14,11 @@ const kadikoy: District = {
   provinceName: 'İstanbul',
 };
 
+/** A media module in which nobody has a profile photo. */
+const noMedia = {
+  findByIds: () => Promise.resolve(new Map<string, MediaAsset>()),
+} as unknown as MediaService;
+
 describe('UsersService.setDistrict', () => {
   const update = vi.fn();
   const resolve = vi.fn();
@@ -19,6 +26,7 @@ describe('UsersService.setDistrict', () => {
   const service = new UsersService(
     { update } as unknown as Repository<User>,
     { resolve, findDistrictById } as unknown as GeoService,
+    noMedia,
   );
 
   beforeEach(() => vi.resetAllMocks());
@@ -104,6 +112,7 @@ describe('UsersService profile', () => {
   const service = new UsersService(
     { update, findOneBy, findOneByOrFail } as unknown as Repository<User>,
     {} as GeoService,
+    noMedia,
   );
 
   beforeEach(() => vi.resetAllMocks());
@@ -201,6 +210,7 @@ describe('UsersService.findPublicProfile', () => {
   const service = new UsersService(
     { findOneBy } as unknown as Repository<User>,
     { findDistrictById } as unknown as GeoService,
+    noMedia,
   );
 
   const defne = (districtId: number | null) =>
@@ -212,6 +222,7 @@ describe('UsersService.findPublicProfile', () => {
       username: 'defne.kaya',
       displayName: 'Defne Kaya',
       bio: null,
+      avatarMediaId: null,
       districtId,
       postCount: 3,
     }) as User;
@@ -236,6 +247,7 @@ describe('UsersService.findPublicProfile', () => {
       username: 'defne.kaya',
       displayName: 'Defne Kaya',
       bio: null,
+      avatarUrl: null,
       district: kadikoy,
       stats: { engagementScore: 0, postCount: 3, networkCount: 0 },
     });
@@ -267,5 +279,75 @@ describe('UsersService.findPublicProfile', () => {
       'user_not_found',
     );
     expect(findOneBy).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsersService profile photo', () => {
+  const update = vi.fn();
+  const findOneByOrFail = vi.fn();
+  const uploadAvatar = vi.fn();
+  const remove = vi.fn();
+  const service = new UsersService(
+    { update, findOneByOrFail } as unknown as Repository<User>,
+    {} as GeoService,
+    { uploadAvatar, remove } as unknown as MediaService,
+  );
+  const file = Buffer.from('photo');
+
+  beforeEach(() => vi.resetAllMocks());
+
+  it('sets the uploaded photo and deletes the one it replaces', async () => {
+    uploadAvatar.mockResolvedValue({ id: 'new-asset' });
+    findOneByOrFail.mockResolvedValue({ id: 'user-1', avatarMediaId: 'old' });
+
+    await service.setAvatar('user-1', file);
+
+    expect(uploadAvatar).toHaveBeenCalledWith('user-1', file);
+    expect(update).toHaveBeenCalledWith(
+      { id: 'user-1' },
+      { avatarMediaId: 'new-asset' },
+    );
+    expect(remove).toHaveBeenCalledExactlyOnceWith('old');
+  });
+
+  it('deletes nothing when there was no photo before', async () => {
+    uploadAvatar.mockResolvedValue({ id: 'new-asset' });
+    findOneByOrFail.mockResolvedValue({ id: 'user-1', avatarMediaId: null });
+
+    await service.setAvatar('user-1', file);
+
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('keeps the current photo when the upload is rejected', async () => {
+    uploadAvatar.mockRejectedValue(new HttpException('unsupported', 415));
+
+    await expect(service.setAvatar('user-1', file)).rejects.toThrow(
+      HttpException,
+    );
+    expect(update).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('removes the photo and its stored file', async () => {
+    findOneByOrFail.mockResolvedValue({ id: 'user-1', avatarMediaId: 'old' });
+
+    const user = await service.removeAvatar('user-1');
+
+    expect(update).toHaveBeenCalledWith(
+      { id: 'user-1' },
+      { avatarMediaId: null },
+    );
+    expect(remove).toHaveBeenCalledExactlyOnceWith('old');
+    expect(user.avatarMediaId).toBeNull();
+  });
+
+  it('does nothing when there is no photo to remove', async () => {
+    findOneByOrFail.mockResolvedValue({ id: 'user-1', avatarMediaId: null });
+
+    await service.removeAvatar('user-1');
+
+    expect(update).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 });

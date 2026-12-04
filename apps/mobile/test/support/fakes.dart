@@ -9,7 +9,7 @@ import 'package:mecraa/features/health/domain/health_status.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
-import 'package:mecraa/features/posts/data/photo_picker.dart';
+import 'package:mecraa/core/media/photo_picker.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
 import 'package:mecraa/features/posts/domain/post_failure.dart';
@@ -227,6 +227,11 @@ class FakeProfileRepository implements ProfileRepository {
   final List<String> fetchedUsernames = [];
 
   int fetchCalls = 0;
+
+  /// Thrown by the next [setAvatar] and [removeAvatar] calls when set.
+  Object? avatarError;
+  final List<PickedPhoto> avatarUploads = [];
+  int avatarRemovals = 0;
   final List<String> checkedUsernames = [];
   final List<({String? username, String? displayName, String? bio})> updates =
       [];
@@ -266,6 +271,38 @@ class FakeProfileRepository implements ProfileRepository {
         username: username ?? user.username,
         displayName: displayName ?? user.displayName,
         bio: bio == null ? user.bio : (bio.isEmpty ? null : bio),
+        avatarUrl: user.avatarUrl,
+        district: user.district,
+      ),
+      stats: stats,
+    );
+  }
+
+  @override
+  Future<MyProfile> setAvatar(PickedPhoto photo) async {
+    if (avatarError case final error?) throw error;
+    avatarUploads.add(photo);
+    return _withAvatar('https://media.test/avatar-${avatarUploads.length}.jpg');
+  }
+
+  @override
+  Future<MyProfile> removeAvatar() async {
+    if (avatarError case final error?) throw error;
+    avatarRemovals++;
+    return _withAvatar(null);
+  }
+
+  MyProfile _withAvatar(String? avatarUrl) {
+    final user = store.session!.user;
+    return MyProfile(
+      user: AuthUser(
+        id: user.id,
+        phone: user.phone,
+        accountType: user.accountType,
+        username: user.username,
+        displayName: user.displayName,
+        bio: user.bio,
+        avatarUrl: avatarUrl,
         district: user.district,
       ),
       stats: stats,

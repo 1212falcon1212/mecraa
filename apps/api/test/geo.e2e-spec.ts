@@ -172,6 +172,7 @@ describe('Geo (e2e)', () => {
       );
       expect(columns.map((c) => c.column_name).sort()).toEqual([
         'account_type',
+        'avatar_media_id',
         'bio',
         'created_at',
         'display_name',

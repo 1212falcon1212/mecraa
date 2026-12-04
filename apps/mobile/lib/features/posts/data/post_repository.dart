@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/media/photo_picker.dart';
 import '../../../core/network/dio_provider.dart';
 import '../domain/post.dart';
 import '../domain/post_failure.dart';

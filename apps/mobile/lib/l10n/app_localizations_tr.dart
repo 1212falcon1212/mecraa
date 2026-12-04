@@ -657,6 +657,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Galeriden seç ya da yeni bir fotoğraf çek.';
 
   @override
+  String get profileAvatarAdd => 'Fotoğraf ekle';
+
+  @override
+  String get profileAvatarChange => 'Fotoğrafı değiştir';
+
+  @override
+  String get profileAvatarRemove => 'Fotoğrafı kaldır';
+
+  @override
+  String get profileAvatarSaving => 'Profil fotoğrafı kaydediliyor';
+
+  @override
   String get createPostChangePhoto => 'Fotoğrafı değiştir';
 
   @override

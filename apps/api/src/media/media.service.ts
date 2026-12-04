@@ -5,7 +5,12 @@ import { In, Repository } from 'typeorm';
 import type { MediaResponseDto } from './dto/media-response.dto.js';
 import { MediaAsset } from './media-asset.entity.js';
 import { mediaError } from './media.errors.js';
-import { processPhoto } from './photo-processor.js';
+import {
+  processAvatar,
+  processPhoto,
+  type ProcessedPhoto,
+} from './photo-processor.js';
+import type { MediaKind } from './media-asset.entity.js';
 import { MediaStorage } from './storage/media-storage.js';
 
 @Injectable()
@@ -23,21 +28,42 @@ export class MediaService {
     ownerId: string,
     file: Buffer | undefined,
   ): Promise<MediaAsset> {
-    if (!file || file.length === 0) {
-      throw mediaError(400, 'photo_missing', 'Send the photo as "file"');
-    }
-    const photo = await processPhoto(file);
+    return this.store(ownerId, 'photo', await processPhoto(required(file)));
+  }
 
+  /** Like [uploadPhoto], for a profile photo: cropped to the avatar card. */
+  async uploadAvatar(
+    ownerId: string,
+    file: Buffer | undefined,
+  ): Promise<MediaAsset> {
+    return this.store(ownerId, 'avatar', await processAvatar(required(file)));
+  }
+
+  /** Removes the asset and its stored bytes. Unknown ids are ignored. */
+  async remove(id: string): Promise<void> {
+    const asset = await this.assets.findOneBy({ id });
+    if (!asset) {
+      return;
+    }
+    await this.assets.delete({ id });
+    await this.discard(asset.storageKey);
+  }
+
+  private async store(
+    ownerId: string,
+    kind: MediaKind,
+    photo: ProcessedPhoto,
+  ): Promise<MediaAsset> {
     const now = new Date();
     const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-    const storageKey = `photos/${now.getUTCFullYear()}/${month}/${randomUUID()}.jpg`;
+    const storageKey = `${kind}s/${now.getUTCFullYear()}/${month}/${randomUUID()}.jpg`;
     await this.storage.put(storageKey, photo.body, photo.mimeType);
 
     try {
       return await this.assets.save(
         this.assets.create({
           ownerId,
-          kind: 'photo',
+          kind,
           storageKey,
           mimeType: photo.mimeType,
           width: photo.width,
@@ -47,16 +73,24 @@ export class MediaService {
       );
     } catch (error) {
       // Do not leave an object behind that no row points to.
-      await this.storage.delete(storageKey).catch((cause: unknown) => {
-        this.logger.warn(`Could not remove ${storageKey}: ${String(cause)}`);
-      });
+      await this.discard(storageKey);
       throw error;
     }
   }
 
-  /** The asset, if it exists and belongs to `ownerId`. */
+  /** Deletes stored bytes; a failure is logged, never thrown. */
+  private async discard(storageKey: string): Promise<void> {
+    await this.storage.delete(storageKey).catch((cause: unknown) => {
+      this.logger.warn(`Could not remove ${storageKey}: ${String(cause)}`);
+    });
+  }
+
+  /**
+   * The post photo, if it exists and belongs to `ownerId`. Profile photos are
+   * not found here, so they cannot be attached to a post.
+   */
   findOwned(id: string, ownerId: string): Promise<MediaAsset | null> {
-    return this.assets.findOneBy({ id, ownerId });
+    return this.assets.findOneBy({ id, ownerId, kind: 'photo' });
   }
 
   async findByIds(ids: string[]): Promise<Map<string, MediaAsset>> {
@@ -75,4 +109,11 @@ export class MediaService {
       height: asset.height,
     };
   }
+}
+
+function required(file: Buffer | undefined): Buffer {
+  if (!file || file.length === 0) {
+    throw mediaError(400, 'photo_missing', 'Send the photo as "file"');
+  }
+  return file;
 }

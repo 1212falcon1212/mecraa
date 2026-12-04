@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import '../../../core/media/photo_picker.dart';
 import '../../location/domain/district.dart';
 
 enum PostType {
@@ -88,6 +87,7 @@ class Post {
     required this.authorId,
     required this.authorUsername,
     this.authorDisplayName,
+    this.authorAvatarUrl,
     this.text,
     this.place,
   });
@@ -113,6 +113,7 @@ class Post {
       authorId: author['id'] as String,
       authorUsername: author['username'] as String,
       authorDisplayName: author['displayName'] as String?,
+      authorAvatarUrl: author['avatarUrl'] as String?,
     );
   }
 
@@ -132,6 +133,7 @@ class Post {
   final String authorId;
   final String authorUsername;
   final String? authorDisplayName;
+  final String? authorAvatarUrl;
 }
 
 class PostPage {
@@ -151,14 +153,6 @@ class PostPage {
 
   /// Null when there are no more posts.
   final String? nextCursor;
-}
-
-/// A photo the user picked, held in memory until it is uploaded.
-class PickedPhoto {
-  const PickedPhoto({required this.bytes, required this.name});
-
-  final Uint8List bytes;
-  final String name;
 }
 
 /// What the user composed. [photo] is set for photo posts only.
@@ -187,11 +181,6 @@ abstract final class PostLimits {
   static const int captionMaxLength = 2200;
   static const int placeNameMinLength = 2;
   static const int placeNameMaxLength = 80;
-  static const int photoMaxBytes = 10 * 1024 * 1024;
-
-  /// Photos are scaled down to this edge before upload; the API does the
-  /// same, so nothing is lost and uploads stay small.
-  static const double photoMaxEdge = 2048;
 }
 
 /// Collapses runs of whitespace and trims, like the API does.

@@ -35,6 +35,10 @@ class PostScreen extends ConsumerWidget {
             children: [
               PostCard(
                 authorName: post.authorUsername,
+                authorAvatar: switch (post.authorAvatarUrl) {
+                  final url? => ref.watch(mediaImageResolverProvider)(url),
+                  null => null,
+                },
                 onAuthorTap: () =>
                     context.push(AppRoutes.userProfile(post.authorUsername)),
                 placeName: post.place?.name,

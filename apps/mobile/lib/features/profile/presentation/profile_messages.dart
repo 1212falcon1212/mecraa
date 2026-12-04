@@ -7,6 +7,8 @@ String profileFailureMessage(AppLocalizations l10n, ProfileFailure failure) {
   return switch (failure.code) {
     ProfileFailureCode.usernameTaken => l10n.profileUsernameTaken,
     ProfileFailureCode.usernameReserved => l10n.profileUsernameReserved,
+    ProfileFailureCode.photoTooLarge => l10n.postErrorPhotoTooLarge,
+    ProfileFailureCode.photoUnsupported => l10n.postErrorPhotoUnsupported,
     ProfileFailureCode.userNotFound => l10n.userProfileNotFoundTitle,
     ProfileFailureCode.invalid => l10n.profileErrorInvalid,
     ProfileFailureCode.network => l10n.profileErrorNetwork,

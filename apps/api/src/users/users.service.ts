@@ -4,6 +4,7 @@ import { type EntityManager, QueryFailedError, Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import { geoError } from '../geo/geo.errors.js';
 import { GeoService } from '../geo/geo.service.js';
+import { MediaService } from '../media/media.service.js';
 import { PublicProfileDto } from './dto/public-profile.dto.js';
 import type { SetDistrictDto } from './dto/set-district.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';
@@ -24,6 +25,7 @@ export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly geo: GeoService,
+    private readonly media: MediaService,
   ) {}
 
   /** Builds the API representation of a user, including their district. */
@@ -32,7 +34,7 @@ export class UsersService {
       user.districtId === null
         ? null
         : await this.geo.findDistrictById(user.districtId);
-    return UserResponseDto.from(user, district);
+    return UserResponseDto.from(user, district, await this.avatarUrl(user));
   }
 
   /**
@@ -52,7 +54,12 @@ export class UsersService {
       user.districtId === null
         ? null
         : await this.geo.findDistrictById(user.districtId);
-    return PublicProfileDto.from(user, user.username, district);
+    return PublicProfileDto.from(
+      user,
+      user.username,
+      district,
+      await this.avatarUrl(user),
+    );
   }
 
   /**
@@ -89,6 +96,54 @@ export class UsersService {
       }
     }
     return this.users.findOneByOrFail({ id: userId });
+  }
+
+  /**
+   * Makes the uploaded photo the user's profile photo. The photo it replaces
+   * is deleted, since nothing else can refer to it.
+   */
+  async setAvatar(userId: string, file: Buffer | undefined): Promise<User> {
+    const asset = await this.media.uploadAvatar(userId, file);
+    const previous = await this.users.findOneByOrFail({ id: userId });
+    await this.users.update({ id: userId }, { avatarMediaId: asset.id });
+    if (previous.avatarMediaId !== null) {
+      await this.media.remove(previous.avatarMediaId);
+    }
+    return this.users.findOneByOrFail({ id: userId });
+  }
+
+  /** Removes the profile photo, if there is one. */
+  async removeAvatar(userId: string): Promise<User> {
+    const user = await this.users.findOneByOrFail({ id: userId });
+    if (user.avatarMediaId !== null) {
+      await this.users.update({ id: userId }, { avatarMediaId: null });
+      await this.media.remove(user.avatarMediaId);
+      user.avatarMediaId = null;
+    }
+    return user;
+  }
+
+  /** Where the user's profile photo is downloaded from, if they have one. */
+  async avatarUrl(user: User): Promise<string | null> {
+    return (await this.avatarUrls([user])).get(user.id) ?? null;
+  }
+
+  /** Profile photo addresses by user id; users without a photo are absent. */
+  async avatarUrls(users: User[]): Promise<Map<string, string>> {
+    const assets = await this.media.findByIds(
+      users.flatMap((user) => user.avatarMediaId ?? []),
+    );
+    const urls = new Map<string, string>();
+    for (const user of users) {
+      const asset =
+        user.avatarMediaId === null
+          ? undefined
+          : assets.get(user.avatarMediaId);
+      if (asset) {
+        urls.set(user.id, this.media.toResponse(asset).url);
+      }
+    }
+    return urls;
   }
 
   /** Whether `username` (already normalised) can be used by this user. */

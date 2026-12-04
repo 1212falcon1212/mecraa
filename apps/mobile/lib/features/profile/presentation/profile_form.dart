@@ -12,6 +12,7 @@ import '../data/profile_repository.dart';
 import '../domain/profile.dart';
 import '../domain/profile_failure.dart';
 import 'profile_messages.dart';
+import 'widgets/avatar_editor.dart';
 
 /// The three profile fields with validation, a live username check and the
 /// save button. Used both when the profile is first set up and when it is
@@ -196,6 +197,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           case ProfileFailureCode.usernameReserved:
             _usernameStatus = UsernameStatus.reserved;
             _usernameError = message;
+          case ProfileFailureCode.photoTooLarge:
+          case ProfileFailureCode.photoUnsupported:
           case ProfileFailureCode.userNotFound:
           case ProfileFailureCode.invalid:
           case ProfileFailureCode.network:
@@ -222,6 +225,14 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Center(
+          child: AvatarEditor(
+            name: _trimmedDisplayName.isEmpty
+                ? _normalizedUsername
+                : _trimmedDisplayName,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: _username,
           enabled: !_busy,
