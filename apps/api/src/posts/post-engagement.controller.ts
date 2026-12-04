@@ -19,7 +19,6 @@ import {
   CommentPageQueryDto,
   type CommentResponseDto,
   CreateCommentDto,
-  SharePostDto,
 } from '../engagement/dto/engagement.dto.js';
 import { engagementError } from '../engagement/engagement.errors.js';
 import { EngagementService } from '../engagement/engagement.service.js';
@@ -37,14 +36,9 @@ const commentId = () =>
     exceptionFactory: () =>
       engagementError(404, 'comment_not_found', 'Comment not found'),
   });
-const recipientId = () =>
-  new ParseUUIDPipe({
-    exceptionFactory: () =>
-      engagementError(404, 'share_not_found', 'Share not found'),
-  });
 
 /**
- * Likes, comments and shares of a post. Every route first makes sure the
+ * Likes and comments of a post. Every route first makes sure the
  * caller may see the post; what happens then is the engagement module's.
  */
 @Controller('posts/:postId')
@@ -118,40 +112,5 @@ export class PostEngagementController {
   ): Promise<void> {
     const post = await this.posts.requireVisible(id, auth.userId);
     await this.engagement.removeComment(post, auth.userId, comment);
-  }
-
-  /**
-   * Sends the post to some of the caller's connections. Only public posts
-   * can be passed on, so a share never shows a post to someone the author
-   * did not open it to.
-   */
-  @Post('shares')
-  @HttpCode(200)
-  async share(
-    @CurrentAuth() auth: AuthContext,
-    @Param('postId', postId()) id: string,
-    @Body() dto: SharePostDto,
-  ): Promise<PostResponseDto> {
-    const post = await this.posts.requireVisible(id, auth.userId);
-    if (post.visibility !== 'public') {
-      throw engagementError(
-        403,
-        'share_not_allowed',
-        'Only public posts can be shared',
-      );
-    }
-    await this.engagement.share(post, auth.userId, dto.recipientIds);
-    return this.posts.findVisible(id, auth.userId);
-  }
-
-  @Delete('shares/:recipientId')
-  async unshare(
-    @CurrentAuth() auth: AuthContext,
-    @Param('postId', postId()) id: string,
-    @Param('recipientId', recipientId()) recipient: string,
-  ): Promise<PostResponseDto> {
-    const post = await this.posts.requireVisible(id, auth.userId);
-    await this.engagement.unshare(post, auth.userId, recipient);
-    return this.posts.findVisible(id, auth.userId);
   }
 }

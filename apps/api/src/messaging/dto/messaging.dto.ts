@@ -1,0 +1,95 @@
+import { Transform, Type } from 'class-transformer';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import type { PostResponseDto } from '../../posts/dto/post-response.dto.js';
+import type { UserSummaryDto } from '../../users/dto/user-summary.dto.js';
+import type { MemberState, MessageType } from '../messaging.entities.js';
+
+export const MESSAGE_MAX_LENGTH = 2000;
+
+export class OpenConversationDto {
+  @IsUUID()
+  userId: string;
+}
+
+export class SendMessageDto {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(MESSAGE_MAX_LENGTH)
+  text: string;
+}
+
+export class ConversationListQueryDto {
+  /** `requests` lists threads waiting in the caller's request box. */
+  @IsOptional()
+  @IsIn(['inbox', 'requests'])
+  box: 'inbox' | 'requests' = 'inbox';
+}
+
+export class MessagePageQueryDto {
+  /** `nextCursor` of the previous page. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  cursor?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit: number = 30;
+}
+
+export class MessageResponseDto {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  type: MessageType;
+  /** Null for a shared post. */
+  text: string | null;
+  /** The shared post; null when it is gone or the reader may not see it. */
+  post: PostResponseDto | null;
+  /** ISO 8601. */
+  createdAt: string;
+}
+
+export class ConversationResponseDto {
+  id: string;
+  /** The other person. */
+  peer: UserSummaryDto;
+  /** `request` while the thread waits for the caller's acceptance. */
+  state: MemberState;
+  unreadCount: number;
+  /** Null when the caller sees no message in the thread. */
+  lastMessage: MessageResponseDto | null;
+  /**
+   * False when the caller may not write right now: one side blocked the
+   * other, or the caller's single message to a stranger is still unanswered.
+   */
+  canSend: boolean;
+  /**
+   * True while the caller's first message to someone they are not
+   * connected to waits for that person's answer.
+   */
+  awaitingAcceptance: boolean;
+}
+
+export class MessagePageDto {
+  /** Newest first. */
+  items: MessageResponseDto[];
+  /** Null when there are no older messages. */
+  nextCursor: string | null;
+}

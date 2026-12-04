@@ -1,0 +1,71 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/network/dio_provider.dart';
+import '../domain/conversation.dart';
+
+/// Conversations and their messages. Every method throws
+/// [MessagingFailure].
+class MessagingRepository {
+  const MessagingRepository(this._dio);
+
+  final Dio _dio;
+
+  Future<T> _guard<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DioException catch (error) {
+      throw MessagingFailure.fromDio(error);
+    }
+  }
+
+  static String _id(String id) => Uri.encodeComponent(id);
+
+  /// The conversations that have something in them, latest first.
+  Future<List<Conversation>> inbox() => _guard(() async {
+    final response = await _dio.get<List<dynamic>>('/conversations');
+    return [
+      for (final item in response.data!)
+        Conversation.fromJson(item as Map<String, dynamic>),
+    ];
+  });
+
+  /// The thread with [userId], created when there is none yet.
+  Future<Conversation> open(String userId) => _guard(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/conversations',
+      data: {'userId': userId},
+    );
+    return Conversation.fromJson(response.data!);
+  });
+
+  Future<ChatPage> messages(String conversationId, {String? cursor}) =>
+      _guard(() async {
+        final response = await _dio.get<Map<String, dynamic>>(
+          '/conversations/${_id(conversationId)}/messages',
+          queryParameters: {'cursor': ?cursor},
+        );
+        return ChatPage.fromJson(response.data!);
+      });
+
+  Future<ChatMessage> send(String conversationId, String text) =>
+      _guard(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '/conversations/${_id(conversationId)}/messages',
+          data: {'text': text},
+        );
+        return ChatMessage.fromJson(response.data!);
+      });
+
+  Future<void> markRead(String conversationId) => _guard(
+    () => _dio.post<void>('/conversations/${_id(conversationId)}/read'),
+  );
+
+  /// Deletes the thread for the signed-in user only.
+  Future<void> clear(String conversationId) =>
+      _guard(() => _dio.delete<void>('/conversations/${_id(conversationId)}'));
+}
+
+final messagingRepositoryProvider = Provider<MessagingRepository>((ref) {
+  return MessagingRepository(ref.watch(dioProvider));
+});

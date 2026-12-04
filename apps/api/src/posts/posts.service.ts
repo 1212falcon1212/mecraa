@@ -182,6 +182,30 @@ export class PostsService {
     return response;
   }
 
+  /**
+   * The posts among `ids` that `viewerId` may see, by id. The rest are
+   * simply missing from the result.
+   */
+  async findManyVisible(
+    ids: string[],
+    viewerId: string,
+  ): Promise<Map<string, PostResponseDto>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const rows = await this.posts.findBy({ id: In(unique(ids)) });
+    const hidden = new Set(await this.network.hiddenIds(viewerId));
+    const connected = new Set(await this.network.connectedIds(viewerId));
+    const visible = rows.filter(
+      (post) =>
+        post.authorId === viewerId ||
+        (!hidden.has(post.authorId) &&
+          (post.visibility === 'public' || connected.has(post.authorId))),
+    );
+    const responses = await this.toResponses(visible, viewerId);
+    return new Map(responses.map((post) => [post.id, post]));
+  }
+
   /** A user's posts, newest first, limited to what `viewerId` may see. */
   async listByUsername(
     username: string,

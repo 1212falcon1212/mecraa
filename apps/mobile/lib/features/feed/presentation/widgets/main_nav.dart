@@ -9,6 +9,7 @@ import '../../../../core/widgets/services_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/session_controller.dart';
 import '../../../location/presentation/location_messages.dart';
+import '../../../messaging/presentation/messaging_controllers.dart';
 
 /// The app's bottom navigation, wired to the routes of its destinations.
 class MainNav extends ConsumerWidget {
@@ -30,6 +31,7 @@ class MainNav extends ConsumerWidget {
 
     return AppBottomNav(
       current: current,
+      unreadMessages: ref.watch(unreadMessagesProvider),
       profileName: user?.username ?? '',
       profileAvatar: switch (user?.avatarUrl) {
         final url? => ref.watch(mediaImageResolverProvider)(url),
@@ -44,9 +46,8 @@ class MainNav extends ConsumerWidget {
             context.go(AppRoutes.cityWall);
           case AppNavDestination.profile:
             context.go(AppRoutes.myProfile);
-          // Messaging arrives with its own feature.
           case AppNavDestination.messages:
-            soon(l10n.navMessagesSoon);
+            context.go(AppRoutes.messages);
         }
       },
       onMecraaPressed: () async {

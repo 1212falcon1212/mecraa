@@ -13,6 +13,9 @@ import '../../features/feed/presentation/home_screen.dart';
 import '../../features/health/presentation/health_screen.dart';
 import '../../features/location/presentation/district_picker_screen.dart';
 import '../../features/location/presentation/location_screen.dart';
+import '../../features/messaging/domain/conversation.dart';
+import '../../features/messaging/presentation/chat_screen.dart';
+import '../../features/messaging/presentation/inbox_screen.dart';
 import '../../features/posts/domain/post.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_screen.dart';
@@ -29,6 +32,12 @@ abstract final class AppRoutes {
 
   /// Kent Duvarı as a full screen vertical feed.
   static const String cityWall = '/wall';
+
+  /// The message list.
+  static const String messages = '/messages';
+
+  /// One conversation; `extra` carries the [Conversation].
+  static String chat(String id) => '/messages/${Uri.encodeComponent(id)}';
 
   /// The signed-in user's own profile.
   static const String myProfile = '/me';
@@ -142,6 +151,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           key: state.pageKey,
           child: const MyProfileScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.messages,
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const InboxScreen()),
+      ),
+      GoRoute(
+        path: '/messages/:id',
+        // A chat opens from a conversation the app already holds.
+        redirect: (context, state) =>
+            state.extra is Conversation ? null : AppRoutes.messages,
+        builder: (context, state) =>
+            ChatScreen(conversation: state.extra! as Conversation),
       ),
       GoRoute(
         path: AppRoutes.profileEdit,

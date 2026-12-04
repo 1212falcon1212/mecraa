@@ -1,10 +1,11 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import sharp from 'sharp';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module.js';
+import { configureApp } from './../src/app.setup.js';
 import { SmsSender } from './../src/auth/sms/sms-sender.js';
 import { importDistricts } from './../src/geo/district-import.js';
 import { MAX_PHOTO_BYTES } from './../src/media/photo-processor.js';
@@ -205,13 +206,7 @@ describe('Posts (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    configureApp(app);
     await app.init();
     dataSource = app.get(DataSource);
 

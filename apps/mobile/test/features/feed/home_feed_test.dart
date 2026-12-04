@@ -14,6 +14,7 @@ import 'package:mecraa/features/feed/presentation/home_screen.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/messaging/presentation/inbox_screen.dart';
 import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
@@ -199,8 +200,8 @@ void main() {
       expect(find.byType(MyProfileScreen), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Mesajlar'));
-      await tester.pump();
-      expect(find.text('Mesajlar yakında.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(InboxScreen), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Anasayfa'));
       await tester.pumpAndSettle();

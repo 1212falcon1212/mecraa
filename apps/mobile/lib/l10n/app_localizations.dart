@@ -1660,12 +1660,6 @@ abstract class AppLocalizations {
   /// **'Kapat'**
   String get sheetClose;
 
-  /// No description provided for @navMessagesSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Mesajlar yakında.'**
-  String get navMessagesSoon;
-
   /// No description provided for @serviceSoon.
   ///
   /// In tr, this message translates to:
@@ -1995,6 +1989,204 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu gönderi iletilemiyor.'**
   String get postErrorShareNotAllowed;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar'**
+  String get messagesTitle;
+
+  /// No description provided for @messagesSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbetlerde ara'**
+  String get messagesSearchHint;
+
+  /// No description provided for @messagesEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesajın yok'**
+  String get messagesEmptyTitle;
+
+  /// No description provided for @messagesEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir profildeki Mesaj Gönder düğmesiyle sohbet başlatabilirsin.'**
+  String get messagesEmptyBody;
+
+  /// No description provided for @messagesNoMatchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen sohbet bulunamadı'**
+  String get messagesNoMatchTitle;
+
+  /// No description provided for @messagesNoMatchBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı bir kullanıcı adı deneyebilirsin.'**
+  String get messagesNoMatchBody;
+
+  /// No description provided for @messagesLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar yüklenemedi.'**
+  String get messagesLoadError;
+
+  /// No description provided for @messagesPreviewMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen: {text}'**
+  String messagesPreviewMine(String text);
+
+  /// No description provided for @messagesPreviewPost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir gönderi paylaştı'**
+  String get messagesPreviewPost;
+
+  /// No description provided for @messagesUnread.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} okunmamış mesaj'**
+  String messagesUnread(int count);
+
+  /// No description provided for @chatToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'BUGÜN'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dün'**
+  String get chatYesterday;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yaz…'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get chatSend;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbeti başlat'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} ile henüz mesajlaşmadınız.'**
+  String chatEmptyBody(String username);
+
+  /// No description provided for @chatLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet yüklenemedi.'**
+  String get chatLoadError;
+
+  /// No description provided for @chatOptions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet seçenekleri'**
+  String get chatOptions;
+
+  /// No description provided for @chatViewProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili gör'**
+  String get chatViewProfile;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbeti sil'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet silinsin mi?'**
+  String get chatDeleteTitle;
+
+  /// No description provided for @chatDeleteBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet yalnızca senin tarafında silinir. {username} mesajları görmeye devam eder.'**
+  String chatDeleteBody(String username);
+
+  /// No description provided for @chatDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet silindi.'**
+  String get chatDeleted;
+
+  /// No description provided for @chatSharedPost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşılan gönderi'**
+  String get chatSharedPost;
+
+  /// No description provided for @chatSharedPostGone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gönderi artık görüntülenemiyor.'**
+  String get chatSharedPostGone;
+
+  /// No description provided for @chatAwaitingAcceptance.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} mesajını kabul edince yazmaya devam edebilirsin.'**
+  String chatAwaitingAcceptance(String username);
+
+  /// No description provided for @chatCannotSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sohbete şu anda mesaj gönderemezsin.'**
+  String get chatCannotSend;
+
+  /// No description provided for @chatErrorNotAllowed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişiye mesaj gönderemezsin.'**
+  String get chatErrorNotAllowed;
+
+  /// No description provided for @chatErrorRequestPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk mesajın kabul edilmeden yenisini gönderemezsin.'**
+  String get chatErrorRequestPending;
+
+  /// No description provided for @chatErrorNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sohbet artık yok.'**
+  String get chatErrorNotFound;
+
+  /// No description provided for @chatErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get chatErrorNetwork;
+
+  /// No description provided for @chatErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj gönderilemedi. Tekrar dene.'**
+  String get chatErrorUnknown;
+
+  /// No description provided for @profileMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj Gönder'**
+  String get profileMessage;
 }
 
 class _AppLocalizationsDelegate

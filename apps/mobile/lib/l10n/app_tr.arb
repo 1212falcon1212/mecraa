@@ -452,7 +452,6 @@
   "notificationConnectionRequest": "sana bağlantı isteği gönderdi.",
   "notificationDecline": "İsteği reddet",
   "sheetClose": "Kapat",
-  "navMessagesSoon": "Mesajlar yakında.",
   "serviceSoon": "{service} yakında.",
   "@serviceSoon": {
     "placeholders": {
@@ -566,5 +565,73 @@
   "postErrorVideoUnsupported": "Bu dosya video olarak okunamadı.",
   "postErrorVideoFailed": "Video işlenemedi. Başka bir video dene.",
   "postErrorCommentsDisabled": "Bu gönderide yorumlar kapalı.",
-  "postErrorShareNotAllowed": "Bu gönderi iletilemiyor."
+  "postErrorShareNotAllowed": "Bu gönderi iletilemiyor.",
+  "messagesTitle": "Mesajlar",
+  "messagesSearchHint": "Sohbetlerde ara",
+  "messagesEmptyTitle": "Henüz mesajın yok",
+  "messagesEmptyBody": "Bir profildeki Mesaj Gönder düğmesiyle sohbet başlatabilirsin.",
+  "messagesNoMatchTitle": "Eşleşen sohbet bulunamadı",
+  "messagesNoMatchBody": "Farklı bir kullanıcı adı deneyebilirsin.",
+  "messagesLoadError": "Mesajlar yüklenemedi.",
+  "messagesPreviewMine": "Sen: {text}",
+  "@messagesPreviewMine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "messagesPreviewPost": "Bir gönderi paylaştı",
+  "messagesUnread": "{count} okunmamış mesaj",
+  "@messagesUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatToday": "BUGÜN",
+  "chatYesterday": "Dün",
+  "chatInputHint": "Mesaj yaz…",
+  "chatSend": "Gönder",
+  "chatEmptyTitle": "Sohbeti başlat",
+  "chatEmptyBody": "{username} ile henüz mesajlaşmadınız.",
+  "@chatEmptyBody": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLoadError": "Sohbet yüklenemedi.",
+  "chatOptions": "Sohbet seçenekleri",
+  "chatViewProfile": "Profili gör",
+  "chatDelete": "Sohbeti sil",
+  "chatDeleteTitle": "Sohbet silinsin mi?",
+  "chatDeleteBody": "Sohbet yalnızca senin tarafında silinir. {username} mesajları görmeye devam eder.",
+  "@chatDeleteBody": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatDeleted": "Sohbet silindi.",
+  "chatSharedPost": "Paylaşılan gönderi",
+  "chatSharedPostGone": "Bu gönderi artık görüntülenemiyor.",
+  "chatAwaitingAcceptance": "{username} mesajını kabul edince yazmaya devam edebilirsin.",
+  "@chatAwaitingAcceptance": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCannotSend": "Bu sohbete şu anda mesaj gönderemezsin.",
+  "chatErrorNotAllowed": "Bu kişiye mesaj gönderemezsin.",
+  "chatErrorRequestPending": "İlk mesajın kabul edilmeden yenisini gönderemezsin.",
+  "chatErrorNotFound": "Bu sohbet artık yok.",
+  "chatErrorNetwork": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+  "chatErrorUnknown": "Mesaj gönderilemedi. Tekrar dene.",
+  "profileMessage": "Mesaj Gönder"
 }

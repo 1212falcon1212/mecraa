@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -16,6 +17,9 @@ import 'package:mecraa/core/widgets/connection_button.dart';
 import 'package:mecraa/features/engagement/data/engagement_repository.dart';
 import 'package:mecraa/features/engagement/domain/comment.dart';
 import 'package:mecraa/features/feed/data/feed_repository.dart';
+import 'package:mecraa/features/messaging/data/messaging_repository.dart';
+import 'package:mecraa/features/messaging/data/messaging_socket.dart';
+import 'package:mecraa/features/messaging/domain/conversation.dart';
 import 'package:mecraa/features/network/data/network_repository.dart';
 import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
@@ -744,12 +748,117 @@ class FakeNetworkRepository implements NetworkRepository {
   }
 }
 
-/// Overrides for the feed, engagement and network features, which every
+/// A text message in the thread `c1` unless told otherwise.
+ChatMessage testMessage(
+  String id,
+  String text, {
+  String conversationId = 'c1',
+  String senderId = 'user-2',
+  DateTime? createdAt,
+}) {
+  return ChatMessage(
+    id: id,
+    conversationId: conversationId,
+    senderId: senderId,
+    type: ChatMessageType.text,
+    text: text,
+    createdAt: createdAt ?? DateTime.now(),
+  );
+}
+
+/// Keeps conversations in memory, like the API would.
+class FakeMessagingRepository implements MessagingRepository {
+  List<Conversation> conversations = [];
+
+  /// Messages by conversation id, newest first.
+  final Map<String, List<ChatMessage>> threads = {};
+
+  /// The thread [open] returns for a user id; made up when missing.
+  final Map<String, Conversation> byUser = {};
+  int pageSize = 30;
+  Object? error;
+  Object? sendError;
+
+  final List<String> opened = [];
+  final List<({String conversationId, String text})> sent = [];
+  final List<String> read = [];
+  final List<String> cleared = [];
+
+  @override
+  Future<List<Conversation>> inbox() async {
+    if (error case final error?) throw error;
+    return List.of(conversations);
+  }
+
+  @override
+  Future<Conversation> open(String userId) async {
+    if (error case final error?) throw error;
+    opened.add(userId);
+    return byUser[userId] ??
+        conversations.where((item) => item.peer.id == userId).firstOrNull ??
+        Conversation(
+          id: 'new-$userId',
+          peer: NetworkUser(id: userId, username: 'defne.kaya'),
+        );
+  }
+
+  @override
+  Future<ChatPage> messages(String conversationId, {String? cursor}) async {
+    if (error case final error?) throw error;
+    final all = threads[conversationId] ?? const <ChatMessage>[];
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = (start + pageSize).clamp(0, all.length);
+    return ChatPage(
+      items: all.sublist(start, end),
+      nextCursor: end < all.length ? '$end' : null,
+    );
+  }
+
+  @override
+  Future<ChatMessage> send(String conversationId, String text) async {
+    if (sendError case final error?) throw error;
+    sent.add((conversationId: conversationId, text: text));
+    final message = testMessage(
+      'sent-${sent.length}',
+      text,
+      conversationId: conversationId,
+      senderId: testUser.id,
+    );
+    threads[conversationId] = [message, ...?threads[conversationId]];
+    return message;
+  }
+
+  @override
+  Future<void> markRead(String conversationId) async {
+    read.add(conversationId);
+  }
+
+  @override
+  Future<void> clear(String conversationId) async {
+    if (error case final error?) throw error;
+    cleared.add(conversationId);
+  }
+}
+
+/// A socket the test pushes events through.
+class FakeMessagingSocket implements MessagingSocket {
+  final StreamController<MessagingEvent> _controller =
+      StreamController<MessagingEvent>.broadcast();
+
+  @override
+  Stream<MessagingEvent> get events => _controller.stream;
+
+  void push(MessagingEvent event) => _controller.add(event);
+}
+
+/// Overrides for the feed, engagement, network and messaging features, which every
 /// screen behind sign-in reaches. Pass a fake to inspect or prepare it.
 List<Override> socialOverrides({
   FakeFeedRepository? feed,
   FakeEngagementRepository? engagement,
   FakeNetworkRepository? network,
+  FakeMessagingRepository? messaging,
+  FakeMessagingSocket? socket,
 }) {
   return [
     feedRepositoryProvider.overrideWithValue(feed ?? FakeFeedRepository()),
@@ -759,5 +868,9 @@ List<Override> socialOverrides({
     networkRepositoryProvider.overrideWithValue(
       network ?? FakeNetworkRepository(),
     ),
+    messagingRepositoryProvider.overrideWithValue(
+      messaging ?? FakeMessagingRepository(),
+    ),
+    messagingSocketProvider.overrideWithValue(socket ?? FakeMessagingSocket()),
   ];
 }

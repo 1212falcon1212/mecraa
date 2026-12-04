@@ -897,9 +897,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetClose => 'Kapat';
 
   @override
-  String get navMessagesSoon => 'Mesajlar yakında.';
-
-  @override
   String serviceSoon(String service) {
     return '$service yakında.';
   }
@@ -1082,4 +1079,116 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get postErrorShareNotAllowed => 'Bu gönderi iletilemiyor.';
+
+  @override
+  String get messagesTitle => 'Mesajlar';
+
+  @override
+  String get messagesSearchHint => 'Sohbetlerde ara';
+
+  @override
+  String get messagesEmptyTitle => 'Henüz mesajın yok';
+
+  @override
+  String get messagesEmptyBody =>
+      'Bir profildeki Mesaj Gönder düğmesiyle sohbet başlatabilirsin.';
+
+  @override
+  String get messagesNoMatchTitle => 'Eşleşen sohbet bulunamadı';
+
+  @override
+  String get messagesNoMatchBody => 'Farklı bir kullanıcı adı deneyebilirsin.';
+
+  @override
+  String get messagesLoadError => 'Mesajlar yüklenemedi.';
+
+  @override
+  String messagesPreviewMine(String text) {
+    return 'Sen: $text';
+  }
+
+  @override
+  String get messagesPreviewPost => 'Bir gönderi paylaştı';
+
+  @override
+  String messagesUnread(int count) {
+    return '$count okunmamış mesaj';
+  }
+
+  @override
+  String get chatToday => 'BUGÜN';
+
+  @override
+  String get chatYesterday => 'Dün';
+
+  @override
+  String get chatInputHint => 'Mesaj yaz…';
+
+  @override
+  String get chatSend => 'Gönder';
+
+  @override
+  String get chatEmptyTitle => 'Sohbeti başlat';
+
+  @override
+  String chatEmptyBody(String username) {
+    return '$username ile henüz mesajlaşmadınız.';
+  }
+
+  @override
+  String get chatLoadError => 'Sohbet yüklenemedi.';
+
+  @override
+  String get chatOptions => 'Sohbet seçenekleri';
+
+  @override
+  String get chatViewProfile => 'Profili gör';
+
+  @override
+  String get chatDelete => 'Sohbeti sil';
+
+  @override
+  String get chatDeleteTitle => 'Sohbet silinsin mi?';
+
+  @override
+  String chatDeleteBody(String username) {
+    return 'Sohbet yalnızca senin tarafında silinir. $username mesajları görmeye devam eder.';
+  }
+
+  @override
+  String get chatDeleted => 'Sohbet silindi.';
+
+  @override
+  String get chatSharedPost => 'Paylaşılan gönderi';
+
+  @override
+  String get chatSharedPostGone => 'Bu gönderi artık görüntülenemiyor.';
+
+  @override
+  String chatAwaitingAcceptance(String username) {
+    return '$username mesajını kabul edince yazmaya devam edebilirsin.';
+  }
+
+  @override
+  String get chatCannotSend => 'Bu sohbete şu anda mesaj gönderemezsin.';
+
+  @override
+  String get chatErrorNotAllowed => 'Bu kişiye mesaj gönderemezsin.';
+
+  @override
+  String get chatErrorRequestPending =>
+      'İlk mesajın kabul edilmeden yenisini gönderemezsin.';
+
+  @override
+  String get chatErrorNotFound => 'Bu sohbet artık yok.';
+
+  @override
+  String get chatErrorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get chatErrorUnknown => 'Mesaj gönderilemedi. Tekrar dene.';
+
+  @override
+  String get profileMessage => 'Mesaj Gönder';
 }

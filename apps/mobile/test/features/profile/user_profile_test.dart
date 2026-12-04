@@ -92,12 +92,12 @@ void main() {
     expect(find.byType(BackButton), findsOneWidget);
   });
 
-  testWidgets('offers no editing and no messaging', (tester) async {
+  testWidgets('offers messaging but no editing', (tester) async {
     await openProfile(tester, 'defne.kaya');
 
     expect(find.text('Profili düzenle'), findsNothing);
     expect(find.byTooltip('Menü'), findsNothing);
-    expect(find.text('Mesaj Gönder'), findsNothing);
+    expect(find.text('Mesaj Gönder'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
   });
 
