@@ -1191,4 +1191,95 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileMessage => 'Mesaj Gönder';
+
+  @override
+  String get messagesPreviewPhoto => 'Fotoğraf';
+
+  @override
+  String get messagesPreviewVideo => 'Video';
+
+  @override
+  String get messagesRequests => 'Mesaj istekleri';
+
+  @override
+  String messagesRequestsCount(int count) {
+    return '$count istek';
+  }
+
+  @override
+  String get requestsEmptyTitle => 'Bekleyen istek yok';
+
+  @override
+  String get requestsEmptyBody =>
+      'Bağlantın olmayan kişilerin mesajları önce buraya düşer.';
+
+  @override
+  String get requestsHint =>
+      'Bir isteği kabul edersen sohbet mesajlarına taşınır. Bağlantı kurulmaz.';
+
+  @override
+  String chatRequestNotice(String username) {
+    return '$username sana mesaj göndermek istiyor. Kabul edene kadar yalnızca bir mesaj gönderebilir.';
+  }
+
+  @override
+  String get chatAccept => 'Kabul et';
+
+  @override
+  String get chatRequestDelete => 'Sil';
+
+  @override
+  String get chatAccepted => 'İstek kabul edildi.';
+
+  @override
+  String get chatAttach => 'Fotoğraf ya da video gönder';
+
+  @override
+  String get chatAttachTitle => 'Medya gönder';
+
+  @override
+  String get chatAttachPhoto => 'Fotoğraf seç';
+
+  @override
+  String get chatAttachVideo => 'Video seç';
+
+  @override
+  String get chatAttachCamera => 'Fotoğraf çek';
+
+  @override
+  String get chatViewOnce => 'Tek gösterimlik gönder';
+
+  @override
+  String get chatViewOnceHint =>
+      'Karşı taraf yalnızca bir kez açabilir; sonra silinir.';
+
+  @override
+  String get chatViewOncePhoto => 'Tek gösterimlik fotoğraf';
+
+  @override
+  String get chatViewOnceVideo => 'Tek gösterimlik video';
+
+  @override
+  String get chatViewOnceOpen => 'Görmek için dokun';
+
+  @override
+  String get chatViewOnceOpened => 'Açıldı';
+
+  @override
+  String get chatViewOnceSent => 'Gönderildi';
+
+  @override
+  String get chatMediaSending => 'Gönderiliyor…';
+
+  @override
+  String get chatMediaError => 'Medya gönderilemedi. Tekrar dene.';
+
+  @override
+  String get chatMediaOpenError => 'Medya açılamadı.';
+
+  @override
+  String get chatMediaClose => 'Kapat';
+
+  @override
+  String get chatErrorAlreadyOpened => 'Bu mesaj daha önce açıldı.';
 }

@@ -1,9 +1,15 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatting/chat_time.dart';
 import '../../../core/media/media_image.dart';
+import '../../../core/media/photo_messages.dart';
+import '../../../core/media/photo_picker.dart';
+import '../../../core/media/video_picker.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -14,13 +20,20 @@ import '../../../core/widgets/sheet_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../../network/presentation/block_action.dart';
+import '../../posts/data/post_repository.dart';
 import '../../posts/domain/post.dart';
+import '../../posts/domain/post_failure.dart';
 import '../data/messaging_repository.dart';
 import '../domain/conversation.dart';
+import 'media_viewer.dart';
 import 'messaging_controllers.dart';
 import 'messaging_messages.dart';
 
 enum _ChatMenu { profile, delete, block }
+
+enum _AttachKind { photo, video, camera }
+
+typedef _Attachment = ({_AttachKind kind, bool viewOnce});
 
 /// One conversation: its messages and the field to write the next one.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -36,6 +49,9 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _input = TextEditingController();
   bool _sending = false;
+
+  /// View-once messages being fetched right now.
+  final Set<String> _opening = {};
 
   /// How close to the oldest loaded message the next page is asked for.
   static const double _loadMoreDistance = 400;
@@ -83,6 +99,163 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (mounted) setState(() => _sending = false);
   }
 
+  /// Asks what to send and whether the recipient may open it only once.
+  Future<_Attachment?> _askAttachment() {
+    final l10n = AppLocalizations.of(context);
+    var viewOnce = false;
+    return showModalBottomSheet<_Attachment>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          Widget choice(_AttachKind kind, IconData icon, String label) {
+            return ListTile(
+              leading: Icon(icon),
+              title: Text(label),
+              onTap: () =>
+                  Navigator.of(context).pop((kind: kind, viewOnce: viewOnce)),
+            );
+          }
+
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SwitchListTile(
+                  value: viewOnce,
+                  title: Text(l10n.chatViewOnce),
+                  subtitle: Text(l10n.chatViewOnceHint),
+                  onChanged: (value) => setSheetState(() => viewOnce = value),
+                ),
+                const Divider(height: 1),
+                choice(
+                  _AttachKind.photo,
+                  Icons.photo_library_outlined,
+                  l10n.chatAttachPhoto,
+                ),
+                choice(
+                  _AttachKind.video,
+                  Icons.video_library_outlined,
+                  l10n.chatAttachVideo,
+                ),
+                choice(
+                  _AttachKind.camera,
+                  Icons.photo_camera_outlined,
+                  l10n.chatAttachCamera,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Lets the user pick a photo or video, uploads it and sends it.
+  Future<void> _attach() async {
+    if (_sending) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final attachment = await _askAttachment();
+    if (attachment == null || !mounted) return;
+    void explain(String message) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+
+    setState(() => _sending = true);
+    try {
+      final posts = ref.read(postRepositoryProvider);
+      String? mediaId;
+      if (attachment.kind == _AttachKind.video) {
+        final video = await ref
+            .read(videoPickerProvider)
+            .pick(PhotoSource.gallery);
+        if (video != null) {
+          mediaId = await posts.uploadVideo(video);
+          await posts.waitForVideo(mediaId);
+        }
+      } else {
+        final photo = await ref
+            .read(photoPickerProvider)
+            .pick(
+              attachment.kind == _AttachKind.camera
+                  ? PhotoSource.camera
+                  : PhotoSource.gallery,
+            );
+        if (photo != null) mediaId = await posts.uploadPhoto(photo);
+      }
+      if (mediaId != null && mounted) {
+        await ref
+            .read(threadProvider(_id).notifier)
+            .sendMedia(mediaId, viewOnce: attachment.viewOnce);
+      }
+    } on MessagingFailure catch (failure) {
+      explain(messagingFailureMessage(l10n, failure));
+    } on PhotoPickFailure catch (failure) {
+      explain(photoPickFailureMessage(l10n, failure));
+    } on PostFailure {
+      explain(l10n.chatMediaError);
+    }
+    await _refreshStanding();
+    if (mounted) setState(() => _sending = false);
+  }
+
+  /// Fetches a view-once message, which the server allows a single time,
+  /// and shows it until the user closes it.
+  Future<void> _openOnce(ChatMessage message) async {
+    if (!_opening.add(message.id)) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final thread = ref.read(threadProvider(_id).notifier);
+    try {
+      final bytes = await ref
+          .read(messagingRepositoryProvider)
+          .openOnce(_id, message.id);
+      if (!mounted) return;
+      thread.markOpened(message.id);
+      if (message.type == ChatMessageType.video) {
+        final file = File(
+          '${Directory.systemTemp.path}/mecraa-once-${message.id}.mp4',
+        );
+        await file.writeAsBytes(bytes, flush: true);
+        try {
+          if (mounted) await showMediaViewer(context, ViewedVideo(file.uri));
+        } finally {
+          if (file.existsSync()) await file.delete();
+        }
+      } else {
+        await showMediaViewer(context, ViewedPhoto(MemoryImage(bytes)));
+      }
+    } on MessagingFailure catch (failure) {
+      if (failure.code == MessagingFailureCode.alreadyOpened && mounted) {
+        thread.markOpened(message.id);
+      }
+      messenger.showSnackBar(
+        SnackBar(content: Text(messagingFailureMessage(l10n, failure))),
+      );
+    } finally {
+      _opening.remove(message.id);
+    }
+  }
+
+  /// Moves a request to the message list.
+  Future<void> _accept() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(messagingRepositoryProvider).accept(_id);
+    } on MessagingFailure catch (failure) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(messagingFailureMessage(l10n, failure))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    ref.read(requestsProvider.notifier).remove(_id);
+    unawaited(ref.read(inboxProvider.notifier).reload());
+    messenger.showSnackBar(SnackBar(content: Text(l10n.chatAccepted)));
+    await _refreshStanding();
+  }
+
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -115,6 +288,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     if (!mounted) return;
     ref.read(inboxProvider.notifier).remove(_id);
+    ref.read(requestsProvider.notifier).remove(_id);
     messenger.showSnackBar(SnackBar(content: Text(l10n.chatDeleted)));
     router.pop();
   }
@@ -143,6 +317,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         .value
         ?.where((item) => item.id == _id)
         .firstOrNull;
+    // Keeps the request box alive while one of its threads is open.
+    ref.watch(requestsProvider);
     final conversation = thread?.conversation ?? listed ?? widget.conversation;
     final peer = conversation.peer;
     final me = ref.watch(sessionControllerProvider).value?.id;
@@ -216,7 +392,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                _Bubble(message: message, mine: message.senderId == me),
+                _Bubble(
+                  message: message,
+                  mine: message.senderId == me,
+                  onOpenOnce: () => _openOnce(message),
+                ),
               ],
             );
           },
@@ -279,11 +459,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         child: Column(
           children: [
             Expanded(child: body),
+            if (_sending) const LinearProgressIndicator(),
             Divider(height: 1, color: theme.azurea.hairline),
-            if (conversation.canSend)
+            if (conversation.isRequest)
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  spacing: AppSpacing.md,
+                  children: [
+                    Text(
+                      l10n.chatRequestNotice(peer.username),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    Row(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _block,
+                            child: Text(l10n.blockUser),
+                          ),
+                        ),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _delete,
+                            child: Text(l10n.chatRequestDelete),
+                          ),
+                        ),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: _accept,
+                            child: Text(l10n.chatAccept),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            else if (conversation.canSend)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pageMargin,
+                  AppSpacing.sm,
                   AppSpacing.sm,
                   AppSpacing.sm,
                   AppSpacing.sm,
@@ -291,6 +511,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 child: Row(
                   spacing: AppSpacing.sm,
                   children: [
+                    AppIconButton(
+                      icon: Icons.add_photo_alternate_outlined,
+                      label: l10n.chatAttach,
+                      onPressed: _sending ? null : _attach,
+                    ),
                     Expanded(
                       child: TextField(
                         controller: _input,
@@ -337,10 +562,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, required this.mine});
+  const _Bubble({
+    required this.message,
+    required this.mine,
+    required this.onOpenOnce,
+  });
 
   final ChatMessage message;
   final bool mine;
+
+  /// Opens a view-once message the user received.
+  final VoidCallback onOpenOnce;
 
   /// The share of the width a bubble may take.
   static const double _widthFactor = 0.78;
@@ -371,6 +603,11 @@ class _Bubble extends StatelessWidget {
               alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
               child: switch (message.type) {
                 ChatMessageType.post => _SharedPost(post: message.post),
+                ChatMessageType.photo || ChatMessageType.video
+                    when message.viewOnce =>
+                  _ViewOnce(message: message, mine: mine, onOpen: onOpenOnce),
+                ChatMessageType.photo ||
+                ChatMessageType.video => _MediaMessage(message: message),
                 ChatMessageType.text => DecoratedBox(
                   decoration: BoxDecoration(
                     color: background,
@@ -499,6 +736,159 @@ class _SharedPost extends ConsumerWidget {
                   ),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A photo or video in the thread; opens over the whole screen.
+class _MediaMessage extends ConsumerWidget {
+  const _MediaMessage({required this.message});
+
+  final ChatMessage message;
+
+  /// The widest and the tallest a picture is shown in a bubble.
+  static const double _maxAspect = 4 / 3;
+  static const double _minAspect = 3 / 4;
+  static const double _playSize = 48;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final asset = message.media;
+    final isVideo = message.type == ChatMessageType.video;
+    final label = isVideo
+        ? l10n.messagesPreviewVideo
+        : l10n.messagesPreviewPhoto;
+    final cover = isVideo ? asset?.posterUrl : asset?.url;
+    if (asset == null || cover == null) {
+      return Text(
+        l10n.chatMediaOpenError,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      );
+    }
+    final image = ref.watch(mediaImageResolverProvider)(cover);
+    final aspect = asset.height == 0
+        ? 1.0
+        : (asset.width / asset.height).clamp(_minAspect, _maxAspect);
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lgAll,
+          side: BorderSide(color: theme.azurea.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => showMediaViewer(
+            context,
+            isVideo ? ViewedVideo(Uri.parse(asset.url)) : ViewedPhoto(image),
+          ),
+          child: AspectRatio(
+            aspectRatio: aspect,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Ink.image(image: image, fit: BoxFit.cover),
+                if (isVideo)
+                  Center(
+                    child: Icon(
+                      Icons.play_circle_fill,
+                      size: _playSize,
+                      color: scheme.surface,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A photo or video that can be opened a single time. It never shows the
+/// picture itself: the recipient taps to open it, the sender sees whether
+/// it has been opened.
+class _ViewOnce extends StatelessWidget {
+  const _ViewOnce({
+    required this.message,
+    required this.mine,
+    required this.onOpen,
+  });
+
+  final ChatMessage message;
+  final bool mine;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final canOpen = !mine && !message.opened;
+    final title = message.type == ChatMessageType.video
+        ? l10n.chatViewOnceVideo
+        : l10n.chatViewOncePhoto;
+    final status = message.opened
+        ? l10n.chatViewOnceOpened
+        : mine
+        ? l10n.chatViewOnceSent
+        : l10n.chatViewOnceOpen;
+    final color = canOpen ? scheme.primary : scheme.onSurfaceVariant;
+
+    return Semantics(
+      button: canOpen,
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lgAll,
+          side: BorderSide(color: theme.azurea.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: canOpen ? onOpen : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.sm,
+              children: [
+                Icon(
+                  message.opened
+                      ? Icons.visibility_off_outlined
+                      : Icons.timelapse,
+                  color: color,
+                ),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: theme.textTheme.titleSmall),
+                      Text(
+                        status,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

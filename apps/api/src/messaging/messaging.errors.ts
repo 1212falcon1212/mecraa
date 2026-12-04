@@ -7,7 +7,11 @@ export type MessagingErrorCode =
   | 'conversation_self'
   | 'user_not_found'
   | 'message_not_allowed'
-  | 'message_request_pending';
+  | 'message_request_pending'
+  | 'message_not_found'
+  | 'message_already_opened'
+  | 'media_invalid'
+  | 'media_processing';
 
 export function messagingError(
   status: number,

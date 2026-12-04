@@ -9,14 +9,23 @@ import '../domain/conversation.dart';
 
 /// The message list, kept current by the socket.
 class InboxController extends AsyncNotifier<List<Conversation>> {
+  InboxController({this.requests = false});
+
+  /// Whether this is the request box instead of the message list.
+  final bool requests;
   bool _connectedBefore = false;
+
+  Future<List<Conversation>> _fetch() {
+    final repository = ref.read(messagingRepositoryProvider);
+    return requests ? repository.requests() : repository.inbox();
+  }
 
   @override
   Future<List<Conversation>> build() async {
-    final repository = ref.watch(messagingRepositoryProvider);
+    ref.watch(messagingRepositoryProvider);
     final events = ref.watch(messagingSocketProvider).events.listen(_onEvent);
     ref.onDispose(events.cancel);
-    return repository.inbox();
+    return _fetch();
   }
 
   void _onEvent(MessagingEvent event) {
@@ -35,7 +44,7 @@ class InboxController extends AsyncNotifier<List<Conversation>> {
     if (current == null) return;
     final rest = current.where((item) => item.id != conversation.id);
     final last = conversation.lastMessage;
-    if (conversation.isRequest || last == null) {
+    if (conversation.isRequest != requests || last == null) {
       state = AsyncData(rest.toList());
       return;
     }
@@ -52,7 +61,7 @@ class InboxController extends AsyncNotifier<List<Conversation>> {
   /// Fetches the list again without showing a loading state.
   Future<void> reload() async {
     try {
-      final fresh = await ref.read(messagingRepositoryProvider).inbox();
+      final fresh = await _fetch();
       if (ref.mounted) state = AsyncData(fresh);
     } on MessagingFailure {
       // What is on screen stays.
@@ -89,6 +98,13 @@ class InboxController extends AsyncNotifier<List<Conversation>> {
 final inboxProvider =
     AsyncNotifierProvider.autoDispose<InboxController, List<Conversation>>(
       InboxController.new,
+      retry: (retryCount, error) => null,
+    );
+
+/// The request box: threads strangers started.
+final requestsProvider =
+    AsyncNotifierProvider.autoDispose<InboxController, List<Conversation>>(
+      () => InboxController(requests: true),
       retry: (retryCount, error) => null,
     );
 
@@ -174,7 +190,12 @@ class ThreadController extends AsyncNotifier<ThreadState> {
   }
 
   static List<ChatMessage> _with(List<ChatMessage> messages, ChatMessage one) {
-    if (messages.any((message) => message.id == one.id)) return messages;
+    if (messages.any((message) => message.id == one.id)) {
+      // A message that is already there changed, e.g. it was opened.
+      return [
+        for (final message in messages) message.id == one.id ? one : message,
+      ];
+    }
     return [one, ...messages]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
@@ -188,6 +209,32 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     if (!ref.mounted || current == null) return;
     state = AsyncData(
       current.copyWith(messages: _with(current.messages, message)),
+    );
+  }
+
+  /// Sends an uploaded photo or video. Throws [MessagingFailure].
+  Future<void> sendMedia(String mediaId, {required bool viewOnce}) async {
+    final message = await ref
+        .read(messagingRepositoryProvider)
+        .sendMedia(conversationId, mediaId, viewOnce: viewOnce);
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData(
+      current.copyWith(messages: _with(current.messages, message)),
+    );
+  }
+
+  /// Shows a view-once message as opened, which it now is.
+  void markOpened(String messageId) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(
+        messages: [
+          for (final message in current.messages)
+            message.id == messageId ? message.asOpened() : message,
+        ],
+      ),
     );
   }
 

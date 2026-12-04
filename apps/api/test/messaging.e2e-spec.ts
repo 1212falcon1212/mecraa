@@ -1,6 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import sharp from 'sharp';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
@@ -30,6 +31,9 @@ interface MessageBody {
   type: string;
   text: string | null;
   post: { id: string } | null;
+  media?: { id: string; kind: string; url: string | null } | null;
+  viewOnce?: boolean;
+  opened?: boolean;
   createdAt: string;
 }
 
@@ -69,6 +73,8 @@ describe('Messaging (e2e)', () => {
   const sms = new CapturingSmsSender();
   const usedPhones: string[] = [];
   const openSockets: WebSocket[] = [];
+  const storage = new InMemoryMediaStorage();
+  let jpeg: Buffer;
   let home: number;
 
   const http = () => request(app.getHttpServer());
@@ -138,6 +144,15 @@ describe('Messaging (e2e)', () => {
     return response.body as ConversationBody[];
   }
 
+  async function photo(who: Account): Promise<string> {
+    const response = await http()
+      .post('/media/photos')
+      .set('Authorization', bearer(who.token))
+      .attach('file', jpeg, 'photo.jpg')
+      .expect(201);
+    return (response.body as { id: string }).id;
+  }
+
   async function texts(who: Account, conversationId: string) {
     const response = await get(
       who,
@@ -188,7 +203,7 @@ describe('Messaging (e2e)', () => {
       .overrideProvider(SmsSender)
       .useValue(sms)
       .overrideProvider(MediaStorage)
-      .useValue(new InMemoryMediaStorage())
+      .useValue(storage)
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -196,6 +211,11 @@ describe('Messaging (e2e)', () => {
     await app.listen(0, '127.0.0.1');
     port = (app.getHttpServer().address() as AddressInfo).port;
     dataSource = app.get(DataSource);
+    jpeg = await sharp({
+      create: { width: 40, height: 60, channels: 3, background: '#336699' },
+    })
+      .jpeg()
+      .toBuffer();
 
     await importDistricts(dataSource, {
       features: [
@@ -627,5 +647,190 @@ describe('Messaging (e2e)', () => {
     toB.client.close();
     await toB.closed;
     await send(a, thread.id, 'Kimse yok mu?').expect(201);
+  });
+
+  describe('photo and video messages', () => {
+    it('sends an uploaded photo that both sides can see', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      const thread = await open(a, b);
+      const mediaId = await photo(a);
+
+      const sent = await post(a, `/conversations/${thread.id}/messages`, {
+        mediaId,
+      }).expect(201);
+      expect(sent.body).toMatchObject({
+        type: 'photo',
+        text: null,
+        viewOnce: false,
+        opened: false,
+        media: { id: mediaId, kind: 'photo' },
+      });
+
+      const page = await get(b, `/conversations/${thread.id}/messages`);
+      const [message] = (page.body as MessagePage).items;
+      expect(message.media?.url).toEqual(expect.any(String));
+      expect((await list(b))[0].lastMessage).toMatchObject({ type: 'photo' });
+    });
+
+    it('accepts a piece of media once, and only from its owner', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      const thread = await open(a, b);
+      const path = `/conversations/${thread.id}/messages`;
+      const mediaId = await photo(a);
+
+      await post(b, path, { mediaId }).expect(400);
+      await post(a, path, { mediaId, text: 'ikisi birden' }).expect(400);
+      await post(a, path, {}).expect(400);
+      await post(a, path, { text: 'gizli', viewOnce: true }).expect(400);
+
+      await post(a, path, { mediaId }).expect(201);
+      const again = await post(a, path, { mediaId }).expect(400);
+      expect(again.body).toMatchObject({ code: 'media_invalid' });
+
+      // Neither can it become a post any more.
+      const asPost = await post(a, '/posts', {
+        type: 'photo',
+        mediaId,
+        visibility: 'public',
+      }).expect(400);
+      expect(asPost.body).toMatchObject({ code: 'media_invalid' });
+    });
+
+    it('does not take media that is already in a post', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      const thread = await open(a, b);
+      const mediaId = await photo(a);
+      await post(a, '/posts', {
+        type: 'photo',
+        mediaId,
+        visibility: 'public',
+      }).expect(201);
+
+      await post(a, `/conversations/${thread.id}/messages`, {
+        mediaId,
+      }).expect(400);
+    });
+
+    it('frees the media when the message is refused', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      const thread = await open(a, b);
+      const mediaId = await photo(a);
+      await put(b, `/network/blocks/${a.userId}`).expect(204);
+
+      await post(a, `/conversations/${thread.id}/messages`, {
+        mediaId,
+      }).expect(403);
+      await post(a, '/posts', {
+        type: 'photo',
+        mediaId,
+        visibility: 'public',
+      }).expect(201);
+    });
+  });
+
+  describe('view-once media', () => {
+    async function viewOnce() {
+      const [a, b, outsider] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      await connect(a, b);
+      const thread = await open(a, b);
+      const mediaId = await photo(a);
+      const sent = await post(a, `/conversations/${thread.id}/messages`, {
+        mediaId,
+        viewOnce: true,
+      }).expect(201);
+      const message = sent.body as MessageBody;
+      return {
+        a,
+        b,
+        outsider,
+        thread,
+        message,
+        openPath: `/conversations/${thread.id}/messages/${message.id}/open`,
+      };
+    }
+
+    it('never lists the file, for either side', async () => {
+      const { a, b, thread, message } = await viewOnce();
+      expect(message).toMatchObject({
+        type: 'photo',
+        viewOnce: true,
+        opened: false,
+        media: null,
+      });
+      for (const who of [a, b]) {
+        const page = await get(who, `/conversations/${thread.id}/messages`);
+        expect((page.body as MessagePage).items).toMatchObject([
+          { id: message.id, viewOnce: true, media: null },
+        ]);
+      }
+    });
+
+    it('serves the file to the recipient a single time', async () => {
+      const { a, b, thread, message, openPath } = await viewOnce();
+      const stored = storage.objects.size;
+      const toA = await socket(a);
+      await toA.next((event) => event.type === 'ready');
+
+      const first = await post(b, openPath).buffer(true).expect(200);
+      expect(first.headers['content-type']).toBe('image/jpeg');
+      expect((await sharp(first.body as Buffer).metadata()).format).toBe(
+        'jpeg',
+      );
+      // The file is gone from storage, not only hidden.
+      expect(storage.objects.size).toBe(stored - 1);
+
+      const second = await post(b, openPath).expect(410);
+      expect(second.body).toMatchObject({ code: 'message_already_opened' });
+
+      // The sender sees that it was opened, live and in the thread.
+      expect(
+        await toA.next((event) => event.message?.opened === true),
+      ).toMatchObject({ message: { id: message.id, media: null } });
+      const page = await get(a, `/conversations/${thread.id}/messages`);
+      expect((page.body as MessagePage).items).toMatchObject([
+        { id: message.id, opened: true, media: null },
+      ]);
+    });
+
+    it('serves it once even when opened twice at the same moment', async () => {
+      const { b, openPath } = await viewOnce();
+      const results = await Promise.all([post(b, openPath), post(b, openPath)]);
+      expect(
+        results.map((result) => result.status).sort((x, y) => x - y),
+      ).toEqual([200, 410]);
+    });
+
+    it('is closed to the sender and to outsiders', async () => {
+      const { a, b, outsider, thread, openPath } = await viewOnce();
+      await post(a, openPath).expect(404);
+      await post(outsider, openPath).expect(404);
+
+      // An ordinary message cannot be "opened".
+      const plain = await send(a, thread.id, 'düz mesaj').expect(201);
+      await post(
+        b,
+        `/conversations/${thread.id}/messages/${(plain.body as MessageBody).id}/open`,
+      ).expect(404);
+      await post(b, `/conversations/${thread.id}/messages/nope/open`).expect(
+        404,
+      );
+
+      // After all that the recipient can still open it.
+      await post(b, openPath).expect(200);
+    });
+
+    it('cannot be opened after the recipient deleted the thread', async () => {
+      const { b, thread, openPath } = await viewOnce();
+      await del(b, `/conversations/${thread.id}`).expect(204);
+      await post(b, openPath).expect(404);
+    });
   });
 });

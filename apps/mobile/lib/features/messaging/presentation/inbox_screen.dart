@@ -52,6 +52,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final user = ref.watch(sessionControllerProvider).value;
     final state = ref.watch(inboxProvider);
     final inbox = state.value;
+    final requestCount = ref.watch(requestsProvider).value?.length ?? 0;
 
     Future<void> refresh() => ref.read(inboxProvider.notifier).reload();
 
@@ -100,7 +101,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                     Divider(height: 1, color: theme.azurea.hairline),
                 itemBuilder: (context, index) {
                   final conversation = shown[index];
-                  return _ConversationTile(
+                  return ConversationTile(
                     key: ValueKey(conversation.id),
                     conversation: conversation,
                     mine: conversation.lastMessage?.senderId == user?.id,
@@ -143,6 +144,23 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   setState(() => _query = value.trim().toLowerCase()),
             ),
           ),
+          if (requestCount > 0)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageMargin,
+              ),
+              leading: const Icon(Icons.mark_email_unread_outlined),
+              title: Text(l10n.messagesRequests),
+              trailing: Text(
+                l10n.messagesRequestsCount(requestCount),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              onTap: () => context.push(AppRoutes.messageRequests),
+            ),
+          if (requestCount > 0)
+            Divider(height: 1, color: theme.azurea.hairline),
           Expanded(child: body),
         ],
       ),
@@ -151,8 +169,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   }
 }
 
-class _ConversationTile extends ConsumerWidget {
-  const _ConversationTile({
+/// A row of the message list or of the request box.
+class ConversationTile extends ConsumerWidget {
+  const ConversationTile({
     super.key,
     required this.conversation,
     required this.mine,

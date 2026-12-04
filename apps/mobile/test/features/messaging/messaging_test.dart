@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mecraa/app.dart';
 import 'package:mecraa/core/formatting/chat_time.dart';
 import 'package:mecraa/core/media/media_image.dart';
+import 'package:mecraa/core/media/photo_picker.dart';
+import 'package:mecraa/core/media/video_picker.dart';
 import 'package:mecraa/core/router/app_router.dart';
 import 'package:mecraa/core/widgets/app_bottom_nav.dart';
 import 'package:mecraa/features/auth/data/auth_repository.dart';
@@ -17,8 +19,12 @@ import 'package:mecraa/features/messaging/data/messaging_socket.dart';
 import 'package:mecraa/features/messaging/domain/conversation.dart';
 import 'package:mecraa/features/messaging/presentation/chat_screen.dart';
 import 'package:mecraa/features/messaging/presentation/inbox_screen.dart';
+import 'package:mecraa/features/messaging/presentation/media_viewer.dart';
+import 'package:mecraa/features/messaging/presentation/requests_screen.dart';
 import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
+import 'package:mecraa/features/posts/domain/post.dart';
+import 'package:mecraa/features/posts/domain/post_failure.dart';
 import 'package:mecraa/features/posts/presentation/post_screen.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 import 'package:mecraa/features/profile/presentation/user_profile_screen.dart';
@@ -34,6 +40,8 @@ void main() {
   late FakeMessagingSocket socket;
   late FakeNetworkRepository network;
   late FakePostRepository posts;
+  late FakePhotoPicker picker;
+  late FakeVideoPicker videoPicker;
 
   // Just now, so that it is today whenever the tests run.
   final recent = DateTime.now().subtract(const Duration(seconds: 5));
@@ -93,6 +101,8 @@ void main() {
             FakeProfileRepository(store),
           ),
           postRepositoryProvider.overrideWithValue(posts),
+          photoPickerProvider.overrideWithValue(picker),
+          videoPickerProvider.overrideWithValue(videoPicker),
           mediaImageResolverProvider.overrideWithValue(
             (url) => MemoryImage(tinyPng),
           ),
@@ -128,6 +138,8 @@ void main() {
     socket = FakeMessagingSocket();
     network = FakeNetworkRepository();
     posts = FakePostRepository();
+    picker = FakePhotoPicker();
+    videoPicker = FakeVideoPicker();
   });
 
   group('message list', () {
@@ -531,6 +543,276 @@ void main() {
 
       expect(find.byType(ChatScreen), findsNothing);
       expect(find.byType(InboxScreen), findsOneWidget);
+    });
+  });
+
+  group('request box', () {
+    const stranger = NetworkUser(id: 'user-9', username: 'mert.aksoy');
+    Conversation request() => Conversation(
+      id: 'r1',
+      peer: stranger,
+      isRequest: true,
+      unreadCount: 1,
+      lastMessage: testMessage(
+        'r-m1',
+        'Selam, tanışabilir miyiz?',
+        conversationId: 'r1',
+        senderId: 'user-9',
+        createdAt: recent,
+      ),
+    );
+
+    Future<void> openRequest(WidgetTester tester) async {
+      messaging.requestBox = [request()];
+      messaging.threads['r1'] = [request().lastMessage!];
+      await openInbox(tester);
+      await tester.tap(find.text('Mesaj istekleri'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RequestsScreen), findsOneWidget);
+      await tester.tap(find.text('mert.aksoy'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChatScreen), findsOneWidget);
+    }
+
+    testWidgets('is offered from the message list only when it has requests', (
+      tester,
+    ) async {
+      await openInbox(tester);
+      expect(find.text('Mesaj istekleri'), findsNothing);
+
+      // A stranger writes: the entry appears, the list stays as it was.
+      socket.push(ConversationChanged(request(), request().lastMessage));
+      await tester.pumpAndSettle();
+      expect(find.text('Mesaj istekleri'), findsOneWidget);
+      expect(find.text('1 istek'), findsOneWidget);
+      expect(find.text('mert.aksoy'), findsNothing);
+      // Requests do not count as unread messages.
+      expect(find.bySemanticsLabel(RegExp('^Mesajlar.*1')), findsNothing);
+    });
+
+    testWidgets('shows the message with the choices instead of a field', (
+      tester,
+    ) async {
+      await openRequest(tester);
+
+      expect(find.text('Selam, tanışabilir miyiz?'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Kabul et'), findsOneWidget);
+      expect(find.text('Sil'), findsOneWidget);
+      expect(find.text('Engelle'), findsOneWidget);
+    });
+
+    testWidgets('accepting opens the conversation for writing', (tester) async {
+      await openRequest(tester);
+      messaging.byUser['user-9'] = const Conversation(id: 'r1', peer: stranger);
+
+      await tester.tap(find.text('Kabul et'));
+      await tester.pumpAndSettle();
+
+      expect(messaging.accepted, ['r1']);
+      expect(find.text('İstek kabul edildi.'), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Kabul et'), findsNothing);
+
+      // Back in the box nothing waits any more.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Bekleyen istek yok'), findsOneWidget);
+    });
+
+    testWidgets('deleting takes the request away', (tester) async {
+      await openRequest(tester);
+
+      await tester.tap(find.text('Sil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sohbeti sil'));
+      await tester.pumpAndSettle();
+
+      expect(messaging.cleared, ['r1']);
+      expect(find.byType(RequestsScreen), findsOneWidget);
+      expect(find.text('mert.aksoy'), findsNothing);
+    });
+
+    testWidgets('blocks the sender from the request', (tester) async {
+      await openRequest(tester);
+
+      await tester.tap(find.text('Engelle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Engelle'));
+      await tester.pumpAndSettle();
+
+      expect(network.blocked, ['user-9']);
+    });
+  });
+
+  group('photos and videos', () {
+    // The picture of a photo message in the open thread.
+    final photoBubble = find.descendant(
+      of: find.byType(ChatScreen),
+      matching: find.byType(Ink),
+    );
+
+    ChatMessage photoFrom(String senderId, {bool viewOnce = false}) {
+      return ChatMessage(
+        id: 'p1',
+        conversationId: 'c1',
+        senderId: senderId,
+        type: ChatMessageType.photo,
+        viewOnce: viewOnce,
+        media: viewOnce
+            ? null
+            : const PostMediaAsset(
+                id: 'a1',
+                url: 'https://media.test/a1.jpg',
+                width: 30,
+                height: 40,
+              ),
+        createdAt: recent,
+      );
+    }
+
+    Future<void> openAttach(WidgetTester tester) async {
+      messaging.conversations = [withDefne()];
+      await openChat(tester);
+      await tester.tap(find.byTooltip('Fotoğraf ya da video gönder'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sends a photo from the gallery', (tester) async {
+      await openAttach(tester);
+      await tester.tap(find.text('Fotoğraf seç'));
+      await tester.pumpAndSettle();
+
+      expect(picker.sources, [PhotoSource.gallery]);
+      expect(posts.uploads, hasLength(1));
+      expect(messaging.sentMedia, [
+        (conversationId: 'c1', mediaId: 'media-1', viewOnce: false),
+      ]);
+      expect(photoBubble, findsOneWidget);
+    });
+
+    testWidgets('sends a video once it has been processed', (tester) async {
+      await openAttach(tester);
+      await tester.tap(find.text('Video seç'));
+      await tester.pumpAndSettle();
+
+      expect(posts.videoUploads, hasLength(1));
+      expect(posts.awaitedVideos, hasLength(1));
+      expect(messaging.sentMedia.single.viewOnce, isFalse);
+    });
+
+    testWidgets('sends a view-once photo without showing it', (tester) async {
+      await openAttach(tester);
+      await tester.tap(find.text('Tek gösterimlik gönder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fotoğraf çek'));
+      await tester.pumpAndSettle();
+
+      expect(picker.sources, [PhotoSource.camera]);
+      expect(messaging.sentMedia.single.viewOnce, isTrue);
+      expect(find.text('Tek gösterimlik fotoğraf'), findsOneWidget);
+      expect(find.text('Gönderildi'), findsOneWidget);
+    });
+
+    testWidgets('sends nothing when the user backs out', (tester) async {
+      picker.result = null;
+      await openAttach(tester);
+      await tester.tap(find.text('Fotoğraf seç'));
+      await tester.pumpAndSettle();
+
+      expect(posts.uploads, isEmpty);
+      expect(messaging.sentMedia, isEmpty);
+    });
+
+    testWidgets('says so when the upload fails', (tester) async {
+      posts.uploadError = const PostFailure(PostFailureCode.network);
+      await openAttach(tester);
+      await tester.tap(find.text('Fotoğraf seç'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Medya gönderilemedi. Tekrar dene.'), findsOneWidget);
+      expect(messaging.sentMedia, isEmpty);
+    });
+
+    testWidgets('opens a received photo over the whole screen', (tester) async {
+      messaging.conversations = [withDefne()];
+      messaging.threads['c1'] = [photoFrom('user-2')];
+      await openChat(tester);
+
+      await tester.tap(photoBubble);
+      await tester.pumpAndSettle();
+      expect(find.byType(MediaViewer), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Kapat'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MediaViewer), findsNothing);
+    });
+
+    testWidgets('opens a view-once photo a single time', (tester) async {
+      messaging.conversations = [withDefne()];
+      messaging.threads['c1'] = [photoFrom('user-2', viewOnce: true)];
+      messaging.onceBytes = tinyPng;
+      await openChat(tester);
+      expect(find.text('Görmek için dokun'), findsOneWidget);
+
+      await tester.tap(find.text('Tek gösterimlik fotoğraf'));
+      await tester.pumpAndSettle();
+      expect(messaging.openedOnce, ['p1']);
+      expect(find.byType(MediaViewer), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Kapat'));
+      await tester.pumpAndSettle();
+      expect(find.text('Açıldı'), findsOneWidget);
+
+      // It cannot be asked for again.
+      await tester.tap(find.text('Tek gösterimlik fotoğraf'));
+      await tester.pumpAndSettle();
+      expect(messaging.openedOnce, ['p1']);
+    });
+
+    testWidgets('explains a view-once photo that was opened elsewhere', (
+      tester,
+    ) async {
+      messaging.conversations = [withDefne()];
+      messaging.threads['c1'] = [photoFrom('user-2', viewOnce: true)];
+      messaging.openOnceError = const MessagingFailure(
+        MessagingFailureCode.alreadyOpened,
+      );
+      await openChat(tester);
+
+      await tester.tap(find.text('Tek gösterimlik fotoğraf'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bu mesaj daha önce açıldı.'), findsOneWidget);
+      expect(find.text('Açıldı'), findsOneWidget);
+      expect(find.byType(MediaViewer), findsNothing);
+    });
+
+    testWidgets('shows the sender when their view-once photo was opened', (
+      tester,
+    ) async {
+      final mine = photoFrom(testUser.id, viewOnce: true);
+      messaging.conversations = [withDefne()];
+      messaging.threads['c1'] = [mine];
+      await openChat(tester);
+      expect(find.text('Gönderildi'), findsOneWidget);
+
+      // The sender cannot open their own.
+      await tester.tap(find.text('Tek gösterimlik fotoğraf'));
+      await tester.pumpAndSettle();
+      expect(messaging.openedOnce, isEmpty);
+
+      socket.push(ConversationChanged(withDefne(), mine.asOpened()));
+      await tester.pumpAndSettle();
+      expect(find.text('Açıldı'), findsOneWidget);
+    });
+
+    testWidgets('names media in the message list', (tester) async {
+      messaging.conversations = [
+        withDefne(lastMessage: photoFrom(testUser.id)),
+      ];
+      await openInbox(tester);
+      expect(find.text('Sen: Fotoğraf'), findsOneWidget);
     });
   });
 

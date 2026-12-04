@@ -828,6 +828,69 @@ class FakeMessagingRepository implements MessagingRepository {
     return message;
   }
 
+  List<Conversation> requestBox = [];
+  final List<String> accepted = [];
+  final List<({String conversationId, String mediaId, bool viewOnce})>
+  sentMedia = [];
+
+  /// What [openOnce] returns; an error when the message was opened before.
+  Uint8List onceBytes = Uint8List(0);
+  Object? openOnceError;
+  final List<String> openedOnce = [];
+
+  @override
+  Future<List<Conversation>> requests() async {
+    if (error case final error?) throw error;
+    return List.of(requestBox);
+  }
+
+  @override
+  Future<void> accept(String conversationId) async {
+    if (error case final error?) throw error;
+    accepted.add(conversationId);
+    requestBox = [
+      for (final item in requestBox)
+        if (item.id != conversationId) item,
+    ];
+  }
+
+  @override
+  Future<ChatMessage> sendMedia(
+    String conversationId,
+    String mediaId, {
+    bool viewOnce = false,
+  }) async {
+    if (sendError case final error?) throw error;
+    sentMedia.add((
+      conversationId: conversationId,
+      mediaId: mediaId,
+      viewOnce: viewOnce,
+    ));
+    return ChatMessage(
+      id: 'media-${sentMedia.length}',
+      conversationId: conversationId,
+      senderId: testUser.id,
+      type: ChatMessageType.photo,
+      viewOnce: viewOnce,
+      media: viewOnce
+          ? null
+          : PostMediaAsset(
+              id: mediaId,
+              url: 'https://media.test/$mediaId.jpg',
+              width: 30,
+              height: 40,
+            ),
+      createdAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<Uint8List> openOnce(String conversationId, String messageId) async {
+    if (openOnceError case final error?) throw error;
+    openedOnce.add(messageId);
+    return onceBytes;
+  }
+
   @override
   Future<void> markRead(String conversationId) async {
     read.add(conversationId);

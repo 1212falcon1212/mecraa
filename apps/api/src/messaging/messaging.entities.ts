@@ -77,7 +77,7 @@ export class ConversationMember {
   clearedAt: Date | null;
 }
 
-export type MessageType = 'text' | 'post';
+export type MessageType = 'text' | 'post' | 'photo' | 'video';
 
 @Entity({ name: 'messages' })
 export class Message {
@@ -99,6 +99,25 @@ export class Message {
   /** The shared post of a `post` message; null once that post is deleted. */
   @Column({ name: 'post_id', type: 'uuid', nullable: true })
   postId: string | null;
+
+  /**
+   * The photo or video of a media message; null once a view-once one has
+   * been opened and its file removed.
+   */
+  @Column({ name: 'media_id', type: 'uuid', nullable: true })
+  mediaId: string | null;
+
+  /** The recipient may open the media once; it is never listed. */
+  @Column({ name: 'view_once', type: 'boolean', default: false })
+  viewOnce: boolean;
+
+  @Column({
+    name: 'opened_at',
+    type: 'timestamptz',
+    precision: 3,
+    nullable: true,
+  })
+  openedAt: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz', precision: 3 })
   createdAt: Date;

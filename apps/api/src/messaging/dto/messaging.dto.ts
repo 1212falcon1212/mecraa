@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsInt,
   IsNotEmpty,
@@ -10,6 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import type { MediaResponseDto } from '../../media/dto/media-response.dto.js';
 import type { PostResponseDto } from '../../posts/dto/post-response.dto.js';
 import type { UserSummaryDto } from '../../users/dto/user-summary.dto.js';
 import type { MemberState, MessageType } from '../messaging.entities.js';
@@ -25,10 +27,21 @@ export class SendMessageDto {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(MESSAGE_MAX_LENGTH)
-  text: string;
+  text?: string;
+
+  /** A ready photo or video the caller uploaded; instead of `text`. */
+  @IsOptional()
+  @IsUUID()
+  mediaId?: string;
+
+  /** With `mediaId`: the recipient can open it a single time. */
+  @IsOptional()
+  @IsBoolean()
+  viewOnce?: boolean;
 }
 
 export class ConversationListQueryDto {
@@ -58,8 +71,16 @@ export class MessageResponseDto {
   conversationId: string;
   senderId: string;
   type: MessageType;
-  /** Null for a shared post. */
+  /** Text messages only. */
   text: string | null;
+  /**
+   * The photo or video. Always null for a view-once message: its file is
+   * handed out once, by the open endpoint.
+   */
+  media: MediaResponseDto | null;
+  viewOnce: boolean;
+  /** View-once only: the recipient has opened it. */
+  opened: boolean;
   /** The shared post; null when it is gone or the reader may not see it. */
   post: PostResponseDto | null;
   /** ISO 8601. */

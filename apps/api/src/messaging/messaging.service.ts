@@ -1,8 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, type EntityManager, In, Repository } from 'typeorm';
+import {
+  DataSource,
+  type EntityManager,
+  In,
+  IsNull,
+  Repository,
+} from 'typeorm';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { isUniqueViolation } from '../common/db-errors.js';
+import { MediaService } from '../media/media.service.js';
 import { NetworkService } from '../network/network.service.js';
 import { PostsService } from '../posts/posts.service.js';
 import { UsersService } from '../users/users.service.js';
@@ -10,6 +17,7 @@ import type {
   ConversationResponseDto,
   MessagePageDto,
   MessageResponseDto,
+  SendMessageDto,
 } from './dto/messaging.dto.js';
 import {
   Conversation,
@@ -27,6 +35,8 @@ interface Draft {
   type: MessageType;
   body: string | null;
   postId: string | null;
+  mediaId?: string;
+  viewOnce?: boolean;
 }
 
 @Injectable()
@@ -42,6 +52,7 @@ export class MessagingService {
     private readonly users: UsersService,
     private readonly network: NetworkService,
     private readonly posts: PostsService,
+    private readonly media: MediaService,
     private readonly hub: MessagingHub,
   ) {}
 
@@ -147,19 +158,124 @@ export class MessagingService {
     };
   }
 
-  /** Sends a text message in a thread the caller belongs to. */
+  /**
+   * Sends a text, or a photo or video the caller uploaded, in a thread
+   * they belong to.
+   */
   async send(
     userId: string,
     conversationId: string,
-    text: string,
+    dto: SendMessageDto,
   ): Promise<MessageResponseDto> {
     const { conversation } = await this.requireMember(conversationId, userId);
-    const message = await this.deliver(conversation, userId, {
-      type: 'text',
-      body: text,
-      postId: null,
-    });
+    if ((dto.text === undefined) === (dto.mediaId === undefined)) {
+      throw inputInvalid('Send either text or mediaId');
+    }
+    if (dto.mediaId === undefined) {
+      if (dto.viewOnce) {
+        throw inputInvalid('Only a photo or a video can be view-once');
+      }
+      const message = await this.deliver(conversation, userId, {
+        type: 'text',
+        body: dto.text!,
+        postId: null,
+      });
+      return this.announce(conversation, message, userId);
+    }
+
+    const asset = await this.media.findOwned(dto.mediaId, userId);
+    if (!asset || (await this.posts.usesMedia(asset.id))) {
+      throw mediaInvalid();
+    }
+    if (asset.status !== 'ready') {
+      throw messagingError(
+        409,
+        'media_processing',
+        'The video is not ready yet or could not be processed',
+      );
+    }
+    if (!(await this.media.claim(asset.id, userId))) {
+      throw mediaInvalid();
+    }
+    let message: Message;
+    try {
+      message = await this.deliver(conversation, userId, {
+        type: asset.kind === 'video' ? 'video' : 'photo',
+        body: null,
+        postId: null,
+        mediaId: asset.id,
+        viewOnce: dto.viewOnce === true,
+      });
+    } catch (error) {
+      await this.media.release(asset.id);
+      throw error;
+    }
     return this.announce(conversation, message, userId);
+  }
+
+  /**
+   * Hands the recipient the file of a view-once message, a single time:
+   * the message is marked opened and the file leaves storage for good.
+   */
+  async openOnce(
+    userId: string,
+    conversationId: string,
+    messageId: string,
+  ): Promise<{ body: Buffer; mimeType: string }> {
+    const { conversation, member } = await this.requireMember(
+      conversationId,
+      userId,
+    );
+    const message = await this.messages.findOneBy({
+      id: messageId,
+      conversationId,
+      viewOnce: true,
+    });
+    if (
+      !message ||
+      message.senderId === userId ||
+      (member.clearedAt && message.createdAt <= member.clearedAt)
+    ) {
+      throw messagingError(404, 'message_not_found', 'Message not found');
+    }
+    // Only one of several simultaneous requests gets past this line.
+    const marked = await this.messages.update(
+      { id: messageId, openedAt: IsNull() },
+      { openedAt: () => 'now()' },
+    );
+    const asset =
+      marked.affected === 1 && message.mediaId !== null
+        ? (await this.media.findByIds([message.mediaId])).get(message.mediaId)
+        : undefined;
+    if (!asset) {
+      throw messagingError(
+        410,
+        'message_already_opened',
+        'This message has already been opened',
+      );
+    }
+    let file: { body: Buffer; mimeType: string };
+    try {
+      file = await this.media.read(asset);
+    } catch (error) {
+      // Nothing was handed out, so it can still be opened.
+      await this.messages.update({ id: messageId }, { openedAt: null });
+      throw error;
+    }
+    await this.media.remove(asset.id);
+
+    const opened = await this.messages.findOneByOrFail({ id: messageId });
+    for (const memberId of [userId, peerOf(conversation, userId)]) {
+      const [dto] = await this.toMessages([opened], memberId);
+      if (dto && this.hub.isOnline(memberId)) {
+        this.hub.emit(memberId, {
+          type: 'conversation',
+          conversation: await this.describeOne(conversation, memberId),
+          message: dto,
+        });
+      }
+    }
+    return file;
   }
 
   /**
@@ -510,15 +626,24 @@ export class MessagingService {
       rows.flatMap((row) => row.postId ?? []),
       viewerId,
     );
-    return rows.map((row) => ({
-      id: row.id,
-      conversationId: row.conversationId,
-      senderId: row.senderId,
-      type: row.type,
-      text: row.body,
-      post: row.postId === null ? null : (posts.get(row.postId) ?? null),
-      createdAt: row.createdAt.toISOString(),
-    }));
+    const assets = await this.media.findByIds(
+      rows.flatMap((row) => (row.viewOnce ? [] : (row.mediaId ?? []))),
+    );
+    return rows.map((row) => {
+      const asset = row.mediaId === null ? undefined : assets.get(row.mediaId);
+      return {
+        id: row.id,
+        conversationId: row.conversationId,
+        senderId: row.senderId,
+        type: row.type,
+        text: row.body,
+        media: asset ? this.media.toResponse(asset) : null,
+        viewOnce: row.viewOnce,
+        opened: row.openedAt !== null,
+        post: row.postId === null ? null : (posts.get(row.postId) ?? null),
+        createdAt: row.createdAt.toISOString(),
+      };
+    });
   }
 }
 
@@ -526,6 +651,18 @@ function peerOf(conversation: Conversation, userId: string): string {
   return conversation.userLowId === userId
     ? conversation.userHighId
     : conversation.userLowId;
+}
+
+function inputInvalid(message: string) {
+  return messagingError(400, 'message_input_invalid', message);
+}
+
+function mediaInvalid() {
+  return messagingError(
+    400,
+    'media_invalid',
+    'The media does not exist, is not yours or is already used',
+  );
 }
 
 function notAllowed() {

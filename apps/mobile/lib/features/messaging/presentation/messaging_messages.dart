@@ -8,6 +8,7 @@ String messagingFailureMessage(
   return switch (failure.code) {
     MessagingFailureCode.notAllowed => l10n.chatErrorNotAllowed,
     MessagingFailureCode.requestPending => l10n.chatErrorRequestPending,
+    MessagingFailureCode.alreadyOpened => l10n.chatErrorAlreadyOpened,
     MessagingFailureCode.notFound => l10n.chatErrorNotFound,
     MessagingFailureCode.network => l10n.chatErrorNetwork,
     MessagingFailureCode.unknown => l10n.chatErrorUnknown,
@@ -22,6 +23,8 @@ String messagePreview(
 }) {
   final text = switch (message.type) {
     ChatMessageType.post => l10n.messagesPreviewPost,
+    ChatMessageType.photo => l10n.messagesPreviewPhoto,
+    ChatMessageType.video => l10n.messagesPreviewVideo,
     ChatMessageType.text => message.text ?? '',
   };
   return mine ? l10n.messagesPreviewMine(text) : text;

@@ -16,6 +16,7 @@ import '../../features/location/presentation/location_screen.dart';
 import '../../features/messaging/domain/conversation.dart';
 import '../../features/messaging/presentation/chat_screen.dart';
 import '../../features/messaging/presentation/inbox_screen.dart';
+import '../../features/messaging/presentation/requests_screen.dart';
 import '../../features/posts/domain/post.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_screen.dart';
@@ -35,6 +36,9 @@ abstract final class AppRoutes {
 
   /// The message list.
   static const String messages = '/messages';
+
+  /// Threads waiting for the user's acceptance.
+  static const String messageRequests = '/messages/requests';
 
   /// One conversation; `extra` carries the [Conversation].
   static String chat(String id) => '/messages/${Uri.encodeComponent(id)}';
@@ -156,6 +160,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.messages,
         pageBuilder: (context, state) =>
             NoTransitionPage(key: state.pageKey, child: const InboxScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.messageRequests,
+        builder: (context, state) => const RequestsScreen(),
       ),
       GoRoute(
         path: '/messages/:id',

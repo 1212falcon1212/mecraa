@@ -2187,6 +2187,174 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Mesaj Gönder'**
   String get profileMessage;
+
+  /// No description provided for @messagesPreviewPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf'**
+  String get messagesPreviewPhoto;
+
+  /// No description provided for @messagesPreviewVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video'**
+  String get messagesPreviewVideo;
+
+  /// No description provided for @messagesRequests.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj istekleri'**
+  String get messagesRequests;
+
+  /// No description provided for @messagesRequestsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} istek'**
+  String messagesRequestsCount(int count);
+
+  /// No description provided for @requestsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen istek yok'**
+  String get requestsEmptyTitle;
+
+  /// No description provided for @requestsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantın olmayan kişilerin mesajları önce buraya düşer.'**
+  String get requestsEmptyBody;
+
+  /// No description provided for @requestsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir isteği kabul edersen sohbet mesajlarına taşınır. Bağlantı kurulmaz.'**
+  String get requestsHint;
+
+  /// No description provided for @chatRequestNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} sana mesaj göndermek istiyor. Kabul edene kadar yalnızca bir mesaj gönderebilir.'**
+  String chatRequestNotice(String username);
+
+  /// No description provided for @chatAccept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul et'**
+  String get chatAccept;
+
+  /// No description provided for @chatRequestDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get chatRequestDelete;
+
+  /// No description provided for @chatAccepted.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek kabul edildi.'**
+  String get chatAccepted;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ya da video gönder'**
+  String get chatAttach;
+
+  /// No description provided for @chatAttachTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya gönder'**
+  String get chatAttachTitle;
+
+  /// No description provided for @chatAttachPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf seç'**
+  String get chatAttachPhoto;
+
+  /// No description provided for @chatAttachVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video seç'**
+  String get chatAttachVideo;
+
+  /// No description provided for @chatAttachCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get chatAttachCamera;
+
+  /// No description provided for @chatViewOnce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek gösterimlik gönder'**
+  String get chatViewOnce;
+
+  /// No description provided for @chatViewOnceHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı taraf yalnızca bir kez açabilir; sonra silinir.'**
+  String get chatViewOnceHint;
+
+  /// No description provided for @chatViewOncePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek gösterimlik fotoğraf'**
+  String get chatViewOncePhoto;
+
+  /// No description provided for @chatViewOnceVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek gösterimlik video'**
+  String get chatViewOnceVideo;
+
+  /// No description provided for @chatViewOnceOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görmek için dokun'**
+  String get chatViewOnceOpen;
+
+  /// No description provided for @chatViewOnceOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıldı'**
+  String get chatViewOnceOpened;
+
+  /// No description provided for @chatViewOnceSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderildi'**
+  String get chatViewOnceSent;
+
+  /// No description provided for @chatMediaSending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiliyor…'**
+  String get chatMediaSending;
+
+  /// No description provided for @chatMediaError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya gönderilemedi. Tekrar dene.'**
+  String get chatMediaError;
+
+  /// No description provided for @chatMediaOpenError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya açılamadı.'**
+  String get chatMediaOpenError;
+
+  /// No description provided for @chatMediaClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get chatMediaClose;
+
+  /// No description provided for @chatErrorAlreadyOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mesaj daha önce açıldı.'**
+  String get chatErrorAlreadyOpened;
 }
 
 class _AppLocalizationsDelegate

@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../../network/domain/connection.dart';
 import '../../posts/domain/post.dart';
 
-enum ChatMessageType { text, post }
+enum ChatMessageType { text, post, photo, video }
 
 /// One message of a conversation.
 class ChatMessage {
@@ -15,17 +15,29 @@ class ChatMessage {
     required this.createdAt,
     this.text,
     this.post,
+    this.media,
+    this.viewOnce = false,
+    this.opened = false,
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     final post = json['post'];
+    final media = json['media'];
     return ChatMessage(
       id: json['id'] as String,
       conversationId: json['conversationId'] as String,
       senderId: json['senderId'] as String,
-      type: json['type'] == 'post'
-          ? ChatMessageType.post
-          : ChatMessageType.text,
+      type: switch (json['type']) {
+        'post' => ChatMessageType.post,
+        'photo' => ChatMessageType.photo,
+        'video' => ChatMessageType.video,
+        _ => ChatMessageType.text,
+      },
+      media: media is Map<String, dynamic>
+          ? PostMediaAsset.fromJson(media)
+          : null,
+      viewOnce: json['viewOnce'] as bool? ?? false,
+      opened: json['opened'] as bool? ?? false,
       text: json['text'] as String?,
       post: post is Map<String, dynamic> ? Post.fromJson(post) : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -42,7 +54,30 @@ class ChatMessage {
 
   /// The shared post; null when it is gone or hidden from the reader.
   final Post? post;
+
+  /// The photo or video. Null for a view-once message, whose file is
+  /// fetched once when the recipient opens it.
+  final PostMediaAsset? media;
+
+  /// The recipient can open the media a single time.
+  final bool viewOnce;
+
+  /// View-once only: the recipient has opened it.
+  final bool opened;
   final DateTime createdAt;
+
+  bool get isMedia =>
+      type == ChatMessageType.photo || type == ChatMessageType.video;
+
+  ChatMessage asOpened() => ChatMessage(
+    id: id,
+    conversationId: conversationId,
+    senderId: senderId,
+    type: type,
+    createdAt: createdAt,
+    viewOnce: viewOnce,
+    opened: true,
+  );
 }
 
 /// The signed-in user's view of their thread with [peer].
@@ -139,6 +174,9 @@ enum MessagingFailureCode {
 
   /// The first message to a stranger has not been accepted yet.
   requestPending,
+
+  /// A view-once message that has been opened before.
+  alreadyOpened,
   notFound,
   network,
   unknown,
@@ -160,7 +198,9 @@ class MessagingFailure implements Exception {
     return MessagingFailure(switch (code) {
       'message_not_allowed' => MessagingFailureCode.notAllowed,
       'message_request_pending' => MessagingFailureCode.requestPending,
+      'message_already_opened' => MessagingFailureCode.alreadyOpened,
       'conversation_not_found' ||
+      'message_not_found' ||
       'user_not_found' => MessagingFailureCode.notFound,
       _ => MessagingFailureCode.unknown,
     });

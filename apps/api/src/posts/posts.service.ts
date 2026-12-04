@@ -91,7 +91,7 @@ export class PostsService {
       const asset = await this.media.findOwned(dto.mediaId, authorId);
       const used =
         asset && (await this.postMedia.existsBy({ mediaId: asset.id }));
-      if (!asset || used || asset.kind !== dto.type) {
+      if (!asset || used || asset.claimedAt || asset.kind !== dto.type) {
         throw mediaInvalid();
       }
       if (asset.status !== 'ready') {
@@ -186,6 +186,11 @@ export class PostsService {
    * The posts among `ids` that `viewerId` may see, by id. The rest are
    * simply missing from the result.
    */
+  /** True when a post already carries the media asset. */
+  usesMedia(mediaId: string): Promise<boolean> {
+    return this.postMedia.existsBy({ mediaId });
+  }
+
   async findManyVisible(
     ids: string[],
     viewerId: string,

@@ -51,6 +51,10 @@ export class MediaAsset {
   @Column({ name: 'byte_size', type: 'integer' })
   byteSize: number;
 
+  /** When a message took the asset; such an asset cannot be posted. */
+  @Column({ name: 'claimed_at', type: 'timestamptz', nullable: true })
+  claimedAt: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 }

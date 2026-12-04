@@ -633,5 +633,47 @@
   "chatErrorNotFound": "Bu sohbet artık yok.",
   "chatErrorNetwork": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
   "chatErrorUnknown": "Mesaj gönderilemedi. Tekrar dene.",
-  "profileMessage": "Mesaj Gönder"
+  "profileMessage": "Mesaj Gönder",
+  "messagesPreviewPhoto": "Fotoğraf",
+  "messagesPreviewVideo": "Video",
+  "messagesRequests": "Mesaj istekleri",
+  "messagesRequestsCount": "{count} istek",
+  "@messagesRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsEmptyTitle": "Bekleyen istek yok",
+  "requestsEmptyBody": "Bağlantın olmayan kişilerin mesajları önce buraya düşer.",
+  "requestsHint": "Bir isteği kabul edersen sohbet mesajlarına taşınır. Bağlantı kurulmaz.",
+  "chatRequestNotice": "{username} sana mesaj göndermek istiyor. Kabul edene kadar yalnızca bir mesaj gönderebilir.",
+  "@chatRequestNotice": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAccept": "Kabul et",
+  "chatRequestDelete": "Sil",
+  "chatAccepted": "İstek kabul edildi.",
+  "chatAttach": "Fotoğraf ya da video gönder",
+  "chatAttachTitle": "Medya gönder",
+  "chatAttachPhoto": "Fotoğraf seç",
+  "chatAttachVideo": "Video seç",
+  "chatAttachCamera": "Fotoğraf çek",
+  "chatViewOnce": "Tek gösterimlik gönder",
+  "chatViewOnceHint": "Karşı taraf yalnızca bir kez açabilir; sonra silinir.",
+  "chatViewOncePhoto": "Tek gösterimlik fotoğraf",
+  "chatViewOnceVideo": "Tek gösterimlik video",
+  "chatViewOnceOpen": "Görmek için dokun",
+  "chatViewOnceOpened": "Açıldı",
+  "chatViewOnceSent": "Gönderildi",
+  "chatMediaSending": "Gönderiliyor…",
+  "chatMediaError": "Medya gönderilemedi. Tekrar dene.",
+  "chatMediaOpenError": "Medya açılamadı.",
+  "chatMediaClose": "Kapat",
+  "chatErrorAlreadyOpened": "Bu mesaj daha önce açıldı."
 }

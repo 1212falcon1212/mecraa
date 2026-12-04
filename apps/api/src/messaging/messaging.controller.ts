@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import { AccessTokenGuard } from '../auth/access-token.guard.js';
@@ -35,6 +36,11 @@ const conversationId = () =>
   new ParseUUIDPipe({
     exceptionFactory: () =>
       messagingError(404, 'conversation_not_found', 'Conversation not found'),
+  });
+const messageId = () =>
+  new ParseUUIDPipe({
+    exceptionFactory: () =>
+      messagingError(404, 'message_not_found', 'Message not found'),
   });
 const postId = () =>
   new ParseUUIDPipe({
@@ -84,7 +90,25 @@ export class ConversationsController {
     @Param('conversationId', conversationId()) id: string,
     @Body() dto: SendMessageDto,
   ): Promise<MessageResponseDto> {
-    return this.messaging.send(auth.userId, id, dto.text);
+    return this.messaging.send(auth.userId, id, dto);
+  }
+
+  /**
+   * The file of a view-once message, for its recipient and a single time.
+   * The file is removed from storage with this answer.
+   */
+  @Post(':conversationId/messages/:messageId/open')
+  @HttpCode(200)
+  async openOnce(
+    @CurrentAuth() auth: AuthContext,
+    @Param('conversationId', conversationId()) id: string,
+    @Param('messageId', messageId()) message: string,
+  ): Promise<StreamableFile> {
+    const file = await this.messaging.openOnce(auth.userId, id, message);
+    return new StreamableFile(file.body, {
+      type: file.mimeType,
+      length: file.body.length,
+    });
   }
 
   @Post(':conversationId/read')

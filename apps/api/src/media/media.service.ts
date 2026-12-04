@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import sharp from 'sharp';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 import type { MediaResponseDto } from './dto/media-response.dto.js';
 import { MediaAsset } from './media-asset.entity.js';
 import { mediaError } from './media.errors.js';
@@ -212,6 +212,37 @@ export class MediaService implements OnModuleDestroy {
       ownerId,
       kind: In(['photo', 'video']),
     });
+  }
+
+  /**
+   * Reserves a ready, unclaimed photo or video of `ownerId` for a message.
+   * False when there is no such asset, or another request took it first.
+   */
+  async claim(id: string, ownerId: string): Promise<boolean> {
+    const result = await this.assets.update(
+      {
+        id,
+        ownerId,
+        kind: In(['photo', 'video']),
+        status: 'ready',
+        claimedAt: IsNull(),
+      },
+      { claimedAt: () => 'now()' },
+    );
+    return result.affected === 1;
+  }
+
+  /** Undoes [claim] when the message was not sent after all. */
+  async release(id: string): Promise<void> {
+    await this.assets.update({ id }, { claimedAt: null });
+  }
+
+  /** The stored bytes of a photo or of a video. */
+  async read(asset: MediaAsset): Promise<{ body: Buffer; mimeType: string }> {
+    return {
+      body: await this.storage.get(asset.storageKey),
+      mimeType: asset.mimeType,
+    };
   }
 
   /** Like [findOwned], for the owner asking how their upload is doing. */

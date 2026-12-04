@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MediaModule } from '../media/media.module.js';
 import { EngagementModule } from '../engagement/engagement.module.js';
 import { NetworkModule } from '../network/network.module.js';
 import { PostsModule } from '../posts/posts.module.js';
@@ -24,6 +25,7 @@ import { MessagingService } from './messaging.service.js';
     NetworkModule,
     EngagementModule,
     PostsModule,
+    MediaModule,
   ],
   controllers: [ConversationsController, PostSharesController],
   providers: [MessagingService, MessagingHub, MessagingGateway],
