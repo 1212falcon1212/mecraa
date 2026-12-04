@@ -1,17 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, QueryFailedError, Repository } from 'typeorm';
+import { DataSource, In, Repository, type SelectQueryBuilder } from 'typeorm';
+import { decodeCursor, encodeCursor } from '../common/cursor.js';
+import { isUniqueViolation } from '../common/db-errors.js';
+import { EngagementService } from '../engagement/engagement.service.js';
 import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
 import { GeoService } from '../geo/geo.service.js';
 import { MediaService } from '../media/media.service.js';
-import type { User } from '../users/user.entity.js';
+import { NetworkService } from '../network/network.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { CreatePostDto } from './dto/create-post.dto.js';
-import type {
-  PostAuthorDto,
-  PostPageDto,
-  PostResponseDto,
-} from './dto/post-response.dto.js';
+import type { PostPageDto, PostResponseDto } from './dto/post-response.dto.js';
 import type { Place } from './entities/place.entity.js';
 import {
   Post,
@@ -21,7 +20,10 @@ import {
 import { PlacesService } from './places.service.js';
 import { postError } from './posts.errors.js';
 
-const UNIQUE_VIOLATION = '23505';
+/** Which posts a feed shows. */
+export type FeedScope =
+  | { kind: 'district'; districtId: number }
+  | { kind: 'authors'; authorIds: string[] };
 
 @Injectable()
 export class PostsService {
@@ -34,6 +36,8 @@ export class PostsService {
     private readonly geo: GeoService,
     private readonly media: MediaService,
     private readonly places: PlacesService,
+    private readonly network: NetworkService,
+    private readonly engagement: EngagementService,
   ) {}
 
   /**
@@ -68,7 +72,11 @@ export class PostsService {
         );
       }
     } else if (dto.mediaId === undefined) {
-      throw postError(400, 'post_input_invalid', 'A photo post needs a photo');
+      throw postError(
+        400,
+        'post_input_invalid',
+        `A ${dto.type} post needs its ${dto.type}`,
+      );
     }
     if (dto.placeId !== undefined && dto.placeName !== undefined) {
       throw postError(
@@ -82,8 +90,15 @@ export class PostsService {
       const asset = await this.media.findOwned(dto.mediaId, authorId);
       const used =
         asset && (await this.postMedia.existsBy({ mediaId: asset.id }));
-      if (!asset || used) {
+      if (!asset || used || asset.kind !== dto.type) {
         throw mediaInvalid();
+      }
+      if (asset.status !== 'ready') {
+        throw postError(
+          409,
+          'media_processing',
+          'The video is not ready yet or could not be processed',
+        );
       }
     }
     const existingPlace =
@@ -132,20 +147,33 @@ export class PostsService {
       throw error;
     }
 
-    const [response] = await this.toResponses([post]);
+    const [response] = await this.toResponses([post], authorId);
     return response;
   }
 
   /**
-   * A single post, if `viewerId` may see it. Posts that are hidden from the
-   * viewer are reported exactly like posts that do not exist.
+   * The post, if `viewerId` may see it: public posts are open to everyone,
+   * `network` posts to the author and the author's connections. Posts that
+   * are hidden from the viewer are reported exactly like posts that do not
+   * exist.
    */
-  async findVisible(id: string, viewerId: string): Promise<PostResponseDto> {
+  async requireVisible(id: string, viewerId: string): Promise<Post> {
     const post = await this.posts.findOneBy({ id });
-    if (!post || !canSee(post, viewerId)) {
+    const visible =
+      post &&
+      (post.authorId === viewerId ||
+        post.visibility === 'public' ||
+        (await this.network.areConnected(post.authorId, viewerId)));
+    if (!post || !visible) {
       throw notFound();
     }
-    const [response] = await this.toResponses([post]);
+    return post;
+  }
+
+  /** A single post, if `viewerId` may see it. */
+  async findVisible(id: string, viewerId: string): Promise<PostResponseDto> {
+    const post = await this.requireVisible(id, viewerId);
+    const [response] = await this.toResponses([post], viewerId);
     if (!response) {
       throw notFound();
     }
@@ -165,12 +193,50 @@ export class PostsService {
     const builder = this.posts
       .createQueryBuilder('post')
       .where('post.author_id = :authorId', { authorId: profile.id });
-    if (profile.id !== viewerId) {
-      // Until connections exist, `network` posts are the author's alone.
+    const seesAll =
+      profile.id === viewerId ||
+      (await this.network.areConnected(profile.id, viewerId));
+    if (!seesAll) {
       builder.andWhere("post.visibility = 'public'");
     }
+    return this.page(builder, viewerId, limit, cursor);
+  }
+
+  /**
+   * A feed, newest first. A district feed holds the district's public
+   * posts; an authors feed holds everything those authors posted, so the
+   * caller passes only authors whose `network` posts the viewer may see.
+   */
+  async listFeed(
+    scope: FeedScope,
+    viewerId: string,
+    limit: number,
+    cursor: string | undefined,
+  ): Promise<PostPageDto> {
+    const builder = this.posts.createQueryBuilder('post');
+    if (scope.kind === 'district') {
+      builder
+        .where('post.district_id = :districtId', scope)
+        .andWhere("post.visibility = 'public'");
+    } else if (scope.authorIds.length === 0) {
+      return { items: [], nextCursor: null };
+    } else {
+      builder.where('post.author_id IN (:...authorIds)', scope);
+    }
+    return this.page(builder, viewerId, limit, cursor);
+  }
+
+  private async page(
+    builder: SelectQueryBuilder<Post>,
+    viewerId: string,
+    limit: number,
+    cursor: string | undefined,
+  ): Promise<PostPageDto> {
     if (cursor !== undefined) {
       const after = decodeCursor(cursor);
+      if (!after) {
+        throw postError(400, 'post_input_invalid', 'The cursor is not valid');
+      }
       builder.andWhere('(post.created_at, post.id) < (:createdAt, :id)', after);
     }
     const rows = await builder
@@ -182,7 +248,7 @@ export class PostsService {
     const page = rows.slice(0, limit);
     const last = page.at(-1);
     return {
-      items: await this.toResponses(page),
+      items: await this.toResponses(page, viewerId),
       nextCursor: rows.length > limit && last ? encodeCursor(last) : null,
     };
   }
@@ -191,7 +257,10 @@ export class PostsService {
    * Builds API representations. Posts whose author is no longer an active
    * account with a profile are left out.
    */
-  private async toResponses(posts: Post[]): Promise<PostResponseDto[]> {
+  private async toResponses(
+    posts: Post[],
+    viewerId: string,
+  ): Promise<PostResponseDto[]> {
     if (posts.length === 0) {
       return [];
     }
@@ -207,21 +276,10 @@ export class PostsService {
       unique(posts.flatMap((post) => post.placeId ?? [])),
     );
 
-    const users: User[] = [];
-    for (const authorId of unique(posts.map((post) => post.authorId))) {
-      const user = await this.users.findById(authorId);
-      if (user) {
-        users.push(user);
-      }
-    }
-    const avatarUrls = await this.users.avatarUrls(users);
-    const authors = new Map<string, PostAuthorDto>();
-    for (const user of users) {
-      const author = toAuthor(user, avatarUrls.get(user.id) ?? null);
-      if (author) {
-        authors.set(user.id, author);
-      }
-    }
+    const authors = await this.users.summaries(
+      posts.map((post) => post.authorId),
+    );
+    const engagement = await this.engagement.summarize(postIds, viewerId);
     const districts = new Map<number, DistrictResponseDto>();
     for (const districtId of unique(posts.map((post) => post.districtId))) {
       const district = await this.geo.findDistrictById(districtId);
@@ -233,7 +291,8 @@ export class PostsService {
     return posts.flatMap((post) => {
       const author = authors.get(post.authorId);
       const district = districts.get(post.districtId);
-      if (!author || !district) {
+      const counts = engagement.get(post.id);
+      if (!author || !district || !counts) {
         return [];
       }
       const place = post.placeId === null ? null : places.get(post.placeId);
@@ -254,26 +313,14 @@ export class PostsService {
           commentsEnabled: post.commentsEnabled,
           createdAt: post.createdAt.toISOString(),
           author,
+          likeCount: counts.likeCount,
+          commentCount: counts.commentCount,
+          shareCount: counts.shareCount,
+          likedByMe: counts.likedByMe,
         },
       ];
     });
   }
-}
-
-function canSee(post: Post, viewerId: string): boolean {
-  return post.authorId === viewerId || post.visibility === 'public';
-}
-
-function toAuthor(user: User, avatarUrl: string | null): PostAuthorDto | null {
-  if (user.status !== 'active' || user.username === null) {
-    return null;
-  }
-  return {
-    id: user.id,
-    username: user.username,
-    displayName: user.displayName,
-    avatarUrl,
-  };
 }
 
 function unique<T>(values: T[]): T[] {
@@ -288,38 +335,6 @@ function mediaInvalid() {
   return postError(
     400,
     'media_invalid',
-    'The photo does not exist, is not yours or is already used',
-  );
-}
-
-function encodeCursor(post: Post): string {
-  return Buffer.from(`${post.createdAt.toISOString()}|${post.id}`).toString(
-    'base64url',
-  );
-}
-
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-function decodeCursor(cursor: string): { createdAt: Date; id: string } {
-  const [time, id, ...rest] = Buffer.from(cursor, 'base64url')
-    .toString('utf8')
-    .split('|');
-  const createdAt = new Date(time ?? '');
-  if (
-    rest.length > 0 ||
-    id === undefined ||
-    !UUID.test(id) ||
-    Number.isNaN(createdAt.getTime())
-  ) {
-    throw postError(400, 'post_input_invalid', 'The cursor is not valid');
-  }
-  return { createdAt, id };
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof QueryFailedError &&
-    (error.driverError as { code?: string } | undefined)?.code ===
-      UNIQUE_VIOLATION
+    'The media does not exist, is not yours or is already used',
   );
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { type EntityManager, QueryFailedError, Repository } from 'typeorm';
+import { type EntityManager, In, QueryFailedError, Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import { geoError } from '../geo/geo.errors.js';
 import { GeoService } from '../geo/geo.service.js';
@@ -10,6 +10,7 @@ import type { SetDistrictDto } from './dto/set-district.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';
 import type { UsernameAvailabilityDto } from './dto/username-availability.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
+import type { UserSummaryDto } from './dto/user-summary.dto.js';
 import { User } from './user.entity.js';
 import {
   isReservedUsername,
@@ -139,8 +140,9 @@ export class UsersService {
         user.avatarMediaId === null
           ? undefined
           : assets.get(user.avatarMediaId);
-      if (asset) {
-        urls.set(user.id, this.media.toResponse(asset).url);
+      const url = asset ? this.media.toResponse(asset).url : null;
+      if (url !== null) {
+        urls.set(user.id, url);
       }
     }
     return urls;
@@ -221,6 +223,57 @@ export class UsersService {
     manager: EntityManager,
   ): Promise<void> {
     await manager.increment(User, { id: userId }, 'postCount', delta);
+  }
+
+  /** Like [adjustPostCount], for the network module's connection counter. */
+  async adjustNetworkCount(
+    userId: string,
+    delta: number,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager.increment(User, { id: userId }, 'networkCount', delta);
+  }
+
+  /**
+   * Changes the cached engagement score. Called by the engagement module in
+   * the transaction that writes the event the change comes from.
+   */
+  async adjustEngagementScore(
+    userId: string,
+    delta: number,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager.increment(User, { id: userId }, 'engagementScore', delta);
+  }
+
+  /** Replaces the cached engagement score with a freshly derived one. */
+  async setEngagementScore(userId: string, score: number): Promise<void> {
+    await this.users.update({ id: userId }, { engagementScore: score });
+  }
+
+  /**
+   * How users appear next to their posts, comments and connections, by id.
+   * Suspended accounts and users without a profile are absent.
+   */
+  async summaries(ids: string[]): Promise<Map<string, UserSummaryDto>> {
+    const wanted = [...new Set(ids)];
+    if (wanted.length === 0) {
+      return new Map();
+    }
+    const users = await this.users.findBy({ id: In(wanted), status: 'active' });
+    const avatarUrls = await this.avatarUrls(users);
+    const result = new Map<string, UserSummaryDto>();
+    for (const user of users) {
+      if (user.username !== null) {
+        result.set(user.id, {
+          id: user.id,
+          username: user.username,
+          displayName: user.displayName,
+          avatarUrl: avatarUrls.get(user.id) ?? null,
+        });
+      }
+    }
+    return result;
   }
 
   findById(id: string): Promise<User | null> {

@@ -7,12 +7,15 @@ import { MediaController } from './media.controller.js';
 import { MediaService } from './media.service.js';
 import { MediaStorage } from './storage/media-storage.js';
 import { S3MediaStorage } from './storage/s3-media-storage.js';
+import { FfmpegVideoProcessor } from './video/ffmpeg-video-processor.js';
+import { VideoProcessor } from './video/video-processor.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([MediaAsset])],
   controllers: [MediaController],
   providers: [
     MediaService,
+    { provide: VideoProcessor, useClass: FfmpegVideoProcessor },
     {
       provide: MediaStorage,
       inject: [ConfigService],

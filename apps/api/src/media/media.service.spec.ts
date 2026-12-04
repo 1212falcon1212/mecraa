@@ -1,9 +1,46 @@
+import { existsSync } from 'node:fs';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { HttpException } from '@nestjs/common';
 import sharp from 'sharp';
 import type { Repository } from 'typeorm';
 import type { MediaAsset } from './media-asset.entity.js';
 import { MediaService } from './media.service.js';
 import { InMemoryMediaStorage } from './storage/media-storage.js';
+import {
+  type TranscodedVideo,
+  type VideoInfo,
+  VideoProcessor,
+} from './video/video-processor.js';
+
+/** Stands in for ffmpeg: "transcodes" by writing a small file and a poster. */
+class FakeVideoProcessor extends VideoProcessor {
+  durationMs = 4000;
+  failProbe = false;
+  failTranscode = false;
+
+  probe(): Promise<VideoInfo> {
+    return this.failProbe
+      ? Promise.reject(new Error('not a video'))
+      : Promise.resolve({ durationMs: this.durationMs });
+  }
+
+  async transcode(_: string, outputDir: string): Promise<TranscodedVideo> {
+    if (this.failTranscode) {
+      throw new Error('boom');
+    }
+    const videoPath = join(outputDir, 'video.mp4');
+    const posterPath = join(outputDir, 'poster.jpg');
+    await writeFile(videoPath, Buffer.from('transcoded'));
+    await sharp({
+      create: { width: 72, height: 128, channels: 3, background: '#112233' },
+    })
+      .jpeg()
+      .toFile(posterPath);
+    return { videoPath, posterPath };
+  }
+}
 
 describe('MediaService.uploadPhoto', () => {
   const save = vi.fn();
@@ -26,6 +63,7 @@ describe('MediaService.uploadPhoto', () => {
     service = new MediaService(
       { save, create } as unknown as Repository<MediaAsset>,
       storage,
+      new FakeVideoProcessor(),
     );
   });
 
@@ -52,9 +90,13 @@ describe('MediaService.uploadPhoto', () => {
     expect(asset.byteSize).toBe(stored?.body.length);
     expect(service.toResponse(asset)).toEqual({
       id: 'asset-1',
+      kind: 'photo',
+      status: 'ready',
       url: `memory://media/${asset.storageKey}`,
+      posterUrl: null,
       width: 64,
       height: 48,
+      durationMs: null,
     });
   });
 
@@ -105,6 +147,7 @@ describe('MediaService.remove', () => {
     service = new MediaService(
       { findOneBy, delete: remove } as unknown as Repository<MediaAsset>,
       storage,
+      new FakeVideoProcessor(),
     );
   });
 
@@ -124,5 +167,123 @@ describe('MediaService.remove', () => {
     await service.remove('missing');
 
     expect(remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('MediaService.uploadVideo', () => {
+  const save = vi.fn((asset: MediaAsset) =>
+    Promise.resolve(Object.assign(asset, { id: 'video-1' })),
+  );
+  const create = vi.fn((values: Partial<MediaAsset>) => values);
+  const update = vi.fn(() => Promise.resolve());
+  let storage: InMemoryMediaStorage;
+  let processor: FakeVideoProcessor;
+  let service: MediaService;
+  let inputPath: string;
+
+  const code = (error: unknown) =>
+    ((error as HttpException).getResponse() as { code: string }).code;
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    storage = new InMemoryMediaStorage();
+    processor = new FakeVideoProcessor();
+    service = new MediaService(
+      { save, create, update } as unknown as Repository<MediaAsset>,
+      storage,
+      processor,
+    );
+    inputPath = join(await mkdtemp(join(tmpdir(), 'mecraa-spec-')), 'in.mov');
+    await writeFile(inputPath, Buffer.from('raw upload'));
+  });
+
+  it('answers with a processing asset and finishes in the background', async () => {
+    const asset = await service.uploadVideo('user-1', inputPath);
+
+    expect(asset).toMatchObject({
+      id: 'video-1',
+      ownerId: 'user-1',
+      kind: 'video',
+      status: 'processing',
+      durationMs: 4000,
+    });
+    expect(asset.storageKey).toMatch(
+      /^videos\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.mp4$/,
+    );
+    expect(service.toResponse(asset)).toMatchObject({
+      kind: 'video',
+      status: 'processing',
+      url: null,
+      posterUrl: null,
+    });
+
+    await service.idle();
+
+    expect(update).toHaveBeenCalledWith(
+      { id: 'video-1' },
+      { status: 'ready', width: 72, height: 128, byteSize: 10 },
+    );
+    expect(storage.objects.get(asset.storageKey)?.contentType).toBe(
+      'video/mp4',
+    );
+    expect(storage.objects.get(asset.posterKey!)?.contentType).toBe(
+      'image/jpeg',
+    );
+    // The upload itself is not kept.
+    expect(existsSync(inputPath)).toBe(false);
+  });
+
+  it('marks the asset failed when transcoding fails', async () => {
+    processor.failTranscode = true;
+
+    await service.uploadVideo('user-1', inputPath);
+    await service.idle();
+
+    expect(update).toHaveBeenCalledWith(
+      { id: 'video-1' },
+      { status: 'failed' },
+    );
+    expect(storage.objects.size).toBe(0);
+    expect(existsSync(inputPath)).toBe(false);
+  });
+
+  it('rejects a file that is not a video', async () => {
+    processor.failProbe = true;
+
+    const error = await service
+      .uploadVideo('user-1', inputPath)
+      .catch((e: unknown) => e);
+
+    expect(code(error)).toBe('video_unsupported');
+    expect(save).not.toHaveBeenCalled();
+    expect(existsSync(inputPath)).toBe(false);
+  });
+
+  it('rejects a video longer than a minute', async () => {
+    processor.durationMs = 61_000;
+
+    const error = await service
+      .uploadVideo('user-1', inputPath)
+      .catch((e: unknown) => e);
+
+    expect(code(error)).toBe('video_too_long');
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('accepts a recording that is a fraction over a minute', async () => {
+    processor.durationMs = 60_300;
+
+    await expect(
+      service.uploadVideo('user-1', inputPath),
+    ).resolves.toMatchObject({ status: 'processing' });
+    await service.idle();
+  });
+
+  it('asks for the file when none was sent', async () => {
+    const error = await service
+      .uploadVideo('user-1', undefined)
+      .catch((e: unknown) => e);
+
+    expect(code(error)).toBe('video_missing');
   });
 });

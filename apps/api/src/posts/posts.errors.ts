@@ -5,6 +5,7 @@ export type PostErrorCode =
   | 'post_input_invalid'
   | 'post_not_found'
   | 'media_invalid'
+  | 'media_processing'
   | 'place_not_found'
   | 'place_outside_district'
   | 'district_required'

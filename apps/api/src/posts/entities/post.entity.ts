@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-export const POST_TYPES = ['photo', 'text'] as const;
+export const POST_TYPES = ['photo', 'video', 'text'] as const;
 export type PostType = (typeof POST_TYPES)[number];
 
 /** `network` posts are for the author's connections only. */
@@ -27,7 +27,7 @@ export class Post {
   @Column({ type: 'varchar', length: 8 })
   type: PostType;
 
-  /** The text of a text post, or the optional caption of a photo post. */
+  /** The text of a text post, or the optional caption of a photo or video. */
   @Column({ type: 'varchar', length: CAPTION_MAX_LENGTH, nullable: true })
   body: string | null;
 

@@ -31,11 +31,10 @@ export class PublicProfileDto {
     dto.bio = user.bio;
     dto.avatarUrl = avatarUrl;
     dto.district = district ? DistrictResponseDto.from(district) : null;
-    // Engagement and the network are constant until their modules exist.
     dto.stats = {
-      engagementScore: 0,
+      engagementScore: user.engagementScore,
       postCount: user.postCount,
-      networkCount: 0,
+      networkCount: user.networkCount,
     };
     return dto;
   }

@@ -24,14 +24,17 @@ export class CreatePostDto {
   @IsIn(POST_TYPES)
   type: PostType;
 
-  /** Required for text posts (at most 280 characters); a photo's caption. */
+  /** Required for text posts (at most 280 characters); otherwise a caption. */
   @IsOptional()
   @Transform(trim)
   @IsString()
   @MaxLength(CAPTION_MAX_LENGTH)
   text?: string;
 
-  /** A photo uploaded through `POST /media/photos`. Photo posts only. */
+  /**
+   * A photo uploaded through `POST /media/photos` or a video uploaded
+   * through `POST /media/videos`, matching the post's type.
+   */
   @IsOptional()
   @IsUUID()
   mediaId?: string;

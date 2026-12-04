@@ -1,17 +1,11 @@
 import type { DistrictResponseDto } from '../../geo/dto/district-response.dto.js';
 import type { MediaResponseDto } from '../../media/dto/media-response.dto.js';
+import type { UserSummaryDto } from '../../users/dto/user-summary.dto.js';
 import type { PostType, PostVisibility } from '../entities/post.entity.js';
 
 export class PlaceResponseDto {
   id: string;
   name: string;
-}
-
-export class PostAuthorDto {
-  id: string;
-  username: string;
-  displayName: string | null;
-  avatarUrl: string | null;
 }
 
 export class PostResponseDto {
@@ -25,7 +19,12 @@ export class PostResponseDto {
   commentsEnabled: boolean;
   /** ISO 8601. */
   createdAt: string;
-  author: PostAuthorDto;
+  author: UserSummaryDto;
+  likeCount: number;
+  commentCount: number;
+  shareCount: number;
+  /** Whether the caller has liked the post. */
+  likedByMe: boolean;
 }
 
 export class PostPageDto {

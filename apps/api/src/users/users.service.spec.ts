@@ -225,6 +225,8 @@ describe('UsersService.findPublicProfile', () => {
       avatarMediaId: null,
       districtId,
       postCount: 3,
+      networkCount: 4,
+      engagementScore: 17,
     }) as User;
 
   beforeEach(() => vi.resetAllMocks());
@@ -249,7 +251,7 @@ describe('UsersService.findPublicProfile', () => {
       bio: null,
       avatarUrl: null,
       district: kadikoy,
-      stats: { engagementScore: 0, postCount: 3, networkCount: 0 },
+      stats: { engagementScore: 17, postCount: 3, networkCount: 4 },
     });
   });
 

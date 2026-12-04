@@ -72,6 +72,17 @@ export class User {
   @Column({ name: 'post_count', type: 'integer', default: 0 })
   postCount: number;
 
+  /** Number of accepted connections; kept in step by the network module. */
+  @Column({ name: 'network_count', type: 'integer', default: 0 })
+  networkCount: number;
+
+  /**
+   * Sum of the user's engagement events, cached. The engagement module
+   * keeps it in step and can rebuild it from the events.
+   */
+  @Column({ name: 'engagement_score', type: 'integer', default: 0 })
+  engagementScore: number;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

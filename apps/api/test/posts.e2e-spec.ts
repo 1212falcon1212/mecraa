@@ -276,9 +276,19 @@ describe('Posts (e2e)', () => {
       const media = await uploaded(token);
 
       expect(media).toMatchObject({ width: 320, height: 240 });
+      expect(media).toMatchObject({
+        kind: 'photo',
+        status: 'ready',
+        posterUrl: null,
+        durationMs: null,
+      });
       expect(Object.keys(media).sort()).toEqual([
+        'durationMs',
         'height',
         'id',
+        'kind',
+        'posterUrl',
+        'status',
         'url',
         'width',
       ]);

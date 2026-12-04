@@ -21,7 +21,7 @@ import {
   PhotoTooLargeFilter,
   photoUploadInterceptor,
   type UploadedPhoto,
-} from '../media/photo-upload.js';
+} from '../media/uploads.js';
 import type { PublicProfileDto } from './dto/public-profile.dto.js';
 import { SetDistrictDto } from './dto/set-district.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';

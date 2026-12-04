@@ -8,9 +8,12 @@ import {
   validateEnv,
 } from './config/env.validation.js';
 import { buildTypeOrmOptions } from './config/typeorm.config.js';
+import { EngagementModule } from './engagement/engagement.module.js';
+import { FeedModule } from './feed/feed.module.js';
 import { GeoModule } from './geo/geo.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MediaModule } from './media/media.module.js';
+import { NetworkModule } from './network/network.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -39,7 +42,10 @@ import { UsersModule } from './users/users.module.js';
     GeoModule,
     UsersModule,
     MediaModule,
+    NetworkModule,
+    EngagementModule,
     PostsModule,
+    FeedModule,
   ],
 })
 export class AppModule {}

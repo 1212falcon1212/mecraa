@@ -74,6 +74,22 @@ export class EnvironmentVariables {
   @Min(1)
   OTP_MAX_PER_HOUR: number = 5;
 
+  /**
+   * What one person's first like, comment and share on a post add to the
+   * author's engagement score.
+   */
+  @IsInt()
+  @Min(0)
+  ENGAGEMENT_POINTS_LIKE: number = 1;
+
+  @IsInt()
+  @Min(0)
+  ENGAGEMENT_POINTS_COMMENT: number = 3;
+
+  @IsInt()
+  @Min(0)
+  ENGAGEMENT_POINTS_SHARE: number = 5;
+
   /** S3-compatible object storage that keeps uploaded media. */
   @IsUrl({ require_tld: false })
   S3_ENDPOINT: string;

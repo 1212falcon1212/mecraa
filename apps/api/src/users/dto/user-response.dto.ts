@@ -37,12 +37,10 @@ export class UserResponseDto {
     dto.bio = user.bio;
     dto.avatarUrl = avatarUrl;
     dto.district = district ? DistrictResponseDto.from(district) : null;
-    // The network and engagement do not exist yet; those two become real
-    // counts as their modules arrive.
     dto.stats = {
-      engagementScore: 0,
+      engagementScore: user.engagementScore,
       postCount: user.postCount,
-      networkCount: 0,
+      networkCount: user.networkCount,
     };
     return dto;
   }
