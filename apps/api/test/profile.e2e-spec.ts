@@ -7,6 +7,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { SmsSender } from './../src/auth/sms/sms-sender.js';
+import { importDistricts } from './../src/geo/district-import.js';
 import { MAX_PHOTO_BYTES } from './../src/media/photo-processor.js';
 import {
   InMemoryMediaStorage,
@@ -33,6 +34,9 @@ interface UserBody {
   district: unknown;
   stats: { engagementScore: number; postCount: number; networkCount: number };
 }
+
+// Away from real districts and from the fixtures of the other e2e suites.
+const FIXTURE_PROVINCE = 9994;
 
 describe('Profile (e2e)', () => {
   let app: INestApplication<App>;
@@ -98,6 +102,30 @@ describe('Profile (e2e)', () => {
     configureApp(app);
     await app.init();
     dataSource = app.get(DataSource);
+    // Two districts of this suite's own; the others come and go with the
+    // suites that run beside it.
+    const square = (west: number) => ({
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [west, 0],
+          [west + 0.1, 0],
+          [west + 0.1, 0.1],
+          [west, 0.1],
+          [west, 0],
+        ],
+      ],
+    });
+    await importDistricts(dataSource, {
+      features: ['Erguvan', 'Manolya'].map((name, index) => ({
+        properties: {
+          name,
+          provinceCode: FIXTURE_PROVINCE,
+          provinceName: 'E2E Profile',
+        },
+        geometry: square(7 + index),
+      })),
+    });
     jpeg = await sharp({
       create: { width: 640, height: 480, channels: 3, background: '#2a7f8f' },
     })
@@ -112,6 +140,9 @@ describe('Profile (e2e)', () => {
     );
     await dataSource.query('DELETE FROM users WHERE phone = ANY($1)', [
       usedPhones,
+    ]);
+    await dataSource.query('DELETE FROM districts WHERE province_code = $1', [
+      FIXTURE_PROVINCE,
     ]);
     await app.close();
   });
@@ -536,7 +567,8 @@ describe('Profile (e2e)', () => {
 
     it('includes the district, also for a viewer in another one', async () => {
       const [first, second] = (await dataSource.query(
-        'SELECT id, name FROM districts ORDER BY id LIMIT 2',
+        'SELECT id, name FROM districts WHERE province_code = $1 ORDER BY id',
+        [FIXTURE_PROVINCE],
       )) as { id: number; name: string }[];
       const defne = await userWithProfile();
       const viewer = await signIn();
