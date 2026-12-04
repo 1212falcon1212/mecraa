@@ -5,7 +5,10 @@ export type NetworkErrorCode =
   | 'user_not_found'
   | 'connection_self'
   | 'request_not_found'
-  | 'connection_not_found';
+  | 'connection_not_found'
+  | 'user_blocked'
+  | 'block_self'
+  | 'block_not_found';
 
 export function networkError(
   status: number,

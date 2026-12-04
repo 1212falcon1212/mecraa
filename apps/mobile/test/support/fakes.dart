@@ -645,6 +645,8 @@ class FakeNetworkRepository implements NetworkRepository {
   final List<String> accepted = [];
   final List<String> removedRequests = [];
   final List<String> disconnected = [];
+  final List<String> blocked = [];
+  final List<String> unblocked = [];
 
   @override
   Future<ConnectionStanding> state(String userId) async {
@@ -706,6 +708,27 @@ class FakeNetworkRepository implements NetworkRepository {
       for (final person in people)
         if (person.id != userId) person,
     ];
+  }
+
+  @override
+  Future<void> block(String userId) async {
+    blocked.add(userId);
+    if (error case final error?) throw error;
+    states[userId] = const ConnectionStanding(
+      NetworkConnectionStatus.none,
+      blocked: true,
+    );
+    people = [
+      for (final person in people)
+        if (person.id != userId) person,
+    ];
+  }
+
+  @override
+  Future<void> unblock(String userId) async {
+    unblocked.add(userId);
+    if (error case final error?) throw error;
+    states.remove(userId);
   }
 
   @override

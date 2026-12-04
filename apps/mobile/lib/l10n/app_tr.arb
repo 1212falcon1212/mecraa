@@ -490,6 +490,29 @@
   },
   "connectionDisconnectConfirm": "Kaldır",
   "connectionCancel": "Vazgeç",
+  "profileMoreOptions": "Diğer seçenekler",
+  "blockUser": "Engelle",
+  "unblockUser": "Engeli kaldır",
+  "blockConfirmTitle": "{username} engellensin mi?",
+  "@blockConfirmTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockConfirmBody": "Birbirinizin profilini, gönderilerini ve yorumlarını göremezsiniz. Network bağlantınız varsa sona erer. Karşı tarafa bildirim gitmez.",
+  "blockDone": "{username} engellendi.",
+  "@blockDone": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockDone": "Engel kaldırıldı.",
+  "blockedTitle": "Bu kullanıcıyı engelledin",
+  "blockedBody": "Engeli kaldırana kadar birbirinizin gönderilerini ve yorumlarını göremezsiniz.",
   "wallFormatPhoto": "Fotoğraf",
   "wallFormatVideo": "Video • {duration}",
   "@wallFormatVideo": {

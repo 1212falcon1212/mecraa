@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  Param,
   Patch,
   Put,
   Query,
@@ -22,7 +21,6 @@ import {
   photoUploadInterceptor,
   type UploadedPhoto,
 } from '../media/uploads.js';
-import type { PublicProfileDto } from './dto/public-profile.dto.js';
 import { SetDistrictDto } from './dto/set-district.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import {
@@ -81,13 +79,6 @@ export class UsersController {
     @Query() query: UsernameAvailabilityQueryDto,
   ): Promise<UsernameAvailabilityDto> {
     return this.usersService.checkUsername(auth.userId, query.username);
-  }
-
-  @Get('by-username/:username')
-  publicProfile(
-    @Param('username') username: string,
-  ): Promise<PublicProfileDto> {
-    return this.usersService.findPublicProfile(username);
   }
 
   @Put('me/district')

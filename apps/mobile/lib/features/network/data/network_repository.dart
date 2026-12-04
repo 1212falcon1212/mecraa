@@ -48,6 +48,13 @@ class NetworkRepository {
   Future<void> disconnect(String userId) =>
       _guard(() => _dio.delete<void>('/network/connections/${_id(userId)}'));
 
+  /// Blocks [userId]; a connection or open request between the two ends.
+  Future<void> block(String userId) =>
+      _guard(() => _dio.put<void>('/network/blocks/${_id(userId)}'));
+
+  Future<void> unblock(String userId) =>
+      _guard(() => _dio.delete<void>('/network/blocks/${_id(userId)}'));
+
   Future<List<IncomingRequest>> incoming() => _guard(() async {
     final response = await _dio.get<List<dynamic>>('/network/requests');
     return [

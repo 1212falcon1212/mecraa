@@ -199,10 +199,16 @@ export class EngagementService {
     postId: string,
     limit: number,
     cursor: string | undefined,
+    hiddenAuthorIds: string[] = [],
   ): Promise<CommentPageDto> {
     const builder = this.comments
       .createQueryBuilder('comment')
       .where('comment.post_id = :postId', { postId });
+    if (hiddenAuthorIds.length > 0) {
+      builder.andWhere('comment.author_id NOT IN (:...hiddenAuthorIds)', {
+        hiddenAuthorIds,
+      });
+    }
     if (cursor !== undefined) {
       const after = decodeCursor(cursor);
       if (!after) {

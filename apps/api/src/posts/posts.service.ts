@@ -8,6 +8,7 @@ import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
 import { GeoService } from '../geo/geo.service.js';
 import { MediaService } from '../media/media.service.js';
 import { NetworkService } from '../network/network.service.js';
+import { profileError } from '../users/users.errors.js';
 import { UsersService } from '../users/users.service.js';
 import type { CreatePostDto } from './dto/create-post.dto.js';
 import type { PostPageDto, PostResponseDto } from './dto/post-response.dto.js';
@@ -162,8 +163,9 @@ export class PostsService {
     const visible =
       post &&
       (post.authorId === viewerId ||
-        post.visibility === 'public' ||
-        (await this.network.areConnected(post.authorId, viewerId)));
+        (!(await this.network.isBlockedBetween(post.authorId, viewerId)) &&
+          (post.visibility === 'public' ||
+            (await this.network.areConnected(post.authorId, viewerId)))));
     if (!post || !visible) {
       throw notFound();
     }
@@ -189,6 +191,9 @@ export class PostsService {
   ): Promise<PostPageDto> {
     // Throws the usual "user not found" for unknown or suspended accounts.
     const profile = await this.users.findPublicProfile(username);
+    if (await this.network.hasBlocked(profile.id, viewerId)) {
+      throw profileError(404, 'user_not_found', 'User not found');
+    }
 
     const builder = this.posts
       .createQueryBuilder('post')
@@ -238,6 +243,11 @@ export class PostsService {
         throw postError(400, 'post_input_invalid', 'The cursor is not valid');
       }
       builder.andWhere('(post.created_at, post.id) < (:createdAt, :id)', after);
+    }
+    // Neither side of a block sees the other's posts, wherever they are.
+    const hidden = await this.network.hiddenIds(viewerId);
+    if (hidden.length > 0) {
+      builder.andWhere('post.author_id NOT IN (:...hidden)', { hidden });
     }
     const rows = await builder
       .orderBy('post.created_at', 'DESC')

@@ -974,6 +974,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get connectionCancel => 'Vazgeç';
 
   @override
+  String get profileMoreOptions => 'Diğer seçenekler';
+
+  @override
+  String get blockUser => 'Engelle';
+
+  @override
+  String get unblockUser => 'Engeli kaldır';
+
+  @override
+  String blockConfirmTitle(String username) {
+    return '$username engellensin mi?';
+  }
+
+  @override
+  String get blockConfirmBody =>
+      'Birbirinizin profilini, gönderilerini ve yorumlarını göremezsiniz. Network bağlantınız varsa sona erer. Karşı tarafa bildirim gitmez.';
+
+  @override
+  String blockDone(String username) {
+    return '$username engellendi.';
+  }
+
+  @override
+  String get unblockDone => 'Engel kaldırıldı.';
+
+  @override
+  String get blockedTitle => 'Bu kullanıcıyı engelledin';
+
+  @override
+  String get blockedBody =>
+      'Engeli kaldırana kadar birbirinizin gönderilerini ve yorumlarını göremezsiniz.';
+
+  @override
   String get wallFormatPhoto => 'Fotoğraf';
 
   @override

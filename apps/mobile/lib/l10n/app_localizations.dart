@@ -1804,6 +1804,60 @@ abstract class AppLocalizations {
   /// **'Vazgeç'**
   String get connectionCancel;
 
+  /// No description provided for @profileMoreOptions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer seçenekler'**
+  String get profileMoreOptions;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelle'**
+  String get blockUser;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldır'**
+  String get unblockUser;
+
+  /// No description provided for @blockConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} engellensin mi?'**
+  String blockConfirmTitle(String username);
+
+  /// No description provided for @blockConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birbirinizin profilini, gönderilerini ve yorumlarını göremezsiniz. Network bağlantınız varsa sona erer. Karşı tarafa bildirim gitmez.'**
+  String get blockConfirmBody;
+
+  /// No description provided for @blockDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} engellendi.'**
+  String blockDone(String username);
+
+  /// No description provided for @unblockDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engel kaldırıldı.'**
+  String get unblockDone;
+
+  /// No description provided for @blockedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kullanıcıyı engelledin'**
+  String get blockedTitle;
+
+  /// No description provided for @blockedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldırana kadar birbirinizin gönderilerini ve yorumlarını göremezsiniz.'**
+  String get blockedBody;
+
   /// No description provided for @wallFormatPhoto.
   ///
   /// In tr, this message translates to:

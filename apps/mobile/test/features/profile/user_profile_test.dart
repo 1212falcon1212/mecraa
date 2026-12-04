@@ -176,6 +176,97 @@ void main() {
     });
   });
 
+  group('blocking', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Diğer seçenekler'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks first and then replaces the profile', (tester) async {
+      await openProfile(tester, 'defne.kaya');
+      await openMenu(tester);
+      await tester.tap(find.text('Engelle'));
+      await tester.pumpAndSettle();
+      expect(find.text('defne.kaya engellensin mi?'), findsOneWidget);
+
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(network.blocked, isEmpty);
+      expect(find.text('Defne Kaya'), findsOneWidget);
+
+      await openMenu(tester);
+      await tester.tap(find.text('Engelle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Engelle'));
+      await tester.pumpAndSettle();
+
+      expect(network.blocked, ['user-2']);
+      expect(find.text('defne.kaya engellendi.'), findsOneWidget);
+      expect(find.text('Bu kullanıcıyı engelledin'), findsOneWidget);
+      // Nothing of the profile is left to look at or to act on.
+      expect(find.text('Defne Kaya'), findsNothing);
+      expect(find.byType(ConnectionButton), findsNothing);
+    });
+
+    testWidgets('can be lifted from the blocked profile', (tester) async {
+      network.states['user-2'] = const ConnectionStanding(
+        NetworkConnectionStatus.none,
+        blocked: true,
+      );
+      await openProfile(tester, 'defne.kaya');
+      expect(find.text('Bu kullanıcıyı engelledin'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Engeli kaldır'));
+      await tester.pumpAndSettle();
+
+      expect(network.unblocked, ['user-2']);
+      expect(find.text('Engel kaldırıldı.'), findsOneWidget);
+      expect(find.text('Defne Kaya'), findsOneWidget);
+      // The old connection does not come back by itself.
+      expect(
+        tester.widget<ConnectionButton>(find.byType(ConnectionButton)).status,
+        NetworkConnectionStatus.none,
+      );
+    });
+
+    testWidgets('can be lifted from the menu too', (tester) async {
+      network.states['user-2'] = const ConnectionStanding(
+        NetworkConnectionStatus.none,
+        blocked: true,
+      );
+      await openProfile(tester, 'defne.kaya');
+
+      await openMenu(tester);
+      expect(find.text('Engelle'), findsNothing);
+      await tester.tap(
+        find.widgetWithText(PopupMenuItem<void>, 'Engeli kaldır'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(network.unblocked, ['user-2']);
+    });
+
+    testWidgets('says so when it could not be saved', (tester) async {
+      await openProfile(tester, 'defne.kaya');
+      network.error = const NetworkFailure(offline: true);
+
+      await openMenu(tester);
+      await tester.tap(find.text('Engelle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Engelle'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('İşlem tamamlanamadı. Tekrar dene.'), findsOneWidget);
+    });
+
+    testWidgets('is not offered for a user who was not found', (tester) async {
+      await openProfile(tester, 'nobody');
+
+      expect(find.byTooltip('Diğer seçenekler'), findsNothing);
+    });
+  });
+
   testWidgets('empty tabs speak about the other user', (tester) async {
     await openProfile(tester, 'defne.kaya');
     expect(find.text('defne.kaya henüz gönderi paylaşmadı.'), findsOneWidget);

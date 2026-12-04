@@ -7,12 +7,15 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import { AccessTokenGuard } from '../auth/access-token.guard.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth } from '../auth/current-auth.decorator.js';
+import type { PublicProfileDto } from '../users/dto/public-profile.dto.js';
 import type { UserSummaryDto } from '../users/dto/user-summary.dto.js';
+import { UsersService } from '../users/users.service.js';
 import {
   ConnectionRequestDto,
   type ConnectionStateDto,
@@ -91,5 +94,55 @@ export class NetworkController {
     @Param('id', requestId()) id: string,
   ): Promise<void> {
     return this.network.removeRequest(auth.userId, id);
+  }
+
+  /** The people the caller has blocked. */
+  @Get('blocks')
+  blocked(@CurrentAuth() auth: AuthContext): Promise<UserSummaryDto[]> {
+    return this.network.blocked(auth.userId);
+  }
+
+  @Put('blocks/:userId')
+  @HttpCode(204)
+  block(
+    @CurrentAuth() auth: AuthContext,
+    @Param('userId', userId()) other: string,
+  ): Promise<void> {
+    return this.network.block(auth.userId, other);
+  }
+
+  @Delete('blocks/:userId')
+  @HttpCode(204)
+  unblock(
+    @CurrentAuth() auth: AuthContext,
+    @Param('userId', userId()) other: string,
+  ): Promise<void> {
+    return this.network.unblock(auth.userId, other);
+  }
+}
+
+/**
+ * The profile other users see. It lives here because whether a profile is
+ * there for the caller depends on blocks.
+ */
+@Controller('users')
+@UseGuards(AccessTokenGuard)
+export class ProfilesController {
+  constructor(
+    private readonly users: UsersService,
+    private readonly network: NetworkService,
+  ) {}
+
+  @Get('by-username/:username')
+  async publicProfile(
+    @CurrentAuth() auth: AuthContext,
+    @Param('username') username: string,
+  ): Promise<PublicProfileDto> {
+    const profile = await this.users.findPublicProfile(username);
+    // To someone they blocked, a user looks like a name nobody has.
+    if (await this.network.hasBlocked(profile.id, auth.userId)) {
+      throw networkError(404, 'user_not_found', 'User not found');
+    }
+    return profile;
   }
 }

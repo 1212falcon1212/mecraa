@@ -169,7 +169,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 ### Faz 3 — Network, mesaj, bildirim
 
-- [ ] Bağlantı isteği, kabul, ret, bağlantıyı kaldırma, engelleme (istek, kabul, ret, geri çekme ve kaldırma Faz 2'de yapıldı; kalan: engelleme)
+- [x] Bağlantı isteği, kabul, ret, bağlantıyı kaldırma, engelleme (istek, kabul, ret, geri çekme ve kaldırma Faz 2'de yapıldı; engelleme profildeki menüden yapılır)
 - [ ] Mesaj listesi ve sohbet (WebSocket), gönderi ve hikaye paylaşımı
 - [ ] Bildirim merkezi ve anlık bildirimler
 
@@ -202,7 +202,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 ### Faz 7 — Moderasyon ve yayın
 
-- [ ] Şikayet et ve engelle, yönetim paneli (restoran onayı, şikayet inceleme)
+- [ ] Şikayet et, engellenenler listesi ekranı, yönetim paneli (restoran onayı, şikayet inceleme) (engelleme Faz 3'te yapıldı; `GET /network/blocks` ucu hazır)
 - [ ] Hız sınırlama, sahte sipariş önlemleri, hata izleme
 - [ ] Gizlilik politikası, KVKK aydınlatma metni, hesap silme
 - [ ] App Store ve Google Play başvurusu, pilot ilçede kapalı test

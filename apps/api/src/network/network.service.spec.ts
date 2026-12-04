@@ -1,6 +1,7 @@
 import type { HttpException } from '@nestjs/common';
 import type { DataSource, Repository } from 'typeorm';
 import type { UsersService } from '../users/users.service.js';
+import type { Block } from './block.entity.js';
 import type { Connection } from './connection.entity.js';
 import { NetworkService } from './network.service.js';
 
@@ -19,6 +20,7 @@ describe('NetworkService', () => {
       find,
       createQueryBuilder: () => builder,
     } as unknown as Repository<Connection>,
+    { existsBy: () => Promise.resolve(false) } as unknown as Repository<Block>,
     {} as DataSource,
     { summaries } as unknown as UsersService,
   );

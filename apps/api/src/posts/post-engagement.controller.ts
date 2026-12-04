@@ -23,6 +23,7 @@ import {
 } from '../engagement/dto/engagement.dto.js';
 import { engagementError } from '../engagement/engagement.errors.js';
 import { EngagementService } from '../engagement/engagement.service.js';
+import { NetworkService } from '../network/network.service.js';
 import type { PostResponseDto } from './dto/post-response.dto.js';
 import { postError } from './posts.errors.js';
 import { PostsService } from './posts.service.js';
@@ -52,6 +53,7 @@ export class PostEngagementController {
   constructor(
     private readonly posts: PostsService,
     private readonly engagement: EngagementService,
+    private readonly network: NetworkService,
   ) {}
 
   @Put('like')
@@ -81,7 +83,13 @@ export class PostEngagementController {
     @Query() query: CommentPageQueryDto,
   ): Promise<CommentPageDto> {
     await this.posts.requireVisible(id, auth.userId);
-    return this.engagement.listComments(id, query.limit, query.cursor);
+    // Comments by people on the other side of a block stay out of sight.
+    return this.engagement.listComments(
+      id,
+      query.limit,
+      query.cursor,
+      await this.network.hiddenIds(auth.userId),
+    );
   }
 
   @Post('comments')

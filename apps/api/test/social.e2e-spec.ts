@@ -723,6 +723,177 @@ describe('Network, feed and engagement (e2e)', () => {
     });
   });
 
+  describe('blocks', () => {
+    const block = (who: Account, other: Account) =>
+      put(who, `/network/blocks/${other.userId}`);
+    const state = async (who: Account, other: Account) =>
+      (
+        (await get(who, `/network/status/${other.userId}`).expect(200))
+          .body as StateBody
+      ).status;
+
+    it('require a session', async () => {
+      await http().get('/network/blocks').expect(401);
+      await http().put(`/network/blocks/${crypto.randomUUID()}`).expect(401);
+    });
+
+    it('end the connection and take it out of both counters', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      expect((await stats(a)).networkCount).toBe(1);
+
+      await block(a, b).expect(204);
+      // Blocking again changes nothing.
+      await block(a, b).expect(204);
+
+      expect((await stats(a)).networkCount).toBe(0);
+      expect((await stats(b)).networkCount).toBe(0);
+      expect((await get(a, '/network/connections')).body).toEqual([]);
+      expect((await get(b, '/network/connections')).body).toEqual([]);
+      expect(await state(a, b)).toBe('blocked');
+      // The blocked side is not told.
+      expect(await state(b, a)).toBe('none');
+      expect((await get(a, '/network/blocks')).body).toMatchObject([
+        { id: b.userId, username: b.username },
+      ]);
+      expect((await get(b, '/network/blocks')).body).toEqual([]);
+    });
+
+    it('drop an open request and refuse new ones', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await post(b, '/network/requests', { userId: a.userId }).expect(200);
+
+      await block(a, b).expect(204);
+
+      expect((await get(a, '/network/requests')).body).toEqual([]);
+      const fromBlocked = await post(b, '/network/requests', {
+        userId: a.userId,
+      }).expect(404);
+      expect((fromBlocked.body as { code: string }).code).toBe(
+        'user_not_found',
+      );
+      const fromBlocker = await post(a, '/network/requests', {
+        userId: b.userId,
+      }).expect(409);
+      expect((fromBlocker.body as { code: string }).code).toBe('user_blocked');
+      expect((await stats(a)).networkCount).toBe(0);
+    });
+
+    it('hide the profile and the posts from the blocked user', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      const mine = await publish(a);
+
+      await block(a, b).expect(204);
+
+      const profile = await get(b, `/users/by-username/${a.username}`);
+      expect(profile.status).toBe(404);
+      expect((profile.body as { code: string }).code).toBe('user_not_found');
+      await get(b, `/users/by-username/${a.username}/posts`).expect(404);
+      await get(b, `/posts/${mine.id}`).expect(404);
+      expect(await feedIds(b, 'city')).not.toContain(mine.id);
+      // Nothing can be done with a post that is not there.
+      await put(b, `/posts/${mine.id}/like`).expect(404);
+      await post(b, `/posts/${mine.id}/comments`, { text: 'Selam' }).expect(
+        404,
+      );
+      await post(b, `/posts/${mine.id}/shares`, {
+        recipientIds: [crypto.randomUUID()],
+      }).expect(404);
+    });
+
+    it('hide the blocked user’s posts from the blocker, who still finds the profile', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      const theirs = await publish(b);
+      expect(await feedIds(a, 'city')).toContain(theirs.id);
+
+      await block(a, b).expect(204);
+
+      expect(await feedIds(a, 'city')).not.toContain(theirs.id);
+      await get(a, `/posts/${theirs.id}`).expect(404);
+      await put(a, `/posts/${theirs.id}/like`).expect(404);
+      // The profile stays reachable so that the block can be lifted there.
+      await get(a, `/users/by-username/${b.username}`).expect(200);
+      const posts = await get(a, `/users/by-username/${b.username}/posts`);
+      expect((posts.body as PageBody).items).toEqual([]);
+    });
+
+    it('hide each other’s comments on someone else’s post', async () => {
+      const [author, a, b] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      const target = await publish(author);
+      const say = (who: Account, text: string) =>
+        post(who, `/posts/${target.id}/comments`, { text }).expect(201);
+      await say(a, 'A buradaydı');
+      await say(b, 'B buradaydı');
+      const texts = async (who: Account) =>
+        (
+          (await get(who, `/posts/${target.id}/comments`).expect(200)).body as {
+            items: CommentBody[];
+          }
+        ).items.map((comment) => comment.text);
+
+      await block(a, b).expect(204);
+
+      expect(await texts(a)).toEqual(['A buradaydı']);
+      expect(await texts(b)).toEqual(['B buradaydı']);
+      expect(await texts(author)).toEqual(['A buradaydı', 'B buradaydı']);
+    });
+
+    it('keep the points earlier interactions earned', async () => {
+      const [author, fan] = await Promise.all([account(), account()]);
+      const target = await publish(author);
+      await put(fan, `/posts/${target.id}/like`).expect(200);
+      expect(await score(author)).toBe(1);
+
+      await block(author, fan).expect(204);
+
+      expect(await score(author)).toBe(1);
+    });
+
+    it('can be lifted only by the blocker; the connection does not return', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      const mine = await publish(a);
+      await block(a, b).expect(204);
+
+      await del(b, `/network/blocks/${a.userId}`).expect(404);
+      await get(b, `/posts/${mine.id}`).expect(404);
+
+      await del(a, `/network/blocks/${b.userId}`).expect(204);
+      await del(a, `/network/blocks/${b.userId}`).expect(404);
+
+      await get(b, `/posts/${mine.id}`).expect(200);
+      await get(b, `/users/by-username/${a.username}`).expect(200);
+      expect(await state(a, b)).toBe('none');
+      expect((await stats(a)).networkCount).toBe(0);
+      // They can ask each other again.
+      await connect(a, b);
+    });
+
+    it('work in both directions at once', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await block(a, b).expect(204);
+      // Being blocked does not take away the right to block back.
+      await block(b, a).expect(204);
+
+      await del(a, `/network/blocks/${b.userId}`).expect(204);
+      // B's own block still stands.
+      await get(a, `/users/by-username/${b.username}`).expect(404);
+    });
+
+    it('reject yourself and people who do not exist', async () => {
+      const a = await account();
+
+      const self = await block(a, a).expect(400);
+      expect((self.body as { code: string }).code).toBe('block_self');
+      await put(a, `/network/blocks/${crypto.randomUUID()}`).expect(404);
+      await put(a, '/network/blocks/not-an-id').expect(404);
+    });
+  });
+
   describe('video posts', () => {
     let dir: string;
     let clip: Buffer;

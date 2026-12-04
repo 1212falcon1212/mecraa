@@ -26,21 +26,29 @@ class NetworkUser {
 
 /// How the signed-in user and another user stand to each other.
 class ConnectionStanding {
-  const ConnectionStanding(this.status, {this.requestId});
+  const ConnectionStanding(this.status, {this.requestId, this.blocked = false});
 
   factory ConnectionStanding.fromJson(Map<String, dynamic> json) {
-    return ConnectionStanding(switch (json['status']) {
-      'pending_sent' => NetworkConnectionStatus.requestSent,
-      'pending_received' => NetworkConnectionStatus.requestReceived,
-      'connected' => NetworkConnectionStatus.connected,
-      _ => NetworkConnectionStatus.none,
-    }, requestId: json['requestId'] as String?);
+    return ConnectionStanding(
+      switch (json['status']) {
+        'pending_sent' => NetworkConnectionStatus.requestSent,
+        'pending_received' => NetworkConnectionStatus.requestReceived,
+        'connected' => NetworkConnectionStatus.connected,
+        _ => NetworkConnectionStatus.none,
+      },
+      requestId: json['requestId'] as String?,
+      blocked: json['status'] == 'blocked',
+    );
   }
 
   final NetworkConnectionStatus status;
 
   /// The open request while one is pending.
   final String? requestId;
+
+  /// True when the signed-in user has blocked the other. The other side is
+  /// never told, so a block by them shows up as a missing user instead.
+  final bool blocked;
 }
 
 /// A connection request waiting for the signed-in user's answer.

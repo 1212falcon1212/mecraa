@@ -4,6 +4,7 @@ import { DataSource, Repository } from 'typeorm';
 import { isUniqueViolation } from '../common/db-errors.js';
 import type { UserSummaryDto } from '../users/dto/user-summary.dto.js';
 import { UsersService } from '../users/users.service.js';
+import { Block } from './block.entity.js';
 import { Connection } from './connection.entity.js';
 import type {
   ConnectionStateDto,
@@ -19,6 +20,7 @@ export class NetworkService {
   constructor(
     @InjectRepository(Connection)
     private readonly connections: Repository<Connection>,
+    @InjectRepository(Block) private readonly blocks: Repository<Block>,
     private readonly dataSource: DataSource,
     private readonly users: UsersService,
   ) {}
@@ -39,6 +41,14 @@ export class NetworkService {
     const people = await this.users.summaries([userId, targetId]);
     if (!people.has(targetId) || !people.has(userId)) {
       throw networkError(404, 'user_not_found', 'User not found');
+    }
+
+    if (await this.hasBlocked(targetId, userId)) {
+      // Reported like an account that does not exist.
+      throw networkError(404, 'user_not_found', 'User not found');
+    }
+    if (await this.hasBlocked(userId, targetId)) {
+      throw networkError(409, 'user_blocked', 'You have blocked this user');
     }
 
     const existing = await this.between(userId, targetId);
@@ -123,6 +133,11 @@ export class NetworkService {
     if (userId === otherId) {
       return { status: 'self', requestId: null };
     }
+    // Only the blocker learns about a block; to the blocked user the other
+    // simply is not there.
+    if (await this.hasBlocked(userId, otherId)) {
+      return { status: 'blocked', requestId: null };
+    }
     const row = await this.between(userId, otherId);
     if (!row) {
       return { status: 'none', requestId: null };
@@ -178,6 +193,90 @@ export class NetworkService {
 
   async areConnected(a: string, b: string): Promise<boolean> {
     return (await this.between(a, b))?.status === 'accepted';
+  }
+
+  /**
+   * Blocks `targetId`. Whatever connected the two, a connection or an open
+   * request, ends with it. Blocking someone twice changes nothing.
+   */
+  async block(userId: string, targetId: string): Promise<void> {
+    if (userId === targetId) {
+      throw networkError(400, 'block_self', 'You cannot block yourself');
+    }
+    const people = await this.users.summaries([targetId]);
+    // Someone who blocked the caller is as good as gone for them, but may
+    // still be blocked back.
+    if (!people.has(targetId)) {
+      throw networkError(404, 'user_not_found', 'User not found');
+    }
+    await this.dataSource.transaction(async (manager) => {
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(Block)
+        .values({ blockerId: userId, blockedId: targetId })
+        .orIgnore()
+        .execute();
+      const removed = await manager
+        .createQueryBuilder()
+        .delete()
+        .from(Connection)
+        .where(PAIR, { a: userId, b: targetId })
+        .returning('status')
+        .execute();
+      const rows = removed.raw as { status: string }[];
+      if (rows.some((row) => row.status === 'accepted')) {
+        await this.users.adjustNetworkCount(userId, -1, manager);
+        await this.users.adjustNetworkCount(targetId, -1, manager);
+      }
+    });
+  }
+
+  /** Lifts the caller's block. The old connection does not come back. */
+  async unblock(userId: string, targetId: string): Promise<void> {
+    const result = await this.blocks.delete({
+      blockerId: userId,
+      blockedId: targetId,
+    });
+    if (result.affected !== 1) {
+      throw networkError(404, 'block_not_found', 'You have not blocked them');
+    }
+  }
+
+  /** The people `userId` has blocked, newest first. */
+  async blocked(userId: string): Promise<UserSummaryDto[]> {
+    const rows = await this.blocks.find({
+      where: { blockerId: userId },
+      order: { createdAt: 'DESC' },
+      take: LIST_LIMIT,
+    });
+    const people = await this.users.summaries(rows.map((row) => row.blockedId));
+    return rows.flatMap((row) => people.get(row.blockedId) ?? []);
+  }
+
+  hasBlocked(blockerId: string, blockedId: string): Promise<boolean> {
+    return this.blocks.existsBy({ blockerId, blockedId });
+  }
+
+  /** True when either of the two has blocked the other. */
+  async isBlockedBetween(a: string, b: string): Promise<boolean> {
+    return (
+      a !== b &&
+      ((await this.hasBlocked(a, b)) || (await this.hasBlocked(b, a)))
+    );
+  }
+
+  /**
+   * Everyone whose content `userId` must not see: the people they blocked
+   * and the people who blocked them.
+   */
+  async hiddenIds(userId: string): Promise<string[]> {
+    const rows = await this.blocks.find({
+      where: [{ blockerId: userId }, { blockedId: userId }],
+    });
+    return rows.map((row) =>
+      row.blockerId === userId ? row.blockedId : row.blockerId,
+    );
   }
 
   private between(a: string, b: string): Promise<Connection | null> {

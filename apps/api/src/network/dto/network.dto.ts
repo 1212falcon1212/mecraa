@@ -12,6 +12,7 @@ export const CONNECTION_STATES = [
   'pending_sent',
   'pending_received',
   'connected',
+  'blocked',
 ] as const;
 export type ConnectionState = (typeof CONNECTION_STATES)[number];
 
