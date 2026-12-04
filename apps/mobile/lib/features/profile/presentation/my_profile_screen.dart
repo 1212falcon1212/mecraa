@@ -6,9 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/media/media_image.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/app_icon_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
+import '../../feed/data/feed_repository.dart';
+import '../../feed/presentation/feed_controller.dart';
+import '../../feed/presentation/widgets/main_nav.dart';
 import '../../posts/domain/post.dart';
 import '../../posts/presentation/post_controllers.dart';
 import '../../posts/presentation/widgets/user_post_grid.dart';
@@ -66,6 +70,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     // The new post belongs at the top of the grid and in the counter.
     ref.invalidate(userPostsProvider(post.authorUsername));
     ref.invalidate(myProfileProvider);
+    ref.invalidate(feedProvider(FeedKind.city));
     messenger.showSnackBar(SnackBar(content: Text(l10n.createPostSuccess)));
   }
 
@@ -83,6 +88,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     if (user == null) return const SizedBox.shrink();
 
     return Scaffold(
+      extendBody: true,
+      bottomNavigationBar: const MainNav(current: AppNavDestination.profile),
       appBar: AppBar(
         titleSpacing: AppSpacing.pageMargin,
         title: ProfileAppBarTitle(

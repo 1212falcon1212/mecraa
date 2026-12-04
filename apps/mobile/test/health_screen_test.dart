@@ -12,6 +12,7 @@ import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import 'support/fakes.dart';
+import 'support/navigation.dart';
 
 class _FakeHealthRepository implements HealthRepository {
   _FakeHealthRepository(this._fetch);
@@ -34,6 +35,7 @@ Future<void> _pumpApp(WidgetTester tester, HealthRepository repository) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...socialOverrides(),
         sessionStoreProvider.overrideWithValue(store),
         healthRepositoryProvider.overrideWithValue(repository),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
@@ -46,6 +48,7 @@ Future<void> _pumpApp(WidgetTester tester, HealthRepository repository) async {
     ),
   );
   await tester.pumpAndSettle();
+  await showMyProfileIfHome(tester);
   await tester.tap(find.byTooltip('Menü'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Geliştirici ekranı'));

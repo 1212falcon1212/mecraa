@@ -99,7 +99,7 @@ Tek Flutter uygulaması, tek NestJS backend ve tek PostgreSQL veritabanı yeterl
 | Gerçek zamanlı | WebSocket (NestJS gateway) | Mesajlaşma ve sipariş durumu |
 | Bildirim | Firebase Cloud Messaging | Bağlantı isteği, beğeni, yorum, yeni sipariş |
 | Fotoğraf | S3 uyumlu depolama + CDN | VPS diskini ve bant genişliğini korur |
-| Video | Yönetilen video servisi (dönüştürme ve dağıtım) | 9:16 videoyu VPS'te işlemek pahalı ve kırılgan |
+| Video | İlk sürümde API içinde `ffmpeg` (720p MP4 + kapak); `VideoProcessor` arayüzüyle yönetilen servise geçilebilir | 2026-12-04 kararı (`docs/decisions.md`); yük artarsa yönetilen servis |
 | SMS | Bir SMS sağlayıcısı | Telefon doğrulama; ilk sürümdeki tek zorunlu dış servis |
 | Yönetim paneli | Next.js, küçük bir web arayüzü | Restoran onayı ve şikayet inceleme |
 
@@ -160,16 +160,16 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 - [x] Fotoğraf ve metin gönderisi, mekan etiketi, görünürlük seçimi
 - [x] Profil fotoğrafı yükleme (`media` modülü üzerinden; `CardAvatar` fotoğrafı gösterir)
-- [ ] Video gönderisi: yükleme, dönüştürme, oynatma
-- [ ] Kent Duvarı ve Network akışı, sayfalama, tam ekran dikey akış
-- [ ] Beğeni, yorum, paylaşım (Network'e gönder)
-- [ ] Etkileşim puanı hesabı ve profilde gösterimi
+- [x] Video gönderisi: yükleme, dönüştürme, oynatma
+- [x] Kent Duvarı ve Network akışı, sayfalama, tam ekran dikey akış
+- [x] Beğeni, yorum, paylaşım (Network'e gönder; paylaşım kaydı ve puanı var, alıcıya mesaj olarak iletimi Faz 3'te)
+- [x] Etkileşim puanı hesabı ve profilde gösterimi
 
 **Bitiş ölçütü:** İki test kullanıcısı aynı ilçede birbirinin gönderisini görür, etkileşim puanı doğru artar ve geri alınır.
 
 ### Faz 3 — Network, mesaj, bildirim
 
-- [ ] Bağlantı isteği, kabul, ret, bağlantıyı kaldırma, engelleme
+- [ ] Bağlantı isteği, kabul, ret, bağlantıyı kaldırma, engelleme (istek, kabul, ret, geri çekme ve kaldırma Faz 2'de yapıldı; kalan: engelleme)
 - [ ] Mesaj listesi ve sohbet (WebSocket), gönderi ve hikaye paylaşımı
 - [ ] Bildirim merkezi ve anlık bildirimler
 

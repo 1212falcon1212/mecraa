@@ -647,9 +647,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get createPostTabText => 'Metin';
 
   @override
-  String get createPostVideoSoon => 'Video gönderileri yakında.';
-
-  @override
   String get createPostPickPhoto => 'Fotoğraf seç';
 
   @override
@@ -853,4 +850,203 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get postGridLoadMore => 'Daha fazla göster';
+
+  @override
+  String get feedTabCity => 'Kent Duvarı';
+
+  @override
+  String get feedTabNetwork => 'Network';
+
+  @override
+  String get feedCityEmptyTitle => 'Kent Duvarı henüz boş';
+
+  @override
+  String feedCityEmptyBody(String district) {
+    return '$district için ilk gönderiyi sen paylaş.';
+  }
+
+  @override
+  String get feedNetworkEmptyTitle => 'Network akışın boş';
+
+  @override
+  String get feedNetworkEmptyBody =>
+      'Bağlantı kurduğun kişilerin gönderileri burada görünür.';
+
+  @override
+  String get feedLoadError => 'Akış yüklenemedi.';
+
+  @override
+  String get feedLoadMoreError => 'Devamı yüklenemedi.';
+
+  @override
+  String get feedNotifications => 'Bildirimler';
+
+  @override
+  String get notificationsEmpty => 'Yeni bildirim yok';
+
+  @override
+  String get notificationsLoadError => 'Bildirimler yüklenemedi.';
+
+  @override
+  String get notificationConnectionRequest => 'sana bağlantı isteği gönderdi.';
+
+  @override
+  String get notificationDecline => 'İsteği reddet';
+
+  @override
+  String get sheetClose => 'Kapat';
+
+  @override
+  String get navMessagesSoon => 'Mesajlar yakında.';
+
+  @override
+  String serviceSoon(String service) {
+    return '$service yakında.';
+  }
+
+  @override
+  String get commentsTitle => 'Yorumlar';
+
+  @override
+  String get commentsEmptyTitle => 'Henüz yorum yok';
+
+  @override
+  String get commentsEmptyBody => 'İlk yorumu sen yaz.';
+
+  @override
+  String get commentsHint => 'Yorum yaz…';
+
+  @override
+  String get commentsSend => 'Paylaş';
+
+  @override
+  String get commentsDisabled => 'Bu gönderide yorumlar kapalı.';
+
+  @override
+  String get commentsLoadError => 'Yorumlar yüklenemedi.';
+
+  @override
+  String get commentsLoadMore => 'Daha fazla yorum';
+
+  @override
+  String get commentDelete => 'Yorumu sil';
+
+  @override
+  String get shareTitle => 'Network’e Gönder';
+
+  @override
+  String get shareSubtitle => 'Bağlantı seçerek gönderiyi ilet';
+
+  @override
+  String get shareSend => 'Gönder';
+
+  @override
+  String get shareSent => 'Gönderildi';
+
+  @override
+  String get shareEmptyTitle => 'Henüz bağlantın yok';
+
+  @override
+  String get shareEmptyBody =>
+      'Bağlantı kurduğun kişilere gönderi iletebilirsin.';
+
+  @override
+  String get shareLoadError => 'Bağlantıların yüklenemedi.';
+
+  @override
+  String get likeError => 'Beğeni kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get connectionError => 'İşlem tamamlanamadı. Tekrar dene.';
+
+  @override
+  String get connectionDisconnectTitle => 'Bağlantı kaldırılsın mı?';
+
+  @override
+  String connectionDisconnectBody(String username) {
+    return '$username ile Network bağlantın sona erer.';
+  }
+
+  @override
+  String get connectionDisconnectConfirm => 'Kaldır';
+
+  @override
+  String get connectionCancel => 'Vazgeç';
+
+  @override
+  String get wallFormatPhoto => 'Fotoğraf';
+
+  @override
+  String wallFormatVideo(String duration) {
+    return 'Video • $duration';
+  }
+
+  @override
+  String get wallFormatText => 'Metin';
+
+  @override
+  String wallCounter(int index, int total) {
+    return '$index/$total';
+  }
+
+  @override
+  String get wallPrevious => 'Önceki gönderi';
+
+  @override
+  String get wallNext => 'Sonraki gönderi';
+
+  @override
+  String postVideoDescription(String username) {
+    return '$username kullanıcısının videosu';
+  }
+
+  @override
+  String get postVideoError => 'Video oynatılamadı.';
+
+  @override
+  String get createPostPickVideo => 'Video seç';
+
+  @override
+  String get createPostPickVideoHint => 'En fazla 60 saniye ve 100 MB.';
+
+  @override
+  String get createPostChangeVideo => 'Videoyu değiştir';
+
+  @override
+  String get createPostRemoveVideo => 'Videoyu kaldır';
+
+  @override
+  String get createPostRecordVideo => 'Video çek';
+
+  @override
+  String get createPostVideoSelected => 'Seçilen video';
+
+  @override
+  String createPostVideoUploading(int percent) {
+    return 'Video yükleniyor… %$percent';
+  }
+
+  @override
+  String get createPostVideoProcessing => 'Video işleniyor…';
+
+  @override
+  String get videoPickTooLarge => 'Video çok büyük. En çok 100 MB olabilir.';
+
+  @override
+  String get postErrorVideoTooLarge => 'Video 100 MB\'den büyük olamaz.';
+
+  @override
+  String get postErrorVideoTooLong => 'Video 60 saniyeden uzun olamaz.';
+
+  @override
+  String get postErrorVideoUnsupported => 'Bu dosya video olarak okunamadı.';
+
+  @override
+  String get postErrorVideoFailed => 'Video işlenemedi. Başka bir video dene.';
+
+  @override
+  String get postErrorCommentsDisabled => 'Bu gönderide yorumlar kapalı.';
+
+  @override
+  String get postErrorShareNotAllowed => 'Bu gönderi iletilemiyor.';
 }

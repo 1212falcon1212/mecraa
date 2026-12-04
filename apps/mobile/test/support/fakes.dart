@@ -9,7 +9,15 @@ import 'package:mecraa/features/health/domain/health_status.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/location/domain/district.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:mecraa/core/media/photo_picker.dart';
+import 'package:mecraa/core/media/video_picker.dart';
+import 'package:mecraa/core/widgets/connection_button.dart';
+import 'package:mecraa/features/engagement/data/engagement_repository.dart';
+import 'package:mecraa/features/engagement/domain/comment.dart';
+import 'package:mecraa/features/feed/data/feed_repository.dart';
+import 'package:mecraa/features/network/data/network_repository.dart';
+import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
 import 'package:mecraa/features/posts/domain/post_failure.dart';
@@ -344,7 +352,7 @@ Post testPost(
     text: text,
     media: [
       if (photoUrl != null)
-        PostPhotoAsset(id: 'media-$id', url: photoUrl, width: 3, height: 4),
+        PostMediaAsset(id: 'media-$id', url: photoUrl, width: 3, height: 4),
     ],
     place: place,
     district: kadikoy,
@@ -385,6 +393,27 @@ class FakePostRepository implements PostRepository {
     return 'media-${uploads.length}';
   }
 
+  final List<PickedVideo> videoUploads = [];
+  final List<String> awaitedVideos = [];
+  Object? videoError;
+
+  @override
+  Future<String> uploadVideo(
+    PickedVideo video, {
+    void Function(double fraction)? onProgress,
+  }) async {
+    videoUploads.add(video);
+    if (uploadError case final error?) throw error;
+    onProgress?.call(1);
+    return 'video-${videoUploads.length}';
+  }
+
+  @override
+  Future<void> waitForVideo(String mediaId) async {
+    awaitedVideos.add(mediaId);
+    if (videoError case final error?) throw error;
+  }
+
   @override
   Future<Post> create(PostDraft draft, {String? mediaId}) async {
     created.add((draft: draft, mediaId: mediaId));
@@ -397,11 +426,15 @@ class FakePostRepository implements PostRepository {
       text: draft.text.trim().isEmpty ? null : draft.text.trim(),
       media: [
         if (mediaId != null)
-          PostPhotoAsset(
+          PostMediaAsset(
             id: mediaId,
             url: 'https://media.test/$mediaId.jpg',
             width: 3,
             height: 4,
+            isVideo: draft.type == PostType.video,
+            posterUrl: draft.type == PostType.video
+                ? 'https://media.test/$mediaId-poster.jpg'
+                : null,
           ),
       ],
       place: switch (place) {
@@ -466,4 +499,242 @@ class FakePhotoPicker implements PhotoPicker {
     if (error case final error?) throw error;
     return result;
   }
+}
+
+class FakeVideoPicker implements VideoPicker {
+  /// Returned by [pick]; null behaves like the user backing out.
+  PickedVideo? result = const PickedVideo(
+    path: '/tmp/clip.mov',
+    name: 'clip.mov',
+    sizeBytes: 5 * 1024 * 1024,
+  );
+  Object? error;
+  final List<PhotoSource> sources = [];
+
+  @override
+  Future<PickedVideo?> pick(PhotoSource source) async {
+    sources.add(source);
+    if (error case final error?) throw error;
+    return result;
+  }
+}
+
+/// Serves the two feeds from lists, newest first.
+class FakeFeedRepository implements FeedRepository {
+  final Map<FeedKind, List<Post>> feeds = {
+    FeedKind.city: [],
+    FeedKind.network: [],
+  };
+  int pageSize = 24;
+  Object? error;
+  final List<({FeedKind kind, String? cursor})> fetched = [];
+
+  @override
+  Future<PostPage> fetch(FeedKind kind, {String? cursor}) async {
+    fetched.add((kind: kind, cursor: cursor));
+    if (error case final error?) throw error;
+    final all = feeds[kind]!;
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = (start + pageSize).clamp(0, all.length);
+    return PostPage(
+      items: all.sublist(start, end),
+      nextCursor: end < all.length ? '$end' : null,
+    );
+  }
+}
+
+/// Keeps likes, comments and shares in memory, like the API would.
+class FakeEngagementRepository implements EngagementRepository {
+  FakeEngagementRepository([this.posts = const []]);
+
+  /// Posts the fake answers with after a like or a share.
+  List<Post> posts;
+  final Map<String, List<Comment>> commentsByPost = {};
+  Object? likeError;
+  Object? commentError;
+  Object? shareError;
+
+  /// Runs before a like is saved, e.g. to hold the request open.
+  Future<void> Function()? beforeLike;
+
+  final List<({String postId, bool liked})> likes = [];
+  final List<({String postId, String text})> added = [];
+  final List<String> removed = [];
+  final List<({String postId, List<String> recipientIds})> shares = [];
+
+  Post _find(String id) => posts.firstWhere((post) => post.id == id);
+
+  void _replace(Post post) {
+    posts = [
+      for (final other in posts)
+        if (other.id == post.id) post else other,
+    ];
+  }
+
+  @override
+  Future<Post> setLiked(String postId, {required bool liked}) async {
+    likes.add((postId: postId, liked: liked));
+    await beforeLike?.call();
+    if (likeError case final error?) throw error;
+    final post = _find(postId);
+    final saved = post.copyWith(
+      likedByMe: liked,
+      likeCount:
+          post.likeCount + (liked == post.likedByMe ? 0 : (liked ? 1 : -1)),
+    );
+    _replace(saved);
+    return saved;
+  }
+
+  @override
+  Future<CommentPage> comments(String postId, {String? cursor}) async {
+    if (commentError case final error?) throw error;
+    return CommentPage(items: [...?commentsByPost[postId]]);
+  }
+
+  @override
+  Future<Comment> addComment(String postId, String text) async {
+    added.add((postId: postId, text: text));
+    if (commentError case final error?) throw error;
+    final comment = Comment(
+      id: 'comment-${added.length}',
+      text: text.trim(),
+      createdAt: DateTime.now(),
+      authorId: testUser.id,
+      authorUsername: testUser.username!,
+    );
+    commentsByPost.putIfAbsent(postId, () => []).add(comment);
+    return comment;
+  }
+
+  @override
+  Future<void> removeComment(String postId, String commentId) async {
+    removed.add(commentId);
+    if (commentError case final error?) throw error;
+    commentsByPost[postId]?.removeWhere((comment) => comment.id == commentId);
+  }
+
+  @override
+  Future<Post> share(String postId, List<String> recipientIds) async {
+    shares.add((postId: postId, recipientIds: recipientIds));
+    if (shareError case final error?) throw error;
+    final post = _find(postId);
+    final saved = post.copyWith(
+      shareCount: post.shareCount + recipientIds.length,
+    );
+    _replace(saved);
+    return saved;
+  }
+}
+
+const elif = NetworkUser(
+  id: 'user-3',
+  username: 'elif.lens',
+  displayName: 'Elif Demir',
+);
+
+/// Keeps connections and requests in memory, like the API would.
+class FakeNetworkRepository implements NetworkRepository {
+  /// How the signed-in user stands to each user id; unknown ids are `none`.
+  final Map<String, ConnectionStanding> states = {};
+  List<IncomingRequest> requests = [];
+  List<NetworkUser> people = [];
+  Object? error;
+
+  final List<String> requested = [];
+  final List<String> accepted = [];
+  final List<String> removedRequests = [];
+  final List<String> disconnected = [];
+
+  @override
+  Future<ConnectionStanding> state(String userId) async {
+    if (error case final error?) throw error;
+    return states[userId] ??
+        const ConnectionStanding(NetworkConnectionStatus.none);
+  }
+
+  @override
+  Future<ConnectionStanding> request(String userId) async {
+    requested.add(userId);
+    if (error case final error?) throw error;
+    return states[userId] = const ConnectionStanding(
+      NetworkConnectionStatus.requestSent,
+      requestId: 'request-sent',
+    );
+  }
+
+  @override
+  Future<void> accept(String requestId) async {
+    accepted.add(requestId);
+    if (error case final error?) throw error;
+    for (final request in requests.where((r) => r.id == requestId)) {
+      people = [...people, request.user];
+      states[request.user.id] = const ConnectionStanding(
+        NetworkConnectionStatus.connected,
+      );
+    }
+    for (final entry in states.entries.toList()) {
+      if (entry.value.requestId == requestId) {
+        states[entry.key] = const ConnectionStanding(
+          NetworkConnectionStatus.connected,
+        );
+      }
+    }
+    requests = [
+      for (final request in requests)
+        if (request.id != requestId) request,
+    ];
+  }
+
+  @override
+  Future<void> removeRequest(String requestId) async {
+    removedRequests.add(requestId);
+    if (error case final error?) throw error;
+    states.removeWhere((_, state) => state.requestId == requestId);
+    requests = [
+      for (final request in requests)
+        if (request.id != requestId) request,
+    ];
+  }
+
+  @override
+  Future<void> disconnect(String userId) async {
+    disconnected.add(userId);
+    if (error case final error?) throw error;
+    states.remove(userId);
+    people = [
+      for (final person in people)
+        if (person.id != userId) person,
+    ];
+  }
+
+  @override
+  Future<List<IncomingRequest>> incoming() async {
+    if (error case final error?) throw error;
+    return requests;
+  }
+
+  @override
+  Future<List<NetworkUser>> connections() async {
+    if (error case final error?) throw error;
+    return people;
+  }
+}
+
+/// Overrides for the feed, engagement and network features, which every
+/// screen behind sign-in reaches. Pass a fake to inspect or prepare it.
+List<Override> socialOverrides({
+  FakeFeedRepository? feed,
+  FakeEngagementRepository? engagement,
+  FakeNetworkRepository? network,
+}) {
+  return [
+    feedRepositoryProvider.overrideWithValue(feed ?? FakeFeedRepository()),
+    engagementRepositoryProvider.overrideWithValue(
+      engagement ?? FakeEngagementRepository(),
+    ),
+    networkRepositoryProvider.overrideWithValue(
+      network ?? FakeNetworkRepository(),
+    ),
+  ];
 }

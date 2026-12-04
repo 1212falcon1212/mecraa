@@ -23,6 +23,7 @@ import 'package:mecraa/features/profile/presentation/user_profile_screen.dart';
 import 'package:mecraa/l10n/app_localizations.dart';
 
 import '../../support/fakes.dart';
+import '../../support/navigation.dart';
 
 void main() {
   late InMemorySessionStore store;
@@ -36,6 +37,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...socialOverrides(),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -55,6 +57,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await showMyProfileIfHome(tester);
     return ProviderScope.containerOf(tester.element(find.byType(MecraaApp)));
   }
 

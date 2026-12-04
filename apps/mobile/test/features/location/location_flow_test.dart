@@ -15,6 +15,8 @@ import 'package:mecraa/features/location/domain/location_failure.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 
+import 'package:mecraa/features/feed/presentation/home_screen.dart';
+
 import '../../support/fakes.dart';
 
 const _fix = LocationFix(latitude: 40.9927, longitude: 29.0237);
@@ -28,6 +30,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...socialOverrides(),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -341,7 +344,7 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('Kadıköy, İstanbul'), findsOneWidget);
-      expect(find.text('Profili düzenle'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 }

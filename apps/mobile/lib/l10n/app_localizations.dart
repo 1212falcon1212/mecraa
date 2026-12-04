@@ -1216,12 +1216,6 @@ abstract class AppLocalizations {
   /// **'Metin'**
   String get createPostTabText;
 
-  /// No description provided for @createPostVideoSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Video gönderileri yakında.'**
-  String get createPostVideoSoon;
-
   /// No description provided for @createPostPickPhoto.
   ///
   /// In tr, this message translates to:
@@ -1581,6 +1575,372 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Daha fazla göster'**
   String get postGridLoadMore;
+
+  /// No description provided for @feedTabCity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kent Duvarı'**
+  String get feedTabCity;
+
+  /// No description provided for @feedTabNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network'**
+  String get feedTabNetwork;
+
+  /// No description provided for @feedCityEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kent Duvarı henüz boş'**
+  String get feedCityEmptyTitle;
+
+  /// No description provided for @feedCityEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district} için ilk gönderiyi sen paylaş.'**
+  String feedCityEmptyBody(String district);
+
+  /// No description provided for @feedNetworkEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network akışın boş'**
+  String get feedNetworkEmptyTitle;
+
+  /// No description provided for @feedNetworkEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurduğun kişilerin gönderileri burada görünür.'**
+  String get feedNetworkEmptyBody;
+
+  /// No description provided for @feedLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akış yüklenemedi.'**
+  String get feedLoadError;
+
+  /// No description provided for @feedLoadMoreError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamı yüklenemedi.'**
+  String get feedLoadMoreError;
+
+  /// No description provided for @feedNotifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get feedNotifications;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bildirim yok'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler yüklenemedi.'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationConnectionRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'sana bağlantı isteği gönderdi.'**
+  String get notificationConnectionRequest;
+
+  /// No description provided for @notificationDecline.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsteği reddet'**
+  String get notificationDecline;
+
+  /// No description provided for @sheetClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get sheetClose;
+
+  /// No description provided for @navMessagesSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar yakında.'**
+  String get navMessagesSoon;
+
+  /// No description provided for @serviceSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'{service} yakında.'**
+  String serviceSoon(String service);
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumlar'**
+  String get commentsTitle;
+
+  /// No description provided for @commentsEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz yorum yok'**
+  String get commentsEmptyTitle;
+
+  /// No description provided for @commentsEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk yorumu sen yaz.'**
+  String get commentsEmptyBody;
+
+  /// No description provided for @commentsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorum yaz…'**
+  String get commentsHint;
+
+  /// No description provided for @commentsSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get commentsSend;
+
+  /// No description provided for @commentsDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gönderide yorumlar kapalı.'**
+  String get commentsDisabled;
+
+  /// No description provided for @commentsLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumlar yüklenemedi.'**
+  String get commentsLoadError;
+
+  /// No description provided for @commentsLoadMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla yorum'**
+  String get commentsLoadMore;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumu sil'**
+  String get commentDelete;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network’e Gönder'**
+  String get shareTitle;
+
+  /// No description provided for @shareSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı seçerek gönderiyi ilet'**
+  String get shareSubtitle;
+
+  /// No description provided for @shareSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get shareSend;
+
+  /// No description provided for @shareSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderildi'**
+  String get shareSent;
+
+  /// No description provided for @shareEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bağlantın yok'**
+  String get shareEmptyTitle;
+
+  /// No description provided for @shareEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurduğun kişilere gönderi iletebilirsin.'**
+  String get shareEmptyBody;
+
+  /// No description provided for @shareLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantıların yüklenemedi.'**
+  String get shareLoadError;
+
+  /// No description provided for @likeError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beğeni kaydedilemedi. Tekrar dene.'**
+  String get likeError;
+
+  /// No description provided for @connectionError.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem tamamlanamadı. Tekrar dene.'**
+  String get connectionError;
+
+  /// No description provided for @connectionDisconnectTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kaldırılsın mı?'**
+  String get connectionDisconnectTitle;
+
+  /// No description provided for @connectionDisconnectBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} ile Network bağlantın sona erer.'**
+  String connectionDisconnectBody(String username);
+
+  /// No description provided for @connectionDisconnectConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get connectionDisconnectConfirm;
+
+  /// No description provided for @connectionCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get connectionCancel;
+
+  /// No description provided for @wallFormatPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf'**
+  String get wallFormatPhoto;
+
+  /// No description provided for @wallFormatVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video • {duration}'**
+  String wallFormatVideo(String duration);
+
+  /// No description provided for @wallFormatText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin'**
+  String get wallFormatText;
+
+  /// No description provided for @wallCounter.
+  ///
+  /// In tr, this message translates to:
+  /// **'{index}/{total}'**
+  String wallCounter(int index, int total);
+
+  /// No description provided for @wallPrevious.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki gönderi'**
+  String get wallPrevious;
+
+  /// No description provided for @wallNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki gönderi'**
+  String get wallNext;
+
+  /// No description provided for @postVideoDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} kullanıcısının videosu'**
+  String postVideoDescription(String username);
+
+  /// No description provided for @postVideoError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video oynatılamadı.'**
+  String get postVideoError;
+
+  /// No description provided for @createPostPickVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video seç'**
+  String get createPostPickVideo;
+
+  /// No description provided for @createPostPickVideoHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 60 saniye ve 100 MB.'**
+  String get createPostPickVideoHint;
+
+  /// No description provided for @createPostChangeVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Videoyu değiştir'**
+  String get createPostChangeVideo;
+
+  /// No description provided for @createPostRemoveVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Videoyu kaldır'**
+  String get createPostRemoveVideo;
+
+  /// No description provided for @createPostRecordVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video çek'**
+  String get createPostRecordVideo;
+
+  /// No description provided for @createPostVideoSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen video'**
+  String get createPostVideoSelected;
+
+  /// No description provided for @createPostVideoUploading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video yükleniyor… %{percent}'**
+  String createPostVideoUploading(int percent);
+
+  /// No description provided for @createPostVideoProcessing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video işleniyor…'**
+  String get createPostVideoProcessing;
+
+  /// No description provided for @videoPickTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video çok büyük. En çok 100 MB olabilir.'**
+  String get videoPickTooLarge;
+
+  /// No description provided for @postErrorVideoTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video 100 MB\'den büyük olamaz.'**
+  String get postErrorVideoTooLarge;
+
+  /// No description provided for @postErrorVideoTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video 60 saniyeden uzun olamaz.'**
+  String get postErrorVideoTooLong;
+
+  /// No description provided for @postErrorVideoUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya video olarak okunamadı.'**
+  String get postErrorVideoUnsupported;
+
+  /// No description provided for @postErrorVideoFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video işlenemedi. Başka bir video dene.'**
+  String get postErrorVideoFailed;
+
+  /// No description provided for @postErrorCommentsDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gönderide yorumlar kapalı.'**
+  String get postErrorCommentsDisabled;
+
+  /// No description provided for @postErrorShareNotAllowed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gönderi iletilemiyor.'**
+  String get postErrorShareNotAllowed;
 }
 
 class _AppLocalizationsDelegate

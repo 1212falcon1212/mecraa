@@ -11,6 +11,7 @@ import 'package:mecraa/core/widgets/card_avatar.dart';
 import 'package:mecraa/features/auth/data/auth_repository.dart';
 import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
+import 'package:mecraa/features/feed/presentation/home_screen.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
@@ -20,6 +21,7 @@ import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/domain/profile_failure.dart';
 
 import '../../support/fakes.dart';
+import '../../support/navigation.dart';
 
 void main() {
   late InMemorySessionStore store;
@@ -31,6 +33,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...socialOverrides(),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(auth),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -49,6 +52,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await showMyProfileIfHome(tester);
   }
 
   Finder field(String label) => find.widgetWithText(TextField, label);
@@ -146,6 +150,9 @@ void main() {
       await tester.pumpAndSettle();
       await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
+      // Setting up the profile opens the app; the profile is one tap away.
+      expect(find.byType(HomeScreen), findsOneWidget);
+      await showMyProfileIfHome(tester);
 
       expect(profiles.updates, [
         (username: 'sahin.k', displayName: 'Şahin Kaya', bio: ''),
@@ -205,8 +212,12 @@ void main() {
       expect(find.text('0'), findsNWidgets(3));
       expect(profiles.fetchCalls, 1);
 
-      final avatar = tester.widget<CardAvatar>(find.byType(CardAvatar));
-      expect(avatar.size, CardAvatarSize.profile);
+      final avatar = tester.widget<CardAvatar>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CardAvatar && widget.size == CardAvatarSize.profile,
+        ),
+      );
       expect(avatar.name, 'Şahin Kaya');
     });
 

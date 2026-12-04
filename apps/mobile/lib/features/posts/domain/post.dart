@@ -1,8 +1,10 @@
 import '../../../core/media/photo_picker.dart';
+import '../../../core/media/video_picker.dart';
 import '../../location/domain/district.dart';
 
 enum PostType {
   photo,
+  video,
   text;
 
   static PostType fromJson(String value) => values.byName(value);
@@ -16,28 +18,48 @@ enum PostVisibility {
   static PostVisibility fromJson(String value) => values.byName(value);
 }
 
-/// A photo attached to a post, as stored by the API.
-class PostPhotoAsset {
-  const PostPhotoAsset({
+/// A photo or video attached to a post, as stored by the API.
+class PostMediaAsset {
+  const PostMediaAsset({
     required this.id,
     required this.url,
     required this.width,
     required this.height,
+    this.isVideo = false,
+    this.posterUrl,
+    this.duration,
   });
 
-  factory PostPhotoAsset.fromJson(Map<String, dynamic> json) {
-    return PostPhotoAsset(
+  factory PostMediaAsset.fromJson(Map<String, dynamic> json) {
+    final durationMs = json['durationMs'] as num?;
+    return PostMediaAsset(
       id: json['id'] as String,
-      url: json['url'] as String,
+      // Posts only ever carry media that is ready, which has an address.
+      url: json['url'] as String? ?? '',
       width: (json['width'] as num).toInt(),
       height: (json['height'] as num).toInt(),
+      isVideo: json['kind'] == 'video',
+      posterUrl: json['posterUrl'] as String?,
+      duration: durationMs == null
+          ? null
+          : Duration(milliseconds: durationMs.toInt()),
     );
   }
 
   final String id;
+
+  /// The photo, or the playable video.
   final String url;
   final int width;
   final int height;
+  final bool isVideo;
+
+  /// A video's still image.
+  final String? posterUrl;
+  final Duration? duration;
+
+  /// The picture that stands for this asset in a grid or before playback.
+  String? get imageUrl => isVideo ? posterUrl : url;
 }
 
 /// A venue in a district that posts can be tagged with.
@@ -90,6 +112,10 @@ class Post {
     this.authorAvatarUrl,
     this.text,
     this.place,
+    this.likeCount = 0,
+    this.commentCount = 0,
+    this.shareCount = 0,
+    this.likedByMe = false,
   });
 
   factory Post.fromJson(Map<String, dynamic> json) {
@@ -101,7 +127,7 @@ class Post {
       text: json['text'] as String?,
       media: [
         for (final item in json['media'] as List<dynamic>)
-          PostPhotoAsset.fromJson(item as Map<String, dynamic>),
+          PostMediaAsset.fromJson(item as Map<String, dynamic>),
       ],
       place: place == null
           ? null
@@ -114,15 +140,47 @@ class Post {
       authorUsername: author['username'] as String,
       authorDisplayName: author['displayName'] as String?,
       authorAvatarUrl: author['avatarUrl'] as String?,
+      likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+      commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
+      shareCount: (json['shareCount'] as num?)?.toInt() ?? 0,
+      likedByMe: json['likedByMe'] as bool? ?? false,
+    );
+  }
+
+  /// The same post with other counters.
+  Post copyWith({
+    int? likeCount,
+    int? commentCount,
+    int? shareCount,
+    bool? likedByMe,
+  }) {
+    return Post(
+      id: id,
+      type: type,
+      text: text,
+      media: media,
+      place: place,
+      district: district,
+      visibility: visibility,
+      commentsEnabled: commentsEnabled,
+      createdAt: createdAt,
+      authorId: authorId,
+      authorUsername: authorUsername,
+      authorDisplayName: authorDisplayName,
+      authorAvatarUrl: authorAvatarUrl,
+      likeCount: likeCount ?? this.likeCount,
+      commentCount: commentCount ?? this.commentCount,
+      shareCount: shareCount ?? this.shareCount,
+      likedByMe: likedByMe ?? this.likedByMe,
     );
   }
 
   final String id;
   final PostType type;
 
-  /// The text of a text post, or a photo's caption.
+  /// The text of a text post, or the caption of a photo or video.
   final String? text;
-  final List<PostPhotoAsset> media;
+  final List<PostMediaAsset> media;
   final Place? place;
 
   /// The district the post was shared in.
@@ -134,6 +192,15 @@ class Post {
   final String authorUsername;
   final String? authorDisplayName;
   final String? authorAvatarUrl;
+  final int likeCount;
+  final int commentCount;
+  final int shareCount;
+
+  /// Whether the signed-in user has liked the post.
+  final bool likedByMe;
+
+  /// Only public posts can be passed on to connections.
+  bool get canBeShared => visibility == PostVisibility.public;
 }
 
 class PostPage {
@@ -155,7 +222,8 @@ class PostPage {
   final String? nextCursor;
 }
 
-/// What the user composed. [photo] is set for photo posts only.
+/// What the user composed. [photo] is set for photo posts and [video] for
+/// video posts only.
 class PostDraft {
   const PostDraft({
     required this.type,
@@ -163,12 +231,14 @@ class PostDraft {
     required this.visibility,
     required this.commentsEnabled,
     this.photo,
+    this.video,
     this.place,
   });
 
   final PostType type;
   final String text;
   final PickedPhoto? photo;
+  final PickedVideo? video;
   final PlaceChoice? place;
   final PostVisibility visibility;
   final bool commentsEnabled;

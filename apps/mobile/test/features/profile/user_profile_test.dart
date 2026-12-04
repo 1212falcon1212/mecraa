@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mecraa/app.dart';
 import 'package:mecraa/core/router/app_router.dart';
 import 'package:mecraa/core/theme/app_theme.dart';
+import 'package:mecraa/core/widgets/connection_button.dart';
+import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/auth/data/auth_repository.dart';
 import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
@@ -17,15 +19,18 @@ import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/domain/profile_failure.dart';
 
 import '../../support/fakes.dart';
+import '../../support/navigation.dart';
 
 void main() {
   late InMemorySessionStore store;
   late FakeProfileRepository profiles;
+  late FakeNetworkRepository network;
 
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...socialOverrides(network: network),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -40,6 +45,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await showMyProfileIfHome(tester);
   }
 
   /// Opens `/u/<username>` the way a link from a post or search will.
@@ -66,6 +72,7 @@ void main() {
   setUp(() {
     store = InMemorySessionStore(testSession);
     profiles = FakeProfileRepository(store);
+    network = FakeNetworkRepository();
   });
 
   testWidgets('shows another user with their own district and counters', (
@@ -85,16 +92,88 @@ void main() {
     expect(find.byType(BackButton), findsOneWidget);
   });
 
-  testWidgets('offers nothing that does not work yet', (tester) async {
+  testWidgets('offers no editing and no messaging', (tester) async {
     await openProfile(tester, 'defne.kaya');
 
-    // No editing, no menu, no Network or message buttons before their
-    // features exist.
     expect(find.text('Profili düzenle'), findsNothing);
     expect(find.byTooltip('Menü'), findsNothing);
-    expect(find.text('Network'), findsOneWidget); // the counter label only
     expect(find.text('Mesaj Gönder'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
+  });
+
+  group('Network button', () {
+    ConnectionButton button(WidgetTester tester) =>
+        tester.widget<ConnectionButton>(find.byType(ConnectionButton));
+
+    testWidgets('sends a request, which then waits for the other side', (
+      tester,
+    ) async {
+      await openProfile(tester, 'defne.kaya');
+      expect(button(tester).status, NetworkConnectionStatus.none);
+
+      await tester.tap(find.byType(ConnectionButton));
+      await tester.pumpAndSettle();
+
+      expect(network.requested, ['user-2']);
+      // Asking is not being connected.
+      expect(button(tester).status, NetworkConnectionStatus.requestSent);
+      expect(find.text('İstek gönderildi'), findsOneWidget);
+
+      // Tapping again withdraws the request.
+      await tester.tap(find.byType(ConnectionButton));
+      await tester.pumpAndSettle();
+      expect(network.removedRequests, ['request-sent']);
+      expect(button(tester).status, NetworkConnectionStatus.none);
+    });
+
+    testWidgets('accepts a request the other user sent', (tester) async {
+      network.states['user-2'] = const ConnectionStanding(
+        NetworkConnectionStatus.requestReceived,
+        requestId: 'request-9',
+      );
+      await openProfile(tester, 'defne.kaya');
+      expect(find.text('Kabul et'), findsOneWidget);
+
+      await tester.tap(find.byType(ConnectionButton));
+      await tester.pumpAndSettle();
+
+      expect(network.accepted, ['request-9']);
+      expect(button(tester).status, NetworkConnectionStatus.connected);
+      // The profile is loaded again: its posts and counters may have opened.
+      expect(profiles.fetchedUsernames, ['defne.kaya', 'defne.kaya']);
+    });
+
+    testWidgets('ends a connection only after asking', (tester) async {
+      network.states['user-2'] = const ConnectionStanding(
+        NetworkConnectionStatus.connected,
+      );
+      await openProfile(tester, 'defne.kaya');
+
+      await tester.tap(find.byType(ConnectionButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Bağlantı kaldırılsın mı?'), findsOneWidget);
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(network.disconnected, isEmpty);
+
+      await tester.tap(find.byType(ConnectionButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kaldır'));
+      await tester.pumpAndSettle();
+      expect(network.disconnected, ['user-2']);
+      expect(button(tester).status, NetworkConnectionStatus.none);
+    });
+
+    testWidgets('says so when the request could not be sent', (tester) async {
+      await openProfile(tester, 'defne.kaya');
+      network.error = const NetworkFailure(offline: true);
+
+      await tester.tap(find.byType(ConnectionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('İşlem tamamlanamadı. Tekrar dene.'), findsOneWidget);
+    });
   });
 
   testWidgets('empty tabs speak about the other user', (tester) async {

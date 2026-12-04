@@ -107,7 +107,9 @@ class _PostTile extends ConsumerWidget {
               children: [
                 if (photo != null)
                   Image(
-                    image: ref.watch(mediaImageResolverProvider)(photo.url),
+                    image: ref.watch(mediaImageResolverProvider)(
+                      photo.imageUrl ?? photo.url,
+                    ),
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                     errorBuilder: (context, error, stackTrace) => Icon(
@@ -124,6 +126,16 @@ class _PostTile extends ConsumerWidget {
                         style: theme.textTheme.bodySmall,
                         overflow: TextOverflow.fade,
                       ),
+                    ),
+                  ),
+                if (photo != null && photo.isVideo)
+                  Positioned(
+                    bottom: AppSpacing.xs,
+                    right: AppSpacing.xs,
+                    child: Icon(
+                      Icons.play_circle,
+                      size: theme.textTheme.titleMedium?.fontSize,
+                      color: scheme.surfaceContainerLowest,
                     ),
                   ),
                 if (post.visibility == PostVisibility.network)

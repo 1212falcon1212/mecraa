@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/media/photo_messages.dart';
 import '../../../core/media/photo_picker.dart';
+import '../../../core/media/video_picker.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/azurea_tokens.dart';
@@ -19,7 +20,7 @@ import '../domain/post_failure.dart';
 import 'place_sheet.dart';
 import 'post_messages.dart';
 
-/// Composer for a photo or text post. Pops with the created [Post].
+/// Composer for a photo, video or text post. Pops with the created [Post].
 class CreatePostScreen extends ConsumerStatefulWidget {
   const CreatePostScreen({super.key});
 
@@ -33,9 +34,17 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
 
   PostType _type = PostType.photo;
   PickedPhoto? _photo;
+  PickedVideo? _video;
 
-  /// Id of [_photo] once uploaded, so a failed share does not upload again.
+  /// Id of [_photo] or [_video] once uploaded, so a failed share does not
+  /// upload again.
   String? _uploadedMediaId;
+
+  /// Uploaded fraction of [_video]; null when no upload is running.
+  double? _uploadProgress;
+
+  /// True while the API turns the uploaded video into a playable one.
+  bool _processingVideo = false;
   PlaceChoice? _place;
   PostVisibility _visibility = PostVisibility.public;
   bool _commentsEnabled = true;
@@ -60,37 +69,20 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
 
   bool get _dirty =>
       _photo != null ||
+      _video != null ||
       _place != null ||
       _caption.text.trim().isNotEmpty ||
       _text.text.trim().isNotEmpty;
 
   bool get _canShare => switch (_type) {
     PostType.photo => _photo != null,
+    PostType.video => _video != null,
     PostType.text => _text.text.trim().isNotEmpty,
   };
 
   Future<void> _pickPhoto() async {
     final l10n = AppLocalizations.of(context);
-    final source = await showModalBottomSheet<PhotoSource>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l10n.createPostFromGallery),
-              onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(l10n.createPostFromCamera),
-              onTap: () => Navigator.of(context).pop(PhotoSource.camera),
-            ),
-          ],
-        ),
-      ),
-    );
+    final source = await _askSource(camera: l10n.createPostFromCamera);
     if (source == null) return;
 
     try {
@@ -107,8 +99,61 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     }
   }
 
+  Future<void> _pickVideo() async {
+    final l10n = AppLocalizations.of(context);
+    final source = await _askSource(camera: l10n.createPostRecordVideo);
+    if (source == null) return;
+
+    try {
+      final video = await ref.read(videoPickerProvider).pick(source);
+      if (video == null || !mounted) return;
+      setState(() {
+        _video = video;
+        _uploadedMediaId = null;
+        _error = null;
+      });
+    } on PhotoPickFailure catch (failure) {
+      if (!mounted) return;
+      setState(
+        () => _error = failure.code == PhotoPickFailureCode.tooLarge
+            ? l10n.videoPickTooLarge
+            : photoPickFailureMessage(l10n, failure),
+      );
+    }
+  }
+
+  /// Asks where the photo or video should come from.
+  Future<PhotoSource?> _askSource({required String camera}) {
+    final l10n = AppLocalizations.of(context);
+    return showModalBottomSheet<PhotoSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.createPostFromGallery),
+              onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(camera),
+              onTap: () => Navigator.of(context).pop(PhotoSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _removePhoto() => setState(() {
     _photo = null;
+    _uploadedMediaId = null;
+  });
+
+  void _removeVideo() => setState(() {
+    _video = null;
     _uploadedMediaId = null;
   });
 
@@ -130,29 +175,51 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
 
     final repository = ref.read(postRepositoryProvider);
     final photo = _type == PostType.photo ? _photo : null;
+    final video = _type == PostType.video ? _video : null;
     try {
       if (photo != null) {
         _uploadedMediaId ??= await repository.uploadPhoto(photo);
       }
+      if (video != null) {
+        if (_uploadedMediaId == null) {
+          setState(() => _uploadProgress = 0);
+          _uploadedMediaId = await repository.uploadVideo(
+            video,
+            onProgress: (fraction) {
+              if (mounted) setState(() => _uploadProgress = fraction);
+            },
+          );
+        }
+        if (!mounted) return;
+        setState(() {
+          _uploadProgress = null;
+          _processingVideo = true;
+        });
+        await repository.waitForVideo(_uploadedMediaId!);
+      }
       final post = await repository.create(
         PostDraft(
           type: _type,
-          text: _type == PostType.photo ? _caption.text : _text.text,
+          text: _type == PostType.text ? _text.text : _caption.text,
           photo: photo,
+          video: video,
           place: _place,
           visibility: _visibility,
           commentsEnabled: _commentsEnabled,
         ),
-        mediaId: photo == null ? null : _uploadedMediaId,
+        mediaId: photo == null && video == null ? null : _uploadedMediaId,
       );
       if (mounted) context.pop(post);
     } on PostFailure catch (failure) {
       if (!mounted) return;
       setState(() {
         _submitting = false;
+        _uploadProgress = null;
+        _processingVideo = false;
         _error = postFailureMessage(l10n, failure);
         // Start over with whatever the API will not accept again.
-        if (failure.code == PostFailureCode.photoRejected) {
+        if (failure.code == PostFailureCode.photoRejected ||
+            failure.code == PostFailureCode.videoFailed) {
           _uploadedMediaId = null;
         }
         if (failure.code == PostFailureCode.placeUnavailable) _place = null;
@@ -259,7 +326,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   ) {
     final scheme = theme.colorScheme;
     return [
-      SegmentedButton<PostType?>(
+      SegmentedButton<PostType>(
         showSelectedIcon: false,
         segments: [
           ButtonSegment(
@@ -267,13 +334,10 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
             icon: const Icon(Icons.photo_outlined),
             label: Text(l10n.createPostTabPhoto),
           ),
-          // Video posts arrive with their own feature.
           ButtonSegment(
-            value: null,
-            enabled: false,
+            value: PostType.video,
             icon: const Icon(Icons.videocam_outlined),
             label: Text(l10n.createPostTabVideo),
-            tooltip: l10n.createPostVideoSoon,
           ),
           ButtonSegment(
             value: PostType.text,
@@ -284,18 +348,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
         selected: {_type},
         onSelectionChanged: _submitting
             ? null
-            : (selection) {
-                final type = selection.first;
-                if (type != null) setState(() => _type = type);
-              },
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      Text(
-        l10n.createPostVideoSoon,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: scheme.onSurfaceVariant,
-        ),
-        textAlign: TextAlign.center,
+            : (selection) => setState(() => _type = selection.first),
       ),
       const SizedBox(height: AppSpacing.lg),
       if (_type == PostType.photo) ...[
@@ -304,6 +357,30 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           enabled: !_submitting,
           onPick: _pickPhoto,
           onRemove: _removePhoto,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _CountedField(
+          controller: _caption,
+          enabled: !_submitting,
+          label: l10n.createPostCaptionLabel,
+          hint: l10n.createPostCaptionHint,
+          maxLength: PostLimits.captionMaxLength,
+          minLines: 2,
+        ),
+      ] else if (_type == PostType.video) ...[
+        _VideoField(
+          video: _video,
+          enabled: !_submitting,
+          status: switch (_uploadProgress) {
+            final fraction? => l10n.createPostVideoUploading(
+              (fraction * 100).round(),
+            ),
+            null when _processingVideo => l10n.createPostVideoProcessing,
+            null => null,
+          },
+          progress: _uploadProgress,
+          onPick: _pickVideo,
+          onRemove: _removeVideo,
         ),
         const SizedBox(height: AppSpacing.lg),
         _CountedField(
@@ -426,6 +503,109 @@ class _Panel extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
+    );
+  }
+}
+
+/// The chosen video: its name and size, and how its upload is going. There
+/// is no preview; the first frame is made by the API.
+class _VideoField extends StatelessWidget {
+  const _VideoField({
+    required this.video,
+    required this.enabled,
+    required this.onPick,
+    required this.onRemove,
+    this.status,
+    this.progress,
+  });
+
+  final PickedVideo? video;
+  final bool enabled;
+  final VoidCallback onPick;
+  final VoidCallback onRemove;
+
+  /// What is happening to the video while the post is being shared.
+  final String? status;
+
+  /// Uploaded fraction; null shows an indeterminate bar while [status] is set.
+  final double? progress;
+
+  static const int _bytesPerMegabyte = 1024 * 1024;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final video = this.video;
+
+    if (video == null) {
+      return _Panel(
+        child: InkWell(
+          onTap: enabled ? onPick : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.section * 2,
+            ),
+            child: Column(
+              spacing: AppSpacing.sm,
+              children: [
+                Icon(
+                  Icons.video_call_outlined,
+                  size: AppSpacing.section,
+                  color: scheme.primary,
+                ),
+                Text(
+                  l10n.createPostPickVideo,
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(
+                  l10n.createPostPickVideoHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final megabytes = (video.sizeBytes / _bytesPerMegabyte).toStringAsFixed(1);
+    return _Panel(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: Icon(Icons.movie_outlined, color: scheme.primary),
+            title: Text(l10n.createPostVideoSelected),
+            subtitle: Text(
+              status ?? '${video.name} • $megabytes MB',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.swap_horiz),
+                  tooltip: l10n.createPostChangeVideo,
+                  onPressed: enabled ? onPick : null,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: l10n.createPostRemoveVideo,
+                  onPressed: enabled ? onRemove : null,
+                ),
+              ],
+            ),
+          ),
+          if (status != null) LinearProgressIndicator(value: progress),
+        ],
+      ),
     );
   }
 }

@@ -23,7 +23,8 @@ class PostPhoto extends PostMedia {
 }
 
 /// A vertical video, shown at 9:16. This widget only renders the frame and
-/// controls; playback itself belongs to the video feature.
+/// controls; the caller owns playback and passes the moving picture in as
+/// [surface].
 class PostVideo extends PostMedia {
   const PostVideo({
     this.cover,
@@ -31,10 +32,18 @@ class PostVideo extends PostMedia {
     this.progress = 0,
     this.isPlaying = false,
     this.isMuted = true,
+    this.isLoading = false,
+    this.surface,
     this.description,
   });
 
   final ImageProvider? cover;
+
+  /// The playing video, drawn over [cover] once it has frames.
+  final Widget? surface;
+
+  /// True while the video is being fetched after play was asked for.
+  final bool isLoading;
   final Duration duration;
 
   /// Played fraction, 0..1.
@@ -114,6 +123,8 @@ class PostMediaView extends StatelessWidget {
                   fit: BoxFit.cover,
                   semanticLabel: description,
                 ),
+              if (media case PostVideo(:final surface?))
+                GestureDetector(onTap: onPlayPause, child: surface),
               if (media case final PostVideo video) ...[
                 Positioned(
                   top: AppSpacing.md,
@@ -148,7 +159,9 @@ class PostMediaView extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (!video.isPlaying)
+                if (video.isLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (!video.isPlaying)
                   Center(
                     child: PressableScale(
                       child: Semantics(

@@ -8,6 +8,8 @@ import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/session_controller.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/component_gallery/presentation/component_gallery_screen.dart';
+import '../../features/feed/presentation/city_wall_screen.dart';
+import '../../features/feed/presentation/home_screen.dart';
 import '../../features/health/presentation/health_screen.dart';
 import '../../features/location/presentation/district_picker_screen.dart';
 import '../../features/location/presentation/location_screen.dart';
@@ -24,6 +26,12 @@ import '../../features/theme_preview/presentation/theme_preview_screen.dart';
 abstract final class AppRoutes {
   /// Where a signed-in user with a complete profile lands.
   static const String home = '/';
+
+  /// Kent Duvarı as a full screen vertical feed.
+  static const String cityWall = '/wall';
+
+  /// The signed-in user's own profile.
+  static const String myProfile = '/me';
   static const String profileSetup = '/profile/setup';
   static const String profileEdit = '/profile/edit';
 
@@ -117,9 +125,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.profileSetup,
         builder: (context, state) => const ProfileSetupScreen(),
       ),
+      // The destinations of the bottom navigation swap without a transition.
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const MyProfileScreen(),
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const HomeScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.cityWall,
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: const CityWallScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.myProfile,
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: const MyProfileScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.profileEdit,

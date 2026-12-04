@@ -54,6 +54,8 @@ npm run geo:import      # ilçe sınırlarını yükler (973 ilçe); tekrar çal
 npm run start:dev
 ```
 
+`npm install`, video dönüştürme için `ffmpeg-static` paketinin ffmpeg ikilisini de indirir (kurulum betiği `package.json` içindeki `allowScripts` ile onaylıdır); sisteme ayrıca ffmpeg kurmak gerekmez.
+
 Kontrol:
 
 ```bash

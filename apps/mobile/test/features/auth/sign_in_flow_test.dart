@@ -9,12 +9,14 @@ import 'package:mecraa/features/auth/data/auth_repository.dart';
 import 'package:mecraa/features/auth/data/session_store.dart';
 import 'package:mecraa/features/auth/domain/auth_failure.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
+import 'package:mecraa/features/feed/presentation/home_screen.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 
 import '../../support/fakes.dart';
+import '../../support/navigation.dart';
 
 void main() {
   late InMemorySessionStore store;
@@ -24,6 +26,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...socialOverrides(),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(auth),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -64,8 +67,8 @@ void main() {
       store.session = testSession;
       await pumpApp(tester);
 
-      expect(find.text('Profili düzenle'), findsOneWidget);
-      expect(find.text('sahin.k'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('Kadıköy, İstanbul'), findsOneWidget);
       expect(auth.requestedPhones, isEmpty);
     });
   });
@@ -178,7 +181,7 @@ void main() {
 
       expect(auth.verifiedCodes, ['123456']);
       expect(store.session?.tokens.refreshToken, 'refresh-1');
-      expect(find.text('Profili düzenle'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.text('Doğrulama kodunu gir'), findsNothing);
     });
 
@@ -263,6 +266,7 @@ void main() {
     ) async {
       store.session = testSession;
       await pumpApp(tester);
+      await showMyProfileIfHome(tester);
 
       await tester.tap(find.byTooltip('Menü'));
       await tester.pumpAndSettle();
@@ -280,6 +284,7 @@ void main() {
       store.session = testSession;
       auth.onLogout = () => Future.error(Exception('offline'));
       await pumpApp(tester);
+      await showMyProfileIfHome(tester);
 
       await tester.tap(find.byTooltip('Menü'));
       await tester.pumpAndSettle();

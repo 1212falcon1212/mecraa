@@ -7,6 +7,17 @@ enum PostFailureCode {
   /// The uploaded photo can no longer be used; it has to be sent again.
   photoRejected,
 
+  videoTooLarge,
+  videoTooLong,
+  videoUnsupported,
+
+  /// The video was uploaded but could not be turned into a playable one.
+  videoFailed,
+  commentsDisabled,
+
+  /// The post is not public, or a recipient is not a connection.
+  shareNotAllowed,
+
   /// The chosen place is gone or belongs to another district.
   placeUnavailable,
   districtRequired,
@@ -22,8 +33,8 @@ enum PostFailureCode {
 class PostFailure implements Exception {
   const PostFailure(this.code);
 
-  /// Maps an API error (see `posts.errors.ts` and `media.errors.ts` on the
-  /// backend) or a transport error to a failure.
+  /// Maps an API error (see `posts.errors.ts`, `media.errors.ts` and
+  /// `engagement.errors.ts` on the backend) or a transport error to a failure.
   factory PostFailure.fromDio(DioException error) {
     final response = error.response;
     if (response == null) {
@@ -36,6 +47,15 @@ class PostFailure implements Exception {
       'photo_unsupported' ||
       'photo_missing' => PostFailureCode.photoUnsupported,
       'media_invalid' => PostFailureCode.photoRejected,
+      'video_too_large' => PostFailureCode.videoTooLarge,
+      'video_too_long' => PostFailureCode.videoTooLong,
+      'video_unsupported' ||
+      'video_missing' => PostFailureCode.videoUnsupported,
+      'media_processing' || 'media_not_found' => PostFailureCode.videoFailed,
+      'comments_disabled' => PostFailureCode.commentsDisabled,
+      'share_not_allowed' ||
+      'share_recipient_invalid' => PostFailureCode.shareNotAllowed,
+      'comment_not_found' || 'share_not_found' => PostFailureCode.notFound,
       'place_not_found' ||
       'place_outside_district' => PostFailureCode.placeUnavailable,
       'district_required' => PostFailureCode.districtRequired,

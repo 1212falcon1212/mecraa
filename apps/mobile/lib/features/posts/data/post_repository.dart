@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/media/photo_picker.dart';
+import '../../../core/media/video_picker.dart';
 import '../../../core/network/dio_provider.dart';
 import '../domain/post.dart';
 import '../domain/post_failure.dart';
@@ -34,8 +35,65 @@ class PostRepository {
     }
   }
 
+  /// Videos are large and the API reads the whole file before it answers.
+  static const Duration _videoUploadTimeout = Duration(minutes: 5);
+  static const Duration _videoPollInterval = Duration(milliseconds: 1500);
+  static const Duration _videoProcessingLimit = Duration(minutes: 3);
+
+  /// Uploads [video] and returns the id of the media, which the API is now
+  /// processing; see [waitForVideo]. [onProgress] gets the uploaded fraction.
+  /// Throws [PostFailure].
+  Future<String> uploadVideo(
+    PickedVideo video, {
+    void Function(double fraction)? onProgress,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/media/videos',
+        data: FormData.fromMap({
+          'file': await MultipartFile.fromFile(
+            video.path,
+            filename: video.name,
+          ),
+        }),
+        options: Options(
+          sendTimeout: _videoUploadTimeout,
+          receiveTimeout: _videoUploadTimeout,
+        ),
+        onSendProgress: (sent, total) {
+          if (total > 0) onProgress?.call(sent / total);
+        },
+      );
+      return response.data!['id'] as String;
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// Completes when the uploaded video can be posted. Throws [PostFailure]
+  /// with `videoFailed` when the API could not process it in time.
+  Future<void> waitForVideo(String mediaId) async {
+    final deadline = DateTime.now().add(_videoProcessingLimit);
+    while (true) {
+      final String status;
+      try {
+        final response = await _dio.get<Map<String, dynamic>>(
+          '/media/${Uri.encodeComponent(mediaId)}',
+        );
+        status = response.data!['status'] as String;
+      } on DioException catch (error) {
+        throw PostFailure.fromDio(error);
+      }
+      if (status == 'ready') return;
+      if (status == 'failed' || DateTime.now().isAfter(deadline)) {
+        throw const PostFailure(PostFailureCode.videoFailed);
+      }
+      await Future<void>.delayed(_videoPollInterval);
+    }
+  }
+
   /// Creates the post described by [draft]. [mediaId] is the uploaded photo
-  /// of a photo post. Throws [PostFailure].
+  /// or video the post carries. Throws [PostFailure].
   Future<Post> create(PostDraft draft, {String? mediaId}) async {
     final place = draft.place;
     try {

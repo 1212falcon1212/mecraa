@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/formatting/time_ago.dart';
-import '../../../core/media/media_image.dart';
-import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/post_card.dart';
-import '../../../core/widgets/post_media.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../feed/presentation/widgets/feed_post_card.dart';
 import '../domain/post_failure.dart';
 import 'post_controllers.dart';
 import 'post_messages.dart';
 
-/// A single post. Likes, comments and sharing join with their own features;
-/// until then their buttons are shown disabled.
+/// A single post.
 class PostScreen extends ConsumerWidget {
   const PostScreen({super.key, required this.postId});
 
@@ -31,31 +25,7 @@ class PostScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.postScreenTitle)),
       body: SafeArea(
         child: switch (state) {
-          _ when post != null => ListView(
-            children: [
-              PostCard(
-                authorName: post.authorUsername,
-                authorAvatar: switch (post.authorAvatarUrl) {
-                  final url? => ref.watch(mediaImageResolverProvider)(url),
-                  null => null,
-                },
-                onAuthorTap: () =>
-                    context.push(AppRoutes.userProfile(post.authorUsername)),
-                placeName: post.place?.name,
-                media: switch (post.media.firstOrNull) {
-                  final photo? => PostPhoto(
-                    image: ref.watch(mediaImageResolverProvider)(photo.url),
-                    description: l10n.postPhotoDescription(post.authorUsername),
-                  ),
-                  null => null,
-                },
-                caption: post.text,
-                likeCount: 0,
-                commentCount: 0,
-                timeLabel: formatTimeAgo(l10n, post.createdAt),
-              ),
-            ],
-          ),
+          _ when post != null => ListView(children: [FeedPostCard(post: post)]),
           AsyncError(:final error) when !state.isLoading => _Problem(
             failure: error is PostFailure
                 ? error

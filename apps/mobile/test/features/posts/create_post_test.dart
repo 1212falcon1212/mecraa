@@ -11,6 +11,7 @@ import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/core/media/photo_picker.dart';
+import 'package:mecraa/core/media/video_picker.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
 import 'package:mecraa/features/posts/domain/post_failure.dart';
@@ -20,12 +21,14 @@ import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/presentation/my_profile_screen.dart';
 
 import '../../support/fakes.dart';
+import '../../support/navigation.dart';
 
 void main() {
   late InMemorySessionStore store;
   late FakeProfileRepository profiles;
   late FakePostRepository posts;
   late FakePhotoPicker picker;
+  late FakeVideoPicker videos;
 
   /// Starts on the profile and opens the composer from its "+" button.
   Future<void> openComposer(WidgetTester tester) async {
@@ -37,6 +40,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...socialOverrides(),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -47,6 +51,7 @@ void main() {
           profileRepositoryProvider.overrideWithValue(profiles),
           postRepositoryProvider.overrideWithValue(posts),
           photoPickerProvider.overrideWithValue(picker),
+          videoPickerProvider.overrideWithValue(videos),
           mediaImageResolverProvider.overrideWithValue(
             (url) => MemoryImage(tinyPng),
           ),
@@ -55,6 +60,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await showMyProfileIfHome(tester);
     await tester.tap(find.byTooltip('Yeni gönderi'));
     await tester.pumpAndSettle();
     expect(find.byType(CreatePostScreen), findsOneWidget);
@@ -96,6 +102,7 @@ void main() {
     profiles = FakeProfileRepository(store);
     posts = FakePostRepository();
     picker = FakePhotoPicker();
+    videos = FakeVideoPicker();
   });
 
   testWidgets('shares a photo with a caption and shows it on the profile', (
@@ -200,14 +207,91 @@ void main() {
     expect(shareEnabled(tester), isTrue);
   });
 
-  testWidgets('video posts cannot be chosen yet', (tester) async {
-    await openComposer(tester);
+  group('video posts', () {
+    Future<void> pickVideo(WidgetTester tester) async {
+      await tester.tap(find.text('Video'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Video seç'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Galeriden seç'));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.text('Video'));
-    await tester.pumpAndSettle();
+    testWidgets('are uploaded, processed and then shared', (tester) async {
+      await openComposer(tester);
+      await tester.tap(find.text('Video'));
+      await tester.pumpAndSettle();
+      expect(find.text('En fazla 60 saniye ve 100 MB.'), findsOneWidget);
+      expect(shareEnabled(tester), isFalse);
 
-    expect(find.text('Fotoğraf seç'), findsOneWidget);
-    expect(find.text('Video gönderileri yakında.'), findsOneWidget);
+      await tester.tap(find.text('Video seç'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Galeriden seç'));
+      await tester.pumpAndSettle();
+      expect(videos.sources, [PhotoSource.gallery]);
+      expect(find.text('clip.mov • 5.0 MB'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, 'İlk video');
+      await tester.pumpAndSettle();
+      await tester.tap(shareAction());
+      await tester.pumpAndSettle();
+
+      expect(posts.videoUploads.single.name, 'clip.mov');
+      // The post waits for the API to finish processing the video.
+      expect(posts.awaitedVideos, ['video-1']);
+      final created = posts.created.single;
+      expect(created.mediaId, 'video-1');
+      expect(created.draft.type, PostType.video);
+      expect(created.draft.text, 'İlk video');
+      expect(find.byType(CreatePostScreen), findsNothing);
+      expect(find.text('Gönderin paylaşıldı.'), findsOneWidget);
+    });
+
+    testWidgets('say so when the video could not be processed', (tester) async {
+      posts.videoError = const PostFailure(PostFailureCode.videoFailed);
+      await openComposer(tester);
+      await pickVideo(tester);
+
+      await tester.tap(shareAction());
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Video işlenemedi. Başka bir video dene.'),
+        findsOneWidget,
+      );
+      expect(posts.created, isEmpty);
+      expect(find.byType(CreatePostScreen), findsOneWidget);
+
+      // Trying again sends the video again instead of the failed upload.
+      posts.videoError = null;
+      await tester.tap(shareAction());
+      await tester.pumpAndSettle();
+      expect(posts.videoUploads, hasLength(2));
+      expect(posts.created.single.mediaId, 'video-2');
+    });
+
+    testWidgets('refuse a file over the size limit', (tester) async {
+      videos.error = const PhotoPickFailure(PhotoPickFailureCode.tooLarge);
+      await openComposer(tester);
+      await pickVideo(tester);
+
+      expect(
+        find.text('Video çok büyük. En çok 100 MB olabilir.'),
+        findsOneWidget,
+      );
+      expect(shareEnabled(tester), isFalse);
+    });
+
+    testWidgets('can be removed again', (tester) async {
+      await openComposer(tester);
+      await pickVideo(tester);
+
+      await tester.tap(find.byTooltip('Videoyu kaldır'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Video seç'), findsOneWidget);
+      expect(shareEnabled(tester), isFalse);
+    });
   });
 
   testWidgets('replaces and removes the picked photo', (tester) async {

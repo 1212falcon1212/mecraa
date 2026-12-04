@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/media/media_image.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../network/presentation/connection_action.dart';
 import '../../posts/presentation/post_controllers.dart';
 import '../../posts/presentation/widgets/user_post_grid.dart';
 import '../domain/profile.dart';
@@ -12,8 +13,8 @@ import 'profile_messages.dart';
 import 'user_profile_controller.dart';
 import 'widgets/profile_sections.dart';
 
-/// Another user's profile. The Network button, messaging and stories join
-/// this screen with their own features.
+/// Another user's profile. Messaging and stories join this screen with
+/// their own features.
 class UserProfileScreen extends ConsumerWidget {
   const UserProfileScreen({super.key, required this.username});
 
@@ -104,6 +105,7 @@ class _Profile extends ConsumerWidget {
           name: profile.displayName ?? username,
           avatar: avatar,
           stats: profile.stats,
+          action: ConnectionAction(userId: profile.id, username: username),
         ),
         ProfileBio(displayName: profile.displayName, bio: profile.bio),
         ProfileTabs(

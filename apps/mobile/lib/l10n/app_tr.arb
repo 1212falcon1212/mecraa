@@ -326,7 +326,6 @@
   "createPostTabPhoto": "Fotoğraf",
   "createPostTabVideo": "Video",
   "createPostTabText": "Metin",
-  "createPostVideoSoon": "Video gönderileri yakında.",
   "createPostPickPhoto": "Fotoğraf seç",
   "createPostPickPhotoHint": "Galeriden seç ya da yeni bir fotoğraf çek.",
   "profileAvatarAdd": "Fotoğraf ekle",
@@ -431,5 +430,118 @@
     }
   },
   "postGridLoadError": "Gönderiler yüklenemedi.",
-  "postGridLoadMore": "Daha fazla göster"
+  "postGridLoadMore": "Daha fazla göster",
+  "feedTabCity": "Kent Duvarı",
+  "feedTabNetwork": "Network",
+  "feedCityEmptyTitle": "Kent Duvarı henüz boş",
+  "feedCityEmptyBody": "{district} için ilk gönderiyi sen paylaş.",
+  "@feedCityEmptyBody": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "feedNetworkEmptyTitle": "Network akışın boş",
+  "feedNetworkEmptyBody": "Bağlantı kurduğun kişilerin gönderileri burada görünür.",
+  "feedLoadError": "Akış yüklenemedi.",
+  "feedLoadMoreError": "Devamı yüklenemedi.",
+  "feedNotifications": "Bildirimler",
+  "notificationsEmpty": "Yeni bildirim yok",
+  "notificationsLoadError": "Bildirimler yüklenemedi.",
+  "notificationConnectionRequest": "sana bağlantı isteği gönderdi.",
+  "notificationDecline": "İsteği reddet",
+  "sheetClose": "Kapat",
+  "navMessagesSoon": "Mesajlar yakında.",
+  "serviceSoon": "{service} yakında.",
+  "@serviceSoon": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "commentsTitle": "Yorumlar",
+  "commentsEmptyTitle": "Henüz yorum yok",
+  "commentsEmptyBody": "İlk yorumu sen yaz.",
+  "commentsHint": "Yorum yaz…",
+  "commentsSend": "Paylaş",
+  "commentsDisabled": "Bu gönderide yorumlar kapalı.",
+  "commentsLoadError": "Yorumlar yüklenemedi.",
+  "commentsLoadMore": "Daha fazla yorum",
+  "commentDelete": "Yorumu sil",
+  "shareTitle": "Network’e Gönder",
+  "shareSubtitle": "Bağlantı seçerek gönderiyi ilet",
+  "shareSend": "Gönder",
+  "shareSent": "Gönderildi",
+  "shareEmptyTitle": "Henüz bağlantın yok",
+  "shareEmptyBody": "Bağlantı kurduğun kişilere gönderi iletebilirsin.",
+  "shareLoadError": "Bağlantıların yüklenemedi.",
+  "likeError": "Beğeni kaydedilemedi. Tekrar dene.",
+  "connectionError": "İşlem tamamlanamadı. Tekrar dene.",
+  "connectionDisconnectTitle": "Bağlantı kaldırılsın mı?",
+  "connectionDisconnectBody": "{username} ile Network bağlantın sona erer.",
+  "@connectionDisconnectBody": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionDisconnectConfirm": "Kaldır",
+  "connectionCancel": "Vazgeç",
+  "wallFormatPhoto": "Fotoğraf",
+  "wallFormatVideo": "Video • {duration}",
+  "@wallFormatVideo": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "wallFormatText": "Metin",
+  "wallCounter": "{index}/{total}",
+  "@wallCounter": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wallPrevious": "Önceki gönderi",
+  "wallNext": "Sonraki gönderi",
+  "postVideoDescription": "{username} kullanıcısının videosu",
+  "@postVideoDescription": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "postVideoError": "Video oynatılamadı.",
+  "createPostPickVideo": "Video seç",
+  "createPostPickVideoHint": "En fazla 60 saniye ve 100 MB.",
+  "createPostChangeVideo": "Videoyu değiştir",
+  "createPostRemoveVideo": "Videoyu kaldır",
+  "createPostRecordVideo": "Video çek",
+  "createPostVideoSelected": "Seçilen video",
+  "createPostVideoUploading": "Video yükleniyor… %{percent}",
+  "@createPostVideoUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "createPostVideoProcessing": "Video işleniyor…",
+  "videoPickTooLarge": "Video çok büyük. En çok 100 MB olabilir.",
+  "postErrorVideoTooLarge": "Video 100 MB'den büyük olamaz.",
+  "postErrorVideoTooLong": "Video 60 saniyeden uzun olamaz.",
+  "postErrorVideoUnsupported": "Bu dosya video olarak okunamadı.",
+  "postErrorVideoFailed": "Video işlenemedi. Başka bir video dene.",
+  "postErrorCommentsDisabled": "Bu gönderide yorumlar kapalı.",
+  "postErrorShareNotAllowed": "Bu gönderi iletilemiyor."
 }
