@@ -77,6 +77,21 @@ class MessagingRepository {
     },
   );
 
+  /// The user's presence setting and their connections who are online.
+  Future<Presence> presence() => _guard(() async {
+    final response = await _dio.get<Map<String, dynamic>>('/presence');
+    return Presence.fromJson(response.data!);
+  });
+
+  /// Shows or hides the user's own presence.
+  Future<Presence> setPresenceVisible(bool visible) => _guard(() async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/presence',
+      data: {'visible': visible},
+    );
+    return Presence.fromJson(response.data!);
+  });
+
   /// The thread with [userId], created when there is none yet.
   Future<Conversation> open(String userId) => _guard(() async {
     final response = await _dio.post<Map<String, dynamic>>(

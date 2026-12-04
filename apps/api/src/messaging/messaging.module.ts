@@ -17,6 +17,8 @@ import {
 import { MessagingGateway } from './messaging.gateway.js';
 import { MessagingHub } from './messaging.hub.js';
 import { MessagingService } from './messaging.service.js';
+import { PresenceController } from './presence.controller.js';
+import { PresenceService } from './presence.service.js';
 
 @Module({
   imports: [
@@ -27,8 +29,17 @@ import { MessagingService } from './messaging.service.js';
     PostsModule,
     MediaModule,
   ],
-  controllers: [ConversationsController, PostSharesController],
-  providers: [MessagingService, MessagingHub, MessagingGateway],
+  controllers: [
+    ConversationsController,
+    PostSharesController,
+    PresenceController,
+  ],
+  providers: [
+    MessagingService,
+    MessagingHub,
+    MessagingGateway,
+    PresenceService,
+  ],
   exports: [MessagingService],
 })
 export class MessagingModule {}

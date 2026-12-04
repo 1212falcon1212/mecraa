@@ -322,6 +322,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final conversation = thread?.conversation ?? listed ?? widget.conversation;
     final peer = conversation.peer;
     final me = ref.watch(sessionControllerProvider).value?.id;
+    final online =
+        ref.watch(presenceProvider).value?.isOnline(peer.id) ?? false;
     void openProfile() => context.push(AppRoutes.userProfile(peer.username));
 
     final Widget body;
@@ -421,10 +423,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 },
               ),
               Expanded(
-                child: Text(
-                  peer.username,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      peer.username,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (online)
+                      Text(
+                        l10n.presenceOnline,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

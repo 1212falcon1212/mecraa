@@ -255,6 +255,23 @@ export class UsersService {
    * How users appear next to their posts, comments and connections, by id.
    * Suspended accounts and users without a profile are absent.
    */
+  /** Those of `ids` that are active accounts showing their presence. */
+  async showingPresence(ids: string[]): Promise<Set<string>> {
+    const wanted = [...new Set(ids)];
+    if (wanted.length === 0) {
+      return new Set();
+    }
+    const rows = await this.users.find({
+      select: { id: true },
+      where: { id: In(wanted), status: 'active', showPresence: true },
+    });
+    return new Set(rows.map((row) => row.id));
+  }
+
+  async setShowPresence(userId: string, showPresence: boolean): Promise<void> {
+    await this.users.update({ id: userId }, { showPresence });
+  }
+
   async summaries(ids: string[]): Promise<Map<string, UserSummaryDto>> {
     const wanted = [...new Set(ids)];
     if (wanted.length === 0) {

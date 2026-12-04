@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,15 +11,19 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/azurea_tokens.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
+import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/card_avatar.dart';
 import '../../../core/widgets/sheet_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../../feed/presentation/widgets/main_nav.dart';
 import '../../profile/presentation/widgets/profile_sections.dart';
+import '../../network/domain/connection.dart';
+import '../data/messaging_repository.dart';
 import '../domain/conversation.dart';
 import 'messaging_controllers.dart';
 import 'messaging_messages.dart';
+import 'presence_widgets.dart';
 
 /// The message list: every conversation with something in it, latest
 /// first.
@@ -38,6 +44,25 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     super.dispose();
   }
 
+  /// Opens the thread with someone from the active strip.
+  Future<void> _openWith(NetworkUser person) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    try {
+      final conversation = await ref
+          .read(messagingRepositoryProvider)
+          .open(person.id);
+      unawaited(
+        router.push(AppRoutes.chat(conversation.id), extra: conversation),
+      );
+    } on MessagingFailure catch (failure) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(messagingFailureMessage(l10n, failure))),
+      );
+    }
+  }
+
   bool _matches(Conversation conversation) {
     if (_query.isEmpty) return true;
     final peer = conversation.peer;
@@ -53,6 +78,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final state = ref.watch(inboxProvider);
     final inbox = state.value;
     final requestCount = ref.watch(requestsProvider).value?.length ?? 0;
+    final presence = ref.watch(presenceProvider).value ?? const Presence();
 
     Future<void> refresh() => ref.read(inboxProvider.notifier).reload();
 
@@ -105,6 +131,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                     key: ValueKey(conversation.id),
                     conversation: conversation,
                     mine: conversation.lastMessage?.senderId == user?.id,
+                    online: presence.isOnline(conversation.peer.id),
                     onTap: () => context.push(
                       AppRoutes.chat(conversation.id),
                       extra: conversation,
@@ -123,6 +150,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           username: l10n.messagesTitle,
           district: user?.district,
         ),
+        actions: [
+          AppIconButton(
+            icon: Icons.tune,
+            label: l10n.presenceSettings,
+            onPressed: () => showPresenceSettings(context),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
       ),
       body: Column(
         children: [
@@ -144,6 +179,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   setState(() => _query = value.trim().toLowerCase()),
             ),
           ),
+          if (presence.online.isNotEmpty)
+            _ActiveStrip(
+              people: presence.online,
+              onTap: (person) => _openWith(person),
+            ),
           if (requestCount > 0)
             ListTile(
               contentPadding: const EdgeInsets.symmetric(
@@ -176,7 +216,11 @@ class ConversationTile extends ConsumerWidget {
     required this.conversation,
     required this.mine,
     required this.onTap,
+    this.online = false,
   });
+
+  /// Whether the other person is online right now.
+  final bool online;
 
   final Conversation conversation;
 
@@ -219,7 +263,7 @@ class ConversationTile extends ConsumerWidget {
                   Row(
                     spacing: AppSpacing.sm,
                     children: [
-                      Expanded(
+                      Flexible(
                         child: Text(
                           peer.username,
                           style: text.titleSmall,
@@ -227,6 +271,8 @@ class ConversationTile extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      if (online) const OnlineDot(),
+                      const Spacer(),
                       if (last != null)
                         Text(
                           formatInboxTime(l10n, last.createdAt),
@@ -284,6 +330,84 @@ class ConversationTile extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The connections who are online, side by side above the list.
+class _ActiveStrip extends ConsumerWidget {
+  const _ActiveStrip({required this.people, required this.onTap});
+
+  final List<NetworkUser> people;
+  final ValueChanged<NetworkUser> onTap;
+
+  /// Room for a list-row avatar and one line of name.
+  static const double _height = 84;
+  static const double _itemWidth = 64;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final image = ref.watch(mediaImageResolverProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pageMargin,
+          ),
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              const OnlineDot(),
+              Text(l10n.presenceActiveTitle, style: theme.textTheme.labelLarge),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: _height,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageMargin,
+              vertical: AppSpacing.sm,
+            ),
+            itemCount: people.length,
+            separatorBuilder: (context, index) =>
+                const SizedBox(width: AppSpacing.md),
+            itemBuilder: (context, index) {
+              final person = people[index];
+              return InkWell(
+                onTap: () => onTap(person),
+                child: SizedBox(
+                  width: _itemWidth,
+                  child: Column(
+                    spacing: AppSpacing.xs,
+                    children: [
+                      CardAvatar(
+                        name: person.username,
+                        image: switch (person.avatarUrl) {
+                          final url? => image(url),
+                          null => null,
+                        },
+                      ),
+                      Text(
+                        person.username,
+                        style: theme.textTheme.labelSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        Divider(height: 1, color: theme.azurea.hairline),
+      ],
     );
   }
 }

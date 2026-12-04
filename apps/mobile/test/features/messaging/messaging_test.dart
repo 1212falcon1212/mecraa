@@ -20,6 +20,7 @@ import 'package:mecraa/features/messaging/domain/conversation.dart';
 import 'package:mecraa/features/messaging/presentation/chat_screen.dart';
 import 'package:mecraa/features/messaging/presentation/inbox_screen.dart';
 import 'package:mecraa/features/messaging/presentation/media_viewer.dart';
+import 'package:mecraa/features/messaging/presentation/presence_widgets.dart';
 import 'package:mecraa/features/messaging/presentation/requests_screen.dart';
 import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
@@ -816,6 +817,104 @@ void main() {
     });
   });
 
+  group('presence', () {
+    testWidgets('lists the connections who are online and marks their row', (
+      tester,
+    ) async {
+      messaging.conversations = [withDefne(), withElif()];
+      messaging.presenceNow = const Presence(online: [_defne]);
+      await openInbox(tester);
+
+      expect(find.text('Aktif Networkler'), findsOneWidget);
+      // In the strip and in the list.
+      expect(find.text('defne.kaya'), findsNWidgets(2));
+      // The strip's heading and defne's row carry the mark; elif's does not.
+      expect(find.byType(OnlineDot), findsNWidgets(2));
+    });
+
+    testWidgets('has no strip when nobody is online', (tester) async {
+      messaging.conversations = [withDefne()];
+      await openInbox(tester);
+      expect(find.text('Aktif Networkler'), findsNothing);
+      expect(find.byType(OnlineDot), findsNothing);
+    });
+
+    testWidgets('follows people coming and going', (tester) async {
+      messaging.conversations = [withDefne()];
+      await openInbox(tester);
+
+      messaging.presenceNow = const Presence(online: [_defne]);
+      socket.push(const PresenceChanged('user-2', online: true));
+      await tester.pumpAndSettle();
+      expect(find.text('Aktif Networkler'), findsOneWidget);
+
+      socket.push(const PresenceChanged('user-2', online: false));
+      await tester.pumpAndSettle();
+      expect(find.text('Aktif Networkler'), findsNothing);
+    });
+
+    testWidgets('opens the conversation from the strip', (tester) async {
+      messaging.presenceNow = const Presence(online: [_defne]);
+      await openInbox(tester);
+
+      await tester.tap(find.text('defne.kaya'));
+      await tester.pumpAndSettle();
+
+      expect(messaging.opened, ['user-2']);
+      expect(find.byType(ChatScreen), findsOneWidget);
+      expect(find.text('Çevrimiçi'), findsOneWidget);
+    });
+
+    testWidgets('says nothing in a chat with someone who is away', (
+      tester,
+    ) async {
+      messaging.conversations = [withDefne()];
+      await openChat(tester);
+      expect(find.text('Çevrimiçi'), findsNothing);
+    });
+
+    testWidgets('can be turned off, which also hides everyone else', (
+      tester,
+    ) async {
+      messaging.conversations = [withDefne()];
+      messaging.presenceNow = const Presence(online: [_defne]);
+      await openInbox(tester);
+
+      await tester.tap(find.byTooltip('Mesaj ayarları'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tester.tap(find.text('Çevrimiçi durumumu göster'));
+      await tester.pumpAndSettle();
+
+      expect(messaging.presenceChanges, [false]);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+      expect(find.text('Aktif Networkler'), findsNothing);
+    });
+
+    testWidgets('says so when the setting cannot be saved', (tester) async {
+      messaging.presenceError = const MessagingFailure(
+        MessagingFailureCode.network,
+      );
+      await openInbox(tester);
+      await tester.tap(find.byTooltip('Mesaj ayarları'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Çevrimiçi durumumu göster'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ayar kaydedilemedi. Tekrar dene.'), findsOneWidget);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+    });
+  });
+
   group('from a profile', () {
     testWidgets('starts a conversation', (tester) async {
       await pumpApp(tester);
@@ -847,6 +946,16 @@ void main() {
   });
 
   group('socket frames', () {
+    test('report presence', () {
+      final event = parseMessagingEvent(
+        '{"type":"presence","userId":"user-2","online":true}',
+      );
+      expect(event, isA<PresenceChanged>());
+      expect((event! as PresenceChanged).userId, 'user-2');
+      expect((event as PresenceChanged).online, isTrue);
+      expect(parseMessagingEvent('{"type":"presence","userId":7}'), isNull);
+    });
+
     test('become events', () {
       expect(
         parseMessagingEvent('{"type":"ready"}'),

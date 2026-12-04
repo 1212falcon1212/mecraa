@@ -675,5 +675,11 @@
   "chatMediaError": "Medya gönderilemedi. Tekrar dene.",
   "chatMediaOpenError": "Medya açılamadı.",
   "chatMediaClose": "Kapat",
-  "chatErrorAlreadyOpened": "Bu mesaj daha önce açıldı."
+  "chatErrorAlreadyOpened": "Bu mesaj daha önce açıldı.",
+  "presenceOnline": "Çevrimiçi",
+  "presenceActiveTitle": "Aktif Networkler",
+  "presenceSettings": "Mesaj ayarları",
+  "presenceShow": "Çevrimiçi durumumu göster",
+  "presenceShowHint": "Kapatırsan bağlantıların seni çevrimiçi görmez, sen de onların durumunu göremezsin.",
+  "presenceError": "Ayar kaydedilemedi. Tekrar dene."
 }

@@ -40,6 +40,7 @@ interface MessageBody {
 interface ConversationBody {
   id: string;
   peer: { id: string; username: string };
+  peerOnline?: boolean;
   state: string;
   unreadCount: number;
   lastMessage: MessageBody | null;
@@ -53,6 +54,8 @@ interface MessagePage {
 
 interface SocketEvent {
   type: string;
+  userId?: string;
+  online?: boolean;
   conversation?: ConversationBody;
   message?: MessageBody | null;
 }
@@ -831,6 +834,125 @@ describe('Messaging (e2e)', () => {
       const { b, thread, openPath } = await viewOnce();
       await del(b, `/conversations/${thread.id}`).expect(204);
       await post(b, openPath).expect(404);
+    });
+  });
+
+  describe('presence', () => {
+    interface Presence {
+      visible: boolean;
+      online: { id: string }[];
+    }
+    const presence = async (who: Account) =>
+      (await get(who, '/presence').expect(200)).body as Presence;
+    const setVisible = (who: Account, visible: boolean) =>
+      http()
+        .put('/presence')
+        .set('Authorization', bearer(who.token))
+        .send({ visible });
+    const isPresence =
+      (who: Account, online: boolean) => (event: SocketEvent) =>
+        event.type === 'presence' &&
+        event.userId === who.userId &&
+        event.online === online;
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 200));
+
+    it('shows connections who are online, live', async () => {
+      const [a, b, stranger] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      await connect(a, b);
+      const thread = await open(a, b);
+      await send(a, thread.id, 'Selam').expect(201);
+      expect(await presence(a)).toEqual({ visible: true, online: [] });
+
+      const [toA, toStranger] = await Promise.all([
+        socket(a),
+        socket(stranger),
+      ]);
+      await toA.next((event) => event.type === 'ready');
+      await toStranger.next((event) => event.type === 'ready');
+
+      const toB = await socket(b);
+      expect(await toA.next(isPresence(b, true))).toBeDefined();
+      expect((await presence(a)).online).toMatchObject([{ id: b.userId }]);
+      expect((await list(a))[0].peerOnline).toBe(true);
+
+      // A second device changes nothing; closing one of two neither.
+      const second = await socket(b);
+      await second.next((event) => event.type === 'ready');
+      second.client.close();
+      await second.closed;
+      await settle();
+      expect(
+        toA.events.filter((event) => event.type === 'presence'),
+      ).toHaveLength(1);
+
+      toB.client.close();
+      await toB.closed;
+      expect(await toA.next(isPresence(b, false))).toBeDefined();
+      expect((await presence(a)).online).toEqual([]);
+      expect((await list(a))[0].peerOnline).toBe(false);
+
+      // People who are not connected never hear of it.
+      expect(
+        toStranger.events.filter((event) => event.type === 'presence'),
+      ).toEqual([]);
+    });
+
+    it('is not shown to people who are not connected', async () => {
+      const [a, stranger] = await Promise.all([account(), account()]);
+      const thread = await open(stranger, a);
+      await send(stranger, thread.id, 'Merhaba').expect(201);
+      const toA = await socket(a);
+      await toA.next((event) => event.type === 'ready');
+
+      expect((await presence(stranger)).online).toEqual([]);
+      expect((await list(stranger))[0].peerOnline).toBe(false);
+    });
+
+    it('can be hidden, and whoever hides it sees nobody', async () => {
+      const [a, b] = await Promise.all([account(), account()]);
+      await connect(a, b);
+      const [toA, toB] = await Promise.all([socket(a), socket(b)]);
+      await toA.next((event) => event.type === 'ready');
+      await toB.next((event) => event.type === 'ready');
+      await toA.next(isPresence(b, true));
+
+      const hidden = await setVisible(b, false).expect(200);
+      expect(hidden.body).toEqual({ visible: false, online: [] });
+      // The other side sees them leave, and no longer finds them online.
+      expect(await toA.next(isPresence(b, false))).toBeDefined();
+      expect((await presence(a)).online).toEqual([]);
+
+      // Coming and going of others is not told to someone who hides.
+      const before = toB.events.length;
+      toA.client.close();
+      await toA.closed;
+      const again = await socket(a);
+      await again.next((event) => event.type === 'ready');
+      await settle();
+      expect(
+        toB.events.slice(before).filter((event) => event.type === 'presence'),
+      ).toEqual([]);
+
+      const shown = await setVisible(b, true).expect(200);
+      expect(shown.body).toMatchObject({
+        visible: true,
+        online: [{ id: a.userId }],
+      });
+      expect(await again.next(isPresence(b, true))).toBeDefined();
+    });
+
+    it('validates the setting and needs a session', async () => {
+      const a = await account();
+      await http()
+        .put('/presence')
+        .set('Authorization', bearer(a.token))
+        .send({ visible: 'evet' })
+        .expect(400);
+      await http().get('/presence').expect(401);
     });
   });
 });

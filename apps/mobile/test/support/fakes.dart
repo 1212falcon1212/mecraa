@@ -828,6 +828,23 @@ class FakeMessagingRepository implements MessagingRepository {
     return message;
   }
 
+  Presence presenceNow = const Presence();
+  Object? presenceError;
+  final List<bool> presenceChanges = [];
+
+  @override
+  Future<Presence> presence() async => presenceNow;
+
+  @override
+  Future<Presence> setPresenceVisible(bool visible) async {
+    if (presenceError case final error?) throw error;
+    presenceChanges.add(visible);
+    return presenceNow = Presence(
+      visible: visible,
+      online: visible ? presenceNow.online : const [],
+    );
+  }
+
   List<Conversation> requestBox = [];
   final List<String> accepted = [];
   final List<({String conversationId, String mediaId, bool viewOnce})>

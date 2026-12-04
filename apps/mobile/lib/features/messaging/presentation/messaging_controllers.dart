@@ -36,6 +36,8 @@ class InboxController extends AsyncNotifier<List<Conversation>> {
         _connectedBefore = true;
       case ConversationChanged(:final conversation):
         _put(conversation);
+      case PresenceChanged():
+        break;
     }
   }
 
@@ -113,6 +115,68 @@ final unreadMessagesProvider = Provider.autoDispose<int>((ref) {
   final inbox = ref.watch(inboxProvider).value ?? const <Conversation>[];
   return inbox.fold(0, (sum, item) => sum + item.unreadCount);
 });
+
+/// Who is online, kept current by the socket.
+class PresenceController extends AsyncNotifier<Presence> {
+  bool _connectedBefore = false;
+
+  @override
+  Future<Presence> build() async {
+    final repository = ref.watch(messagingRepositoryProvider);
+    final events = ref.watch(messagingSocketProvider).events.listen(_onEvent);
+    ref.onDispose(events.cancel);
+    return repository.presence();
+  }
+
+  void _onEvent(MessagingEvent event) {
+    switch (event) {
+      case MessagingConnected():
+        if (_connectedBefore) unawaited(reload());
+        _connectedBefore = true;
+      case PresenceChanged(:final userId, :final online):
+        final current = state.value;
+        if (current == null || !current.visible) return;
+        if (!online) {
+          state = AsyncData(
+            Presence(
+              online: [
+                for (final user in current.online)
+                  if (user.id != userId) user,
+              ],
+            ),
+          );
+        } else if (!current.isOnline(userId)) {
+          // The event carries no name or photo; the list does.
+          unawaited(reload());
+        }
+      case ConversationChanged():
+        break;
+    }
+  }
+
+  Future<void> reload() async {
+    try {
+      final fresh = await ref.read(messagingRepositoryProvider).presence();
+      if (ref.mounted) state = AsyncData(fresh);
+    } on MessagingFailure {
+      // What is known stays.
+    }
+  }
+
+  /// Shows or hides the user's own presence. Throws [MessagingFailure].
+  Future<void> setVisible(bool visible) async {
+    final fresh = await ref
+        .read(messagingRepositoryProvider)
+        .setPresenceVisible(visible);
+    if (ref.mounted) state = AsyncData(fresh);
+  }
+}
+
+final presenceProvider =
+    AsyncNotifierProvider.autoDispose<PresenceController, Presence>(
+      PresenceController.new,
+      retry: (retryCount, error) => null,
+    );
 
 /// The part of a thread that has been loaded so far.
 class ThreadState {

@@ -91,6 +91,8 @@ export class ConversationResponseDto {
   id: string;
   /** The other person. */
   peer: UserSummaryDto;
+  /** The other person is online, as far as the caller may know. */
+  peerOnline: boolean;
   /** `request` while the thread waits for the caller's acceptance. */
   state: MemberState;
   unreadCount: number;

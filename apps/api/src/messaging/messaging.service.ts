@@ -27,6 +27,7 @@ import {
 } from './messaging.entities.js';
 import { messagingError } from './messaging.errors.js';
 import { MessagingHub } from './messaging.hub.js';
+import { PresenceService } from './presence.service.js';
 
 /** Most conversations a list returns. */
 const LIST_LIMIT = 200;
@@ -54,6 +55,7 @@ export class MessagingService {
     private readonly posts: PostsService,
     private readonly media: MediaService,
     private readonly hub: MessagingHub,
+    private readonly presence: PresenceService,
   ) {}
 
   /**
@@ -568,6 +570,7 @@ export class MessagingService {
     );
     const hidden = new Set(await this.network.hiddenIds(userId));
     const connected = new Set(await this.network.connectedIds(userId));
+    const online = await this.presence.onlineAmong(userId, [...peers.keys()]);
 
     const latest = await this.messages
       .createQueryBuilder('message')
@@ -608,6 +611,7 @@ export class MessagingService {
       result.push({
         id: conversation.id,
         peer,
+        peerOnline: online.has(peerId),
         state: own.state,
         unreadCount: own.unreadCount,
         lastMessage: lastMessages.get(conversation.id) ?? null,

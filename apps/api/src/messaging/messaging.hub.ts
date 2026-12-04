@@ -15,6 +15,13 @@ export interface ConversationEvent {
   message: MessageResponseDto | null;
 }
 
+/** A connection of the receiver came online or went offline. */
+export interface PresenceEvent {
+  type: 'presence';
+  userId: string;
+  online: boolean;
+}
+
 /** The part of a socket the hub needs. */
 export interface HubSocket {
   send(data: string): void;
@@ -29,28 +36,32 @@ export interface HubSocket {
 export class MessagingHub {
   private readonly sockets = new Map<string, Set<HubSocket>>();
 
-  add(userId: string, socket: HubSocket): void {
-    const open = this.sockets.get(userId) ?? new Set<HubSocket>();
-    open.add(socket);
-    this.sockets.set(userId, open);
+  /** True when this is the user's first open socket. */
+  add(userId: string, socket: HubSocket): boolean {
+    const open = this.sockets.get(userId);
+    if (open) {
+      open.add(socket);
+      return false;
+    }
+    this.sockets.set(userId, new Set([socket]));
+    return true;
   }
 
-  remove(userId: string, socket: HubSocket): void {
+  /** True when this was the user's last open socket. */
+  remove(userId: string, socket: HubSocket): boolean {
     const open = this.sockets.get(userId);
-    if (!open) {
-      return;
+    if (!open?.delete(socket) || open.size > 0) {
+      return false;
     }
-    open.delete(socket);
-    if (open.size === 0) {
-      this.sockets.delete(userId);
-    }
+    this.sockets.delete(userId);
+    return true;
   }
 
   isOnline(userId: string): boolean {
     return this.sockets.has(userId);
   }
 
-  emit(userId: string, event: ConversationEvent): void {
+  emit(userId: string, event: ConversationEvent | PresenceEvent): void {
     const data = JSON.stringify(event);
     for (const socket of this.sockets.get(userId) ?? []) {
       try {

@@ -37,6 +37,11 @@ MessagingEvent? parseMessagingEvent(String frame) {
         Conversation.fromJson(conversation),
         message is Map<String, dynamic> ? ChatMessage.fromJson(message) : null,
       );
+    case 'presence':
+      final userId = decoded['userId'];
+      final online = decoded['online'];
+      if (userId is! String || online is! bool) return null;
+      return PresenceChanged(userId, online: online);
   }
   return null;
 }

@@ -2355,6 +2355,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu mesaj daha önce açıldı.'**
   String get chatErrorAlreadyOpened;
+
+  /// No description provided for @presenceOnline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi'**
+  String get presenceOnline;
+
+  /// No description provided for @presenceActiveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Networkler'**
+  String get presenceActiveTitle;
+
+  /// No description provided for @presenceSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj ayarları'**
+  String get presenceSettings;
+
+  /// No description provided for @presenceShow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi durumumu göster'**
+  String get presenceShow;
+
+  /// No description provided for @presenceShowHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatırsan bağlantıların seni çevrimiçi görmez, sen de onların durumunu göremezsin.'**
+  String get presenceShowHint;
+
+  /// No description provided for @presenceError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kaydedilemedi. Tekrar dene.'**
+  String get presenceError;
 }
 
 class _AppLocalizationsDelegate

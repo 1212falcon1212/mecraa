@@ -1282,4 +1282,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatErrorAlreadyOpened => 'Bu mesaj daha önce açıldı.';
+
+  @override
+  String get presenceOnline => 'Çevrimiçi';
+
+  @override
+  String get presenceActiveTitle => 'Aktif Networkler';
+
+  @override
+  String get presenceSettings => 'Mesaj ayarları';
+
+  @override
+  String get presenceShow => 'Çevrimiçi durumumu göster';
+
+  @override
+  String get presenceShowHint =>
+      'Kapatırsan bağlantıların seni çevrimiçi görmez, sen de onların durumunu göremezsin.';
+
+  @override
+  String get presenceError => 'Ayar kaydedilemedi. Tekrar dene.';
 }

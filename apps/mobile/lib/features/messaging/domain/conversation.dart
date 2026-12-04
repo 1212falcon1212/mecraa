@@ -168,6 +168,38 @@ class ConversationChanged extends MessagingEvent {
   final ChatMessage? message;
 }
 
+/// A connection came online or went offline.
+class PresenceChanged extends MessagingEvent {
+  const PresenceChanged(this.userId, {required this.online});
+
+  final String userId;
+  final bool online;
+}
+
+/// Who is online, as far as the signed-in user may know.
+class Presence {
+  const Presence({this.visible = true, this.online = const []});
+
+  factory Presence.fromJson(Map<String, dynamic> json) {
+    return Presence(
+      visible: json['visible'] as bool? ?? true,
+      online: [
+        for (final item in json['online'] as List<dynamic>? ?? const [])
+          NetworkUser.fromJson(item as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  /// Whether the user shows their own presence. Hiding it also hides
+  /// everyone else's from them.
+  final bool visible;
+
+  /// The user's connections who are online.
+  final List<NetworkUser> online;
+
+  bool isOnline(String userId) => online.any((user) => user.id == userId);
+}
+
 enum MessagingFailureCode {
   /// A block stands between the two.
   notAllowed,

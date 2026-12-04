@@ -179,6 +179,7 @@ describe('Geo (e2e)', () => {
         'network_count',
         'phone',
         'post_count',
+        'show_presence',
         'status',
         'updated_at',
         'username',

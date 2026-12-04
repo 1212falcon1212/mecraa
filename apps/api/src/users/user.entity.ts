@@ -83,6 +83,10 @@ export class User {
   @Column({ name: 'engagement_score', type: 'integer', default: 0 })
   engagementScore: number;
 
+  /** Whether connections may see when this user is online. */
+  @Column({ name: 'show_presence', type: 'boolean', default: true })
+  showPresence: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

@@ -170,10 +170,10 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 ### Faz 3 — Network, mesaj, bildirim
 
 - [x] Bağlantı isteği, kabul, ret, bağlantıyı kaldırma, engelleme (istek, kabul, ret, geri çekme ve kaldırma Faz 2'de yapıldı; engelleme profildeki menüden yapılır)
-- [ ] Mesaj listesi ve sohbet (WebSocket), gönderi ve hikaye paylaşımı
+- [x] Mesaj listesi ve sohbet (WebSocket), gönderi ve hikaye paylaşımı
   - [x] A: mesaj listesi, sohbet, anlık iletim, gönderi paylaşımının mesaja dönüşmesi, sohbeti kendi tarafında silme
   - [x] B: istek kutusu ekranı (kabul, sil, engelle), fotoğraf ve video mesajı, tek gösterimlik medya
-  - [ ] C: çevrimiçi durumu ve kapatma ayarı, "Aktif Networkler" sekmesi
+  - [x] C: çevrimiçi durumu ve kapatma ayarı, "Aktif Networkler" şeridi
   - Hikaye paylaşımı Faz 4'te hikayelerle açılır. GIF ve çıkartma sonraki sürümdedir.
 - [ ] Bildirim merkezi ve anlık bildirimler
 
