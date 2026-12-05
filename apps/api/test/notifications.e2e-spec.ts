@@ -10,6 +10,10 @@ import { configureApp } from './../src/app.setup.js';
 import { SmsSender } from './../src/auth/sms/sms-sender.js';
 import { importDistricts } from './../src/geo/district-import.js';
 import {
+  type PushMessage,
+  PushSender,
+} from './../src/notifications/push/push-sender.js';
+import {
   InMemoryMediaStorage,
   MediaStorage,
 } from './../src/media/storage/media-storage.js';
@@ -21,6 +25,23 @@ class CapturingSmsSender extends SmsSender {
     this.codes.set(phone, /\d{6}/.exec(message)?.[0] ?? '');
     return Promise.resolve();
   }
+}
+
+class CapturingPushSender extends PushSender {
+  readonly sent: PushMessage[] = [];
+
+  send(message: PushMessage): Promise<void> {
+    this.sent.push(message);
+    return Promise.resolve();
+  }
+}
+
+interface Preferences {
+  likes: boolean;
+  comments: boolean;
+  shares: boolean;
+  connections: boolean;
+  messages: boolean;
 }
 
 interface NotificationBody {
@@ -60,6 +81,7 @@ describe('Notifications (e2e)', () => {
   let dataSource: DataSource;
   let port: number;
   const sms = new CapturingSmsSender();
+  const pushes = new CapturingPushSender();
   const usedPhones: string[] = [];
   const openSockets: WebSocket[] = [];
   let home: number;
@@ -134,6 +156,27 @@ describe('Notifications (e2e)', () => {
     return (response.body as { count: number }).count;
   }
 
+  /** Registers a phone for the account and returns its push token. */
+  async function phone(who: Account): Promise<string> {
+    const token = `push-${crypto.randomUUID()}`;
+    await http()
+      .put('/auth/push-token')
+      .set('Authorization', bearer(who.token))
+      .send({ token })
+      .expect(204);
+    return token;
+  }
+
+  /** The pushes sent to this token so far. */
+  const pushed = (token: string) =>
+    pushes.sent.filter((message) => message.tokens.includes(token));
+
+  const prefer = (who: Account, changes: Partial<Preferences>) =>
+    http()
+      .put('/notifications/preferences')
+      .set('Authorization', bearer(who.token))
+      .send(changes);
+
   /** An open socket and everything it has received so far. */
   async function socket(who: Account) {
     const client = new WebSocket(`ws://127.0.0.1:${port}/ws`, {
@@ -173,6 +216,8 @@ describe('Notifications (e2e)', () => {
     })
       .overrideProvider(SmsSender)
       .useValue(sms)
+      .overrideProvider(PushSender)
+      .useValue(pushes)
       .overrideProvider(MediaStorage)
       .useValue(new InMemoryMediaStorage())
       .compile();
@@ -456,5 +501,219 @@ describe('Notifications (e2e)', () => {
     await live.next(
       (event) => event.type === 'notification' && event.unreadCount === 0,
     );
+  });
+
+  describe('push', () => {
+    it('requires a session', async () => {
+      await http().put('/auth/push-token').send({ token: 'x' }).expect(401);
+      await http().delete('/auth/push-token').expect(401);
+      await http().get('/notifications/preferences').expect(401);
+      await http().put('/notifications/preferences').send({}).expect(401);
+    });
+
+    it('reaches the phone of someone who does not have the app open', async () => {
+      const [author, fan] = await Promise.all([account(), account()]);
+      const token = await phone(author);
+      const postId = await publish(author);
+
+      await put(fan, `/posts/${postId}/like`).expect(200);
+      await post(fan, `/posts/${postId}/comments`, { text: 'Selam' }).expect(
+        201,
+      );
+
+      expect(pushed(token)).toEqual([
+        {
+          tokens: [token],
+          kind: 'like',
+          actor: fan.username,
+          others: 0,
+          preview: null,
+          postId,
+          conversationId: null,
+        },
+        {
+          tokens: [token],
+          kind: 'comment',
+          actor: fan.username,
+          others: 0,
+          preview: 'Selam',
+          postId,
+          conversationId: null,
+        },
+      ]);
+    });
+
+    it('stays quiet while the app is open', async () => {
+      const [author, fan] = await Promise.all([account(), account()]);
+      const token = await phone(author);
+      const postId = await publish(author);
+      const live = await socket(author);
+
+      await put(fan, `/posts/${postId}/like`).expect(200);
+      await live.next((event) => event.type === 'notification');
+
+      expect(pushed(token)).toEqual([]);
+      expect(await items(author)).toHaveLength(1);
+    });
+
+    it('pushes a growing line once, then not again for a while', async () => {
+      const [author, one, two] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      const token = await phone(author);
+      const postId = await publish(author);
+
+      await put(one, `/posts/${postId}/like`).expect(200);
+      await put(two, `/posts/${postId}/like`).expect(200);
+      expect(pushed(token)).toHaveLength(1);
+
+      // An hour later the line may speak again, and says who else is in it.
+      await dataSource.query(
+        `UPDATE notifications SET pushed_at = now() - interval '2 hours'
+          WHERE user_id = $1`,
+        [author.userId],
+      );
+      const three = await account();
+      await put(three, `/posts/${postId}/like`).expect(200);
+      expect(pushed(token)).toHaveLength(2);
+      expect(pushed(token)[1]).toMatchObject({
+        kind: 'like',
+        actor: three.username,
+        others: 2,
+      });
+    });
+
+    it('silences the kinds a user turned off, but still lists them', async () => {
+      const [author, fan] = await Promise.all([account(), account()]);
+      const token = await phone(author);
+      const postId = await publish(author);
+      const before = await get(author, '/notifications/preferences').expect(
+        200,
+      );
+      expect(before.body).toEqual({
+        likes: true,
+        comments: true,
+        shares: true,
+        connections: true,
+        messages: true,
+      });
+
+      const changed = await prefer(author, { likes: false }).expect(200);
+      expect(changed.body).toMatchObject({ likes: false, comments: true });
+      await prefer(author, { connections: false }).expect(200);
+      const after = await get(author, '/notifications/preferences').expect(200);
+      expect(after.body).toMatchObject({
+        likes: false,
+        connections: false,
+        comments: true,
+      });
+      await prefer(author, { likes: 'no' } as never).expect(400);
+
+      await put(fan, `/posts/${postId}/like`).expect(200);
+      await post(fan, '/network/requests', { userId: author.userId }).expect(
+        200,
+      );
+      await post(fan, `/posts/${postId}/comments`, { text: 'Selam' }).expect(
+        201,
+      );
+
+      expect(pushed(token).map((message) => message.kind)).toEqual(['comment']);
+      expect((await items(author)).map((item) => item.type).sort()).toEqual([
+        'comment',
+        'connection_request',
+        'like',
+      ]);
+    });
+
+    it('pushes messages, which the centre does not list', async () => {
+      const [a, friend, stranger] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      await connect(a, friend);
+      const token = await phone(a);
+      pushes.sent.length = 0;
+
+      const open = async (from: Account) => {
+        const response = await post(from, '/conversations', {
+          userId: a.userId,
+        }).expect(200);
+        return (response.body as { id: string }).id;
+      };
+      const withFriend = await open(friend);
+      await post(friend, `/conversations/${withFriend}/messages`, {
+        text: 'Selam',
+      }).expect(201);
+      const withStranger = await open(stranger);
+      await post(stranger, `/conversations/${withStranger}/messages`, {
+        text: 'Merhaba',
+      }).expect(201);
+
+      expect(pushed(token)).toMatchObject([
+        { kind: 'message', actor: friend.username, conversationId: withFriend },
+        {
+          kind: 'message_request',
+          actor: stranger.username,
+          conversationId: withStranger,
+        },
+      ]);
+      // The acceptance of the request is all the centre has.
+      expect((await items(a)).map((item) => item.type)).toEqual([
+        'connection_accepted',
+      ]);
+
+      await prefer(a, { messages: false }).expect(200);
+      await post(friend, `/conversations/${withFriend}/messages`, {
+        text: 'Orada mısın?',
+      }).expect(201);
+      expect(pushed(token)).toHaveLength(2);
+    }, 15_000);
+
+    it('forgets the phone on sign-out and when the token moves on', async () => {
+      const [author, fan, next] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      const token = await phone(author);
+      const postId = await publish(author);
+
+      // Someone else signs in on the same phone.
+      await http()
+        .put('/auth/push-token')
+        .set('Authorization', bearer(next.token))
+        .send({ token })
+        .expect(204);
+      await put(fan, `/posts/${postId}/like`).expect(200);
+      expect(pushed(token)).toEqual([]);
+
+      const other = await phone(author);
+      await http()
+        .delete('/auth/push-token')
+        .set('Authorization', bearer(author.token))
+        .expect(204);
+      await post(fan, `/posts/${postId}/comments`, { text: 'Selam' }).expect(
+        201,
+      );
+      expect(pushed(other)).toEqual([]);
+
+      const last = await phone(author);
+      await post(author, '/auth/logout').expect(204);
+      const rows: { push_token: string | null }[] = await dataSource.query(
+        'SELECT push_token FROM devices WHERE user_id = $1',
+        [author.userId],
+      );
+      expect(rows.map((row) => row.push_token)).not.toContain(last);
+
+      await http().put('/auth/push-token').send({}).expect(401);
+      await http()
+        .put('/auth/push-token')
+        .set('Authorization', bearer(fan.token))
+        .send({ token: '' })
+        .expect(400);
+    });
   });
 });

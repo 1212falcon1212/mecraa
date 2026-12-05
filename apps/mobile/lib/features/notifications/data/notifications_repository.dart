@@ -40,6 +40,25 @@ class NotificationsRepository {
     return response.data!['count'] as int;
   });
 
+  Future<NotificationPreferences> preferences() => _guard(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/notifications/preferences',
+    );
+    return NotificationPreferences.fromJson(response.data!);
+  });
+
+  /// Turns one kind of push on or off; returns all of them.
+  Future<NotificationPreferences> setPreference(
+    PushTopic topic, {
+    required bool on,
+  }) => _guard(() async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '/notifications/preferences',
+      data: {topic.field: on},
+    );
+    return NotificationPreferences.fromJson(response.data!);
+  });
+
   /// Marks everything as read.
   Future<void> markRead() =>
       _guard(() => _dio.post<void>('/notifications/read'));

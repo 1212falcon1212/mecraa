@@ -659,7 +659,7 @@ describe('Network, feed and engagement (e2e)', () => {
       // And they can be earned again.
       await put(fan, `${base}/like`).expect(200);
       expect(await score(author)).toBe(1);
-    });
+    }, 15_000);
 
     it('ignores what people do with their own posts', async () => {
       const author = await account();

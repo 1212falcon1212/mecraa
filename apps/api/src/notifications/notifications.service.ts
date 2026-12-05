@@ -4,6 +4,7 @@ import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { RealtimeHub } from '../realtime/realtime.hub.js';
 import { UsersService } from '../users/users.service.js';
+import { PushService } from './push.service.js';
 import type {
   NotificationEvent,
   NotificationPageDto,
@@ -18,6 +19,8 @@ import {
 /** How many of the people behind a line are named in it. */
 const NAMED_ACTORS = 2;
 const PREVIEW_LENGTH = 140;
+/** A line that keeps growing pushes again only after this long. */
+const REPEAT_PUSH_AFTER_MS = 60 * 60 * 1000;
 
 /** What a notification is about; one line exists per recipient and key. */
 export const notificationKey = {
@@ -60,6 +63,7 @@ export class NotificationsService {
     private readonly dataSource: DataSource,
     private readonly users: UsersService,
     private readonly hub: RealtimeHub,
+    private readonly pushes: PushService,
   ) {}
 
   /**
@@ -92,7 +96,7 @@ export class NotificationsService {
         );
         const line = rows[0];
         if (!line) {
-          return false;
+          return null;
         }
         const joined = await manager
           .createQueryBuilder()
@@ -103,7 +107,7 @@ export class NotificationsService {
           .returning('actor_id')
           .execute();
         if (!Array.isArray(joined.raw) || joined.raw.length === 0) {
-          return false;
+          return null;
         }
         if (!line.created) {
           await manager.query(
@@ -112,15 +116,44 @@ export class NotificationsService {
             [line.id],
           );
         }
-        return true;
+        return line.id;
       });
       if (changed) {
         await this.announce(input.recipientId);
+        await this.push(changed, input);
       }
     } catch (error) {
       this.logger.warn(
         `Notification ${input.key} not written: ${String(error)}`,
       );
+    }
+  }
+
+  /**
+   * Pushes the line to the recipient's phone. A line others keep joining
+   * (likes on a post) pushes for the first of them and then at most once
+   * in a while.
+   */
+  private async push(id: string, input: NotificationInput): Promise<void> {
+    const line = await this.notifications.findOneBy({ id });
+    if (
+      !line ||
+      (line.pushedAt &&
+        Date.now() - line.pushedAt.getTime() < REPEAT_PUSH_AFTER_MS)
+    ) {
+      return;
+    }
+    const others = (await this.actors.countBy({ notificationId: id })) - 1;
+    const sent = await this.pushes.push({
+      recipientId: input.recipientId,
+      actorId: input.actorId,
+      kind: input.type,
+      others: Math.max(others, 0),
+      preview: line.preview,
+      postId: line.postId,
+    });
+    if (sent) {
+      await this.notifications.update({ id }, { pushedAt: new Date() });
     }
   }
 

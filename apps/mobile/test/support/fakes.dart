@@ -952,6 +952,25 @@ class FakeNotificationsRepository implements NotificationsRepository {
     if (error case final error?) throw error;
     markedRead += 1;
   }
+
+  NotificationPreferences wanted = NotificationPreferences(
+    PushTopic.values.toSet(),
+  );
+
+  @override
+  Future<NotificationPreferences> preferences() async {
+    if (error case final error?) throw error;
+    return wanted;
+  }
+
+  @override
+  Future<NotificationPreferences> setPreference(
+    PushTopic topic, {
+    required bool on,
+  }) async {
+    if (error case final error?) throw error;
+    return wanted = wanted.withTopic(topic, on: on);
+  }
 }
 
 /// A socket the test pushes events through.

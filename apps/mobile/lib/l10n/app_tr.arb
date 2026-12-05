@@ -459,6 +459,15 @@
     "placeholders": {"text": {"type": "String"}}
   },
   "notificationShare": "gönderini paylaştı.",
+  "notificationSettings": "Bildirim ayarları",
+  "notificationSettingsHint": "Kapattığın türler telefonuna bildirim olarak gelmez; bildirim listesinde görünmeye devam eder.",
+  "notificationTopicLikes": "Beğeniler",
+  "notificationTopicComments": "Yorumlar",
+  "notificationTopicShares": "Paylaşımlar",
+  "notificationTopicConnections": "Bağlantı istekleri",
+  "notificationTopicMessages": "Mesajlar",
+  "notificationSettingsLoadError": "Ayarlar yüklenemedi.",
+  "notificationSettingsError": "Ayar kaydedilemedi. Tekrar dene.",
   "notificationOthers": "ve {count} kişi daha",
   "@notificationOthers": {
     "placeholders": {"count": {"type": "int"}}

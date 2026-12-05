@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   HttpCode,
   HttpStatus,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import { AccessTokenGuard } from './access-token.guard.js';
@@ -15,13 +17,18 @@ import type {
   SessionDto,
   TokensDto,
 } from './dto/auth-responses.dto.js';
+import { PushTokenDto } from './dto/push-token.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { RequestOtpDto } from './dto/request-otp.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
+import { SessionService } from './session.service.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly sessions: SessionService,
+  ) {}
 
   @Post('otp/request')
   @HttpCode(HttpStatus.OK)
@@ -46,5 +53,24 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   logout(@CurrentAuth() auth: AuthContext): Promise<void> {
     return this.authService.logout(auth.deviceId);
+  }
+
+  /** Tells the API where pushes for this session go. */
+  @Put('push-token')
+  @UseGuards(AccessTokenGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  setPushToken(
+    @CurrentAuth() auth: AuthContext,
+    @Body() dto: PushTokenDto,
+  ): Promise<void> {
+    return this.sessions.setPushToken(auth.deviceId, dto.token);
+  }
+
+  /** Stops pushes to this session, which stays signed in. */
+  @Delete('push-token')
+  @UseGuards(AccessTokenGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removePushToken(@CurrentAuth() auth: AuthContext): Promise<void> {
+    return this.sessions.setPushToken(auth.deviceId, null);
   }
 }

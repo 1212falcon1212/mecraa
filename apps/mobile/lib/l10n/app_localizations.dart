@@ -1684,6 +1684,60 @@ abstract class AppLocalizations {
   /// **'gönderini paylaştı.'**
   String get notificationShare;
 
+  /// No description provided for @notificationSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim ayarları'**
+  String get notificationSettings;
+
+  /// No description provided for @notificationSettingsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapattığın türler telefonuna bildirim olarak gelmez; bildirim listesinde görünmeye devam eder.'**
+  String get notificationSettingsHint;
+
+  /// No description provided for @notificationTopicLikes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beğeniler'**
+  String get notificationTopicLikes;
+
+  /// No description provided for @notificationTopicComments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yorumlar'**
+  String get notificationTopicComments;
+
+  /// No description provided for @notificationTopicShares.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşımlar'**
+  String get notificationTopicShares;
+
+  /// No description provided for @notificationTopicConnections.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı istekleri'**
+  String get notificationTopicConnections;
+
+  /// No description provided for @notificationTopicMessages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar'**
+  String get notificationTopicMessages;
+
+  /// No description provided for @notificationSettingsLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar yüklenemedi.'**
+  String get notificationSettingsLoadError;
+
+  /// No description provided for @notificationSettingsError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kaydedilemedi. Tekrar dene.'**
+  String get notificationSettingsError;
+
   /// No description provided for @notificationOthers.
   ///
   /// In tr, this message translates to:

@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -25,6 +26,39 @@ export class NotificationListQueryDto {
   @IsString()
   @MaxLength(200)
   cursor?: string;
+}
+
+/** Which kinds of push the caller wants. */
+export class NotificationPreferencesDto {
+  likes: boolean;
+  comments: boolean;
+  shares: boolean;
+  /** Connection requests and their acceptance. */
+  connections: boolean;
+  /** Messages and message requests. */
+  messages: boolean;
+}
+
+export class UpdateNotificationPreferencesDto {
+  @IsOptional()
+  @IsBoolean()
+  likes?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  comments?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  shares?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  connections?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  messages?: boolean;
 }
 
 export class NotificationResponseDto {

@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import type { EnvironmentVariables } from '../config/env.validation.js';
 import type { AuthContext } from './auth-context.js';
 import { authError } from './auth.errors.js';
@@ -109,11 +109,34 @@ export class SessionService {
     return this.tokens(device.userId, device.id, nextSecret);
   }
 
+  /** Ends the session; its phone stops receiving pushes. */
   async revoke(deviceId: string): Promise<void> {
     await this.devices.update(
       { id: deviceId, revokedAt: IsNull() },
-      { revokedAt: new Date() },
+      { revokedAt: new Date(), pushToken: null },
     );
+  }
+
+  /**
+   * Remembers where pushes for this session go; null forgets it. A token
+   * names one installation of the app, so any other session that held it
+   * (someone else signed in on that phone before) loses it.
+   */
+  async setPushToken(deviceId: string, token: string | null): Promise<void> {
+    await this.devices.manager.transaction(async (manager) => {
+      if (token !== null) {
+        await manager.update(Device, { pushToken: token }, { pushToken: null });
+      }
+      await manager.update(Device, { id: deviceId }, { pushToken: token });
+    });
+  }
+
+  /** Push tokens of the user's open sessions. */
+  async pushTokens(userId: string): Promise<string[]> {
+    const devices = await this.devices.find({
+      where: { userId, revokedAt: IsNull(), pushToken: Not(IsNull()) },
+    });
+    return devices.flatMap((device) => device.pushToken ?? []);
   }
 
   /** Validates an access token and that its session is still open. */

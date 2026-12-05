@@ -523,6 +523,55 @@ void main() {
       );
     });
 
+    testWidgets('let kinds of push be turned off', (tester) async {
+      await pumpApp(tester);
+      await openCentre(tester);
+      await tester.tap(find.byTooltip('Bildirim ayarları'));
+      await tester.pumpAndSettle();
+
+      SwitchListTile tile(String title) => tester.widget<SwitchListTile>(
+        find.widgetWithText(SwitchListTile, title),
+      );
+      for (final title in [
+        'Beğeniler',
+        'Yorumlar',
+        'Paylaşımlar',
+        'Bağlantı istekleri',
+        'Mesajlar',
+      ]) {
+        expect(tile(title).value, isTrue);
+      }
+
+      await tester.tap(find.widgetWithText(SwitchListTile, 'Beğeniler'));
+      await tester.pumpAndSettle();
+
+      expect(tile('Beğeniler').value, isFalse);
+      expect(tile('Yorumlar').value, isTrue);
+      expect(notifications.wanted.wants(PushTopic.likes), isFalse);
+      expect(notifications.wanted.wants(PushTopic.messages), isTrue);
+    });
+
+    testWidgets('put a switch back when it cannot be saved', (tester) async {
+      await pumpApp(tester);
+      await openCentre(tester);
+      await tester.tap(find.byTooltip('Bildirim ayarları'));
+      await tester.pumpAndSettle();
+      notifications.error = const NotificationFailure(offline: true);
+
+      await tester.tap(find.widgetWithText(SwitchListTile, 'Mesajlar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.widgetWithText(SwitchListTile, 'Mesajlar'),
+            )
+            .value,
+        isTrue,
+      );
+      expect(find.text('Ayar kaydedilemedi. Tekrar dene.'), findsOneWidget);
+    });
+
     testWidgets('offer to try again when they cannot be loaded', (
       tester,
     ) async {

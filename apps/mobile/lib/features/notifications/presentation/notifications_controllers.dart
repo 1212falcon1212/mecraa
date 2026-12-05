@@ -134,3 +134,38 @@ final unreadNotificationsProvider =
     NotifierProvider<UnreadNotificationsController, int>(
       UnreadNotificationsController.new,
     );
+
+/// Which kinds of push the signed-in user wants.
+class NotificationPreferencesController
+    extends AsyncNotifier<NotificationPreferences> {
+  @override
+  Future<NotificationPreferences> build() {
+    return ref.watch(notificationsRepositoryProvider).preferences();
+  }
+
+  /// Shows the change at once and takes it back if it cannot be saved.
+  /// Throws [NotificationFailure].
+  Future<void> set(PushTopic topic, {required bool on}) async {
+    final before = state.value;
+    if (before == null) return;
+    state = AsyncData(before.withTopic(topic, on: on));
+    try {
+      final saved = await ref
+          .read(notificationsRepositoryProvider)
+          .setPreference(topic, on: on);
+      if (ref.mounted) state = AsyncData(saved);
+    } on NotificationFailure {
+      if (ref.mounted) state = AsyncData(before);
+      rethrow;
+    }
+  }
+}
+
+final notificationPreferencesProvider =
+    AsyncNotifierProvider.autoDispose<
+      NotificationPreferencesController,
+      NotificationPreferences
+    >(
+      NotificationPreferencesController.new,
+      retry: (retryCount, error) => null,
+    );

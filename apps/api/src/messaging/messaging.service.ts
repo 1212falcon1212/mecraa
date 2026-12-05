@@ -26,6 +26,7 @@ import {
   type MessageType,
 } from './messaging.entities.js';
 import { messagingError } from './messaging.errors.js';
+import { PushService } from '../notifications/push.service.js';
 import { RealtimeHub } from '../realtime/realtime.hub.js';
 import type { ConversationEvent } from './messaging.events.js';
 import { PresenceService } from './presence.service.js';
@@ -56,6 +57,7 @@ export class MessagingService {
     private readonly posts: PostsService,
     private readonly media: MediaService,
     private readonly hub: RealtimeHub,
+    private readonly pushes: PushService,
     private readonly presence: PresenceService,
   ) {}
 
@@ -489,11 +491,22 @@ export class MessagingService {
       if (userId === senderId) {
         own = dto;
       }
+      const described = await this.describeOne(fresh, userId);
       this.hub.emit(userId, {
         type: 'conversation',
-        conversation: await this.describeOne(fresh, userId),
+        conversation: described,
         message: dto,
       } satisfies ConversationEvent);
+      if (userId !== senderId) {
+        // Messages are not listed in the notification centre; a phone that
+        // does not have the app open is told by a push.
+        await this.pushes.push({
+          recipientId: userId,
+          actorId: senderId,
+          kind: described.state === 'request' ? 'message_request' : 'message',
+          conversationId: conversation.id,
+        });
+      }
     }
     if (!own) {
       throw new Error('A stored message has no representation');

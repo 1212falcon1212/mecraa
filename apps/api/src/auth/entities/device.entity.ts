@@ -32,6 +32,10 @@ export class Device {
   @Column({ type: 'varchar', length: 100, nullable: true })
   name: string | null;
 
+  /** Where pushes for this session go; null until the app registers one. */
+  @Column({ name: 'push_token', type: 'varchar', length: 4096, nullable: true })
+  pushToken: string | null;
+
   @Column({ name: 'last_used_at', type: 'timestamptz' })
   lastUsedAt: Date;
 

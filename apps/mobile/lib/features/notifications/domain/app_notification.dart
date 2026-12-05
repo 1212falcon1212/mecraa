@@ -81,6 +81,41 @@ class NotificationPage {
   final String? nextCursor;
 }
 
+/// A kind of push the user can turn off.
+enum PushTopic {
+  likes,
+  comments,
+  shares,
+  connections,
+  messages;
+
+  /// The field of the API's preferences that holds it.
+  String get field => name;
+}
+
+/// Which kinds of push the user wants.
+class NotificationPreferences {
+  const NotificationPreferences(this._on);
+
+  factory NotificationPreferences.fromJson(Map<String, dynamic> json) {
+    return NotificationPreferences({
+      for (final topic in PushTopic.values)
+        if (json[topic.field] != false) topic,
+    });
+  }
+
+  final Set<PushTopic> _on;
+
+  bool wants(PushTopic topic) => _on.contains(topic);
+
+  NotificationPreferences withTopic(PushTopic topic, {required bool on}) {
+    return NotificationPreferences({
+      for (final other in PushTopic.values)
+        if (other == topic ? on : wants(other)) other,
+    });
+  }
+}
+
 /// A notifications request that did not succeed.
 class NotificationFailure implements Exception {
   const NotificationFailure({required this.offline});

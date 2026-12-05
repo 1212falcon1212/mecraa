@@ -6,10 +6,18 @@ import 'app_icon_button.dart';
 
 /// Title row of a bottom sheet: title, optional subtitle and a close button.
 class SheetHeader extends StatelessWidget {
-  const SheetHeader({super.key, required this.title, this.subtitle});
+  const SheetHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.action,
+  });
 
   final String title;
   final String? subtitle;
+
+  /// Shown before the close button, e.g. a settings button.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +46,7 @@ class SheetHeader extends StatelessWidget {
               ],
             ),
           ),
+          ?action,
           AppIconButton(
             icon: Icons.close,
             label: AppLocalizations.of(context).sheetClose,

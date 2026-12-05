@@ -18,6 +18,7 @@ import '../../network/domain/connection.dart';
 import '../../network/presentation/network_controllers.dart';
 import '../../profile/presentation/my_profile_controller.dart';
 import '../domain/app_notification.dart';
+import 'notification_settings_sheet.dart';
 import 'notifications_controllers.dart';
 
 /// How close to the end of the list the next page is asked for.
@@ -144,7 +145,14 @@ class _NotificationsSheetState extends ConsumerState<NotificationsSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetHeader(title: l10n.feedNotifications),
+        SheetHeader(
+          title: l10n.feedNotifications,
+          action: AppIconButton(
+            icon: Icons.tune,
+            label: l10n.notificationSettings,
+            onPressed: () => showNotificationSettings(context),
+          ),
+        ),
         Divider(height: 1, color: theme.azurea.hairline),
         Expanded(child: body),
       ],

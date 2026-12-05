@@ -912,6 +912,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationShare => 'gönderini paylaştı.';
 
   @override
+  String get notificationSettings => 'Bildirim ayarları';
+
+  @override
+  String get notificationSettingsHint =>
+      'Kapattığın türler telefonuna bildirim olarak gelmez; bildirim listesinde görünmeye devam eder.';
+
+  @override
+  String get notificationTopicLikes => 'Beğeniler';
+
+  @override
+  String get notificationTopicComments => 'Yorumlar';
+
+  @override
+  String get notificationTopicShares => 'Paylaşımlar';
+
+  @override
+  String get notificationTopicConnections => 'Bağlantı istekleri';
+
+  @override
+  String get notificationTopicMessages => 'Mesajlar';
+
+  @override
+  String get notificationSettingsLoadError => 'Ayarlar yüklenemedi.';
+
+  @override
+  String get notificationSettingsError => 'Ayar kaydedilemedi. Tekrar dene.';
+
+  @override
   String notificationOthers(int count) {
     return 've $count kişi daha';
   }
