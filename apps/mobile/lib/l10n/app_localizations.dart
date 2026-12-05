@@ -1654,6 +1654,42 @@ abstract class AppLocalizations {
   /// **'İsteği reddet'**
   String get notificationDecline;
 
+  /// No description provided for @notificationConnectionAccepted.
+  ///
+  /// In tr, this message translates to:
+  /// **'bağlantı isteğini kabul etti. Artık sınırsız mesajlaşabilirsiniz.'**
+  String get notificationConnectionAccepted;
+
+  /// No description provided for @notificationLike.
+  ///
+  /// In tr, this message translates to:
+  /// **'gönderini beğendi.'**
+  String get notificationLike;
+
+  /// No description provided for @notificationComment.
+  ///
+  /// In tr, this message translates to:
+  /// **'gönderine yorum yaptı.'**
+  String get notificationComment;
+
+  /// No description provided for @notificationCommentPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'yorum yaptı: \"{text}\"'**
+  String notificationCommentPreview(String text);
+
+  /// No description provided for @notificationShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'gönderini paylaştı.'**
+  String get notificationShare;
+
+  /// No description provided for @notificationOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'ve {count} kişi daha'**
+  String notificationOthers(int count);
+
   /// No description provided for @sheetClose.
   ///
   /// In tr, this message translates to:

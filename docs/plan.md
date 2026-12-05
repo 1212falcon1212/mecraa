@@ -176,6 +176,9 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
   - [x] C: çevrimiçi durumu ve kapatma ayarı, "Aktif Networkler" şeridi
   - Hikaye paylaşımı Faz 4'te hikayelerle açılır. GIF ve çıkartma sonraki sürümdedir.
 - [ ] Bildirim merkezi ve anlık bildirimler
+  - [x] A: bildirim merkezi (bağlantı isteği, kabul, beğeni, yorum, paylaşım), gruplanmış beğeniler, okunmamış noktası, canlı güncelleme
+  - [ ] B: tür bazında bildirim tercihleri, cihaz belirteci kaydı, push kararı (sahte göndericiyle)
+  - [ ] C: gerçek push (FCM); Firebase projesi ve yapılandırma dosyaları bekleniyor
 
 **Bitiş ölçütü:** İstek kabul edilince iki taraf anlık mesajlaşır, uygulama kapalıyken bildirim gelir.
 

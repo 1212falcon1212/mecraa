@@ -36,7 +36,7 @@ class InboxController extends AsyncNotifier<List<Conversation>> {
         _connectedBefore = true;
       case ConversationChanged(:final conversation):
         _put(conversation);
-      case PresenceChanged():
+      case PresenceChanged() || NotificationsChanged():
         break;
     }
   }
@@ -149,7 +149,7 @@ class PresenceController extends AsyncNotifier<Presence> {
           // The event carries no name or photo; the list does.
           unawaited(reload());
         }
-      case ConversationChanged():
+      case ConversationChanged() || NotificationsChanged():
         break;
     }
   }

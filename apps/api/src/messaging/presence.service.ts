@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { NetworkService } from '../network/network.service.js';
 import type { UserSummaryDto } from '../users/dto/user-summary.dto.js';
 import { UsersService } from '../users/users.service.js';
-import { MessagingHub } from './messaging.hub.js';
+import { RealtimeHub } from '../realtime/realtime.hub.js';
+import type { PresenceEvent } from './messaging.events.js';
 
 export class PresenceResponseDto {
   /** Whether the caller shows their own presence. */
@@ -19,7 +20,7 @@ export class PresenceResponseDto {
 @Injectable()
 export class PresenceService {
   constructor(
-    private readonly hub: MessagingHub,
+    private readonly hub: RealtimeHub,
     private readonly users: UsersService,
     private readonly network: NetworkService,
   ) {}
@@ -76,7 +77,11 @@ export class PresenceService {
     }
     for (const id of connections) {
       if (showing.has(id)) {
-        this.hub.emit(id, { type: 'presence', userId, online });
+        this.hub.emit(id, {
+          type: 'presence',
+          userId,
+          online,
+        } satisfies PresenceEvent);
       }
     }
   }

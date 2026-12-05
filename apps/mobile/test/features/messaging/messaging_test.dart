@@ -956,6 +956,14 @@ void main() {
       expect(parseMessagingEvent('{"type":"presence","userId":7}'), isNull);
     });
 
+    test('report the unread notifications', () {
+      final event = parseMessagingEvent(
+        '{"type":"notification","unreadCount":3}',
+      );
+      expect((event! as NotificationsChanged).unreadCount, 3);
+      expect(parseMessagingEvent('{"type":"notification"}'), isNull);
+    });
+
     test('become events', () {
       expect(
         parseMessagingEvent('{"type":"ready"}'),

@@ -1,11 +1,10 @@
-import type { ConversationEvent } from './messaging.hub.js';
-import { MessagingHub } from './messaging.hub.js';
+import { RealtimeHub } from './realtime.hub.js';
 
-const event = { type: 'conversation' } as ConversationEvent;
+const event = { type: 'conversation' };
 
-describe('MessagingHub', () => {
+describe('RealtimeHub', () => {
   it('sends an event to every socket of the user and to nobody else', () => {
-    const hub = new MessagingHub();
+    const hub = new RealtimeHub();
     const phone = { send: vi.fn() };
     const tablet = { send: vi.fn() };
     const stranger = { send: vi.fn() };
@@ -21,7 +20,7 @@ describe('MessagingHub', () => {
   });
 
   it('forgets a socket once it is removed', () => {
-    const hub = new MessagingHub();
+    const hub = new RealtimeHub();
     const phone = { send: vi.fn() };
     hub.add('a', phone);
     expect(hub.isOnline('a')).toBe(true);
@@ -35,7 +34,7 @@ describe('MessagingHub', () => {
   });
 
   it('keeps going when one socket fails', () => {
-    const hub = new MessagingHub();
+    const hub = new RealtimeHub();
     const broken = {
       send: vi.fn(() => {
         throw new Error('closing');

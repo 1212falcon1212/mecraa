@@ -7,7 +7,7 @@ import {
 } from '@nestjs/websockets';
 import type { WebSocket } from 'ws';
 import { SessionService } from '../auth/session.service.js';
-import { MessagingHub } from './messaging.hub.js';
+import { RealtimeHub } from '../realtime/realtime.hub.js';
 import { PresenceService } from './presence.service.js';
 
 const BEARER_PREFIX = 'Bearer ';
@@ -27,7 +27,7 @@ export class MessagingGateway
 
   constructor(
     private readonly sessions: SessionService,
-    private readonly hub: MessagingHub,
+    private readonly hub: RealtimeHub,
     private readonly presence: PresenceService,
   ) {}
 

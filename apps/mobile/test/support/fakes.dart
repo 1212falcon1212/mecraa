@@ -22,6 +22,8 @@ import 'package:mecraa/features/messaging/data/messaging_socket.dart';
 import 'package:mecraa/features/messaging/domain/conversation.dart';
 import 'package:mecraa/features/network/data/network_repository.dart';
 import 'package:mecraa/features/network/domain/connection.dart';
+import 'package:mecraa/features/notifications/data/notifications_repository.dart';
+import 'package:mecraa/features/notifications/domain/app_notification.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
 import 'package:mecraa/features/posts/domain/post_failure.dart';
@@ -920,6 +922,38 @@ class FakeMessagingRepository implements MessagingRepository {
   }
 }
 
+/// Serves notifications from memory, a page at a time.
+class FakeNotificationsRepository implements NotificationsRepository {
+  List<AppNotification> items = [];
+  Object? error;
+  int markedRead = 0;
+
+  int pageSize = 30;
+
+  @override
+  Future<NotificationPage> list({String? cursor}) async {
+    if (error case final error?) throw error;
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = start + pageSize;
+    return NotificationPage(
+      items: items.skip(start).take(pageSize).toList(),
+      nextCursor: end < items.length ? '$end' : null,
+    );
+  }
+
+  @override
+  Future<int> unreadCount() async {
+    if (error case final error?) throw error;
+    return items.where((item) => !item.read).length;
+  }
+
+  @override
+  Future<void> markRead() async {
+    if (error case final error?) throw error;
+    markedRead += 1;
+  }
+}
+
 /// A socket the test pushes events through.
 class FakeMessagingSocket implements MessagingSocket {
   final StreamController<MessagingEvent> _controller =
@@ -939,6 +973,7 @@ List<Override> socialOverrides({
   FakeNetworkRepository? network,
   FakeMessagingRepository? messaging,
   FakeMessagingSocket? socket,
+  FakeNotificationsRepository? notifications,
 }) {
   return [
     feedRepositoryProvider.overrideWithValue(feed ?? FakeFeedRepository()),
@@ -952,5 +987,8 @@ List<Override> socialOverrides({
       messaging ?? FakeMessagingRepository(),
     ),
     messagingSocketProvider.overrideWithValue(socket ?? FakeMessagingSocket()),
+    notificationsRepositoryProvider.overrideWithValue(
+      notifications ?? FakeNotificationsRepository(),
+    ),
   ];
 }

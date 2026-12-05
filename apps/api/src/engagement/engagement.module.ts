@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NetworkModule } from '../network/network.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { EngagementService } from './engagement.service.js';
 import {
@@ -20,6 +21,7 @@ import {
     TypeOrmModule.forFeature([Like, Comment, Share, EngagementEvent]),
     UsersModule,
     NetworkModule,
+    NotificationsModule,
   ],
   providers: [EngagementService],
   exports: [EngagementService],

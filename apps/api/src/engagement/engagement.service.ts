@@ -5,6 +5,10 @@ import { DataSource, type EntityManager, In, Repository } from 'typeorm';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import type { EnvironmentVariables } from '../config/env.validation.js';
 import { NetworkService } from '../network/network.service.js';
+import {
+  notificationKey,
+  NotificationsService,
+} from '../notifications/notifications.service.js';
 import { UsersService } from '../users/users.service.js';
 import type {
   CommentPageDto,
@@ -47,11 +51,12 @@ export class EngagementService {
     private readonly users: UsersService,
     private readonly network: NetworkService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Liking twice is the same as liking once. */
   async like(post: PostRef, userId: string): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    const liked = await this.dataSource.transaction(async (manager) => {
       await this.serialize(manager, post.id, userId);
       const result = await manager
         .createQueryBuilder()
@@ -60,10 +65,21 @@ export class EngagementService {
         .values({ postId: post.id, userId })
         .orIgnore()
         .execute();
-      if (inserted(result.raw)) {
-        await this.record(manager, post, userId, 'like', false, true);
+      if (!inserted(result.raw)) {
+        return false;
       }
+      await this.record(manager, post, userId, 'like', false, true);
+      return true;
     });
+    if (liked) {
+      await this.notifications.add({
+        recipientId: post.authorId,
+        actorId: userId,
+        type: 'like',
+        key: notificationKey.like(post.id),
+        postId: post.id,
+      });
+    }
   }
 
   async unlike(post: PostRef, userId: string): Promise<void> {
@@ -74,6 +90,11 @@ export class EngagementService {
         await this.record(manager, post, userId, 'like', true, false);
       }
     });
+    await this.notifications.retract(
+      post.authorId,
+      notificationKey.like(post.id),
+      userId,
+    );
   }
 
   async addComment(
@@ -92,6 +113,15 @@ export class EngagementService {
       );
       await this.record(manager, post, userId, 'comment', false, true);
       return saved;
+    });
+    await this.notifications.add({
+      recipientId: post.authorId,
+      actorId: userId,
+      type: 'comment',
+      key: notificationKey.comment(comment.id),
+      postId: post.id,
+      commentId: comment.id,
+      preview: text,
     });
     const [response] = await this.toComments([comment]);
     if (!response) {
@@ -132,6 +162,8 @@ export class EngagementService {
         left > 0,
       );
     });
+    // The notification went with the comment.
+    await this.notifications.announce(post.authorId);
   }
 
   /**
@@ -151,7 +183,7 @@ export class EngagementService {
         'You can share only with your connections',
       );
     }
-    return this.dataSource.transaction(async (manager) => {
+    const sent = await this.dataSource.transaction(async (manager) => {
       await this.serialize(manager, post.id, userId);
       let sent = 0;
       for (const recipientId of recipientIds) {
@@ -169,6 +201,16 @@ export class EngagementService {
       }
       return sent;
     });
+    if (sent > 0) {
+      await this.notifications.add({
+        recipientId: post.authorId,
+        actorId: userId,
+        type: 'share',
+        key: notificationKey.share(post.id, userId),
+        postId: post.id,
+      });
+    }
+    return sent;
   }
 
   async unshare(
@@ -176,7 +218,7 @@ export class EngagementService {
     userId: string,
     recipientId: string,
   ): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    const left = await this.dataSource.transaction(async (manager) => {
       await this.serialize(manager, post.id, userId);
       const result = await manager.delete(Share, {
         postId: post.id,
@@ -191,7 +233,15 @@ export class EngagementService {
         senderId: userId,
       });
       await this.record(manager, post, userId, 'share', true, left > 0);
+      return left;
     });
+    if (left === 0) {
+      await this.notifications.retract(
+        post.authorId,
+        notificationKey.share(post.id, userId),
+        userId,
+      );
+    }
   }
 
   /** Comments on a post, oldest first. */

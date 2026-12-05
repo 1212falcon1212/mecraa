@@ -14,6 +14,7 @@ import { GeoModule } from './geo/geo.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MessagingModule } from './messaging/messaging.module.js';
 import { MediaModule } from './media/media.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { NetworkModule } from './network/network.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -43,6 +44,7 @@ import { UsersModule } from './users/users.module.js';
     GeoModule,
     UsersModule,
     MediaModule,
+    NotificationsModule,
     NetworkModule,
     EngagementModule,
     PostsModule,

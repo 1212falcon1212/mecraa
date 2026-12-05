@@ -15,7 +15,10 @@ import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
 import 'package:mecraa/features/messaging/presentation/inbox_screen.dart';
+import 'package:mecraa/core/widgets/app_icon_button.dart';
+import 'package:mecraa/features/messaging/domain/conversation.dart';
 import 'package:mecraa/features/network/domain/connection.dart';
+import 'package:mecraa/features/notifications/domain/app_notification.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
 import 'package:mecraa/features/posts/domain/post_failure.dart';
@@ -29,6 +32,8 @@ void main() {
   late FakeFeedRepository feed;
   late FakeEngagementRepository engagement;
   late FakeNetworkRepository network;
+  late FakeMessagingSocket socket;
+  late FakeNotificationsRepository notifications;
 
   /// A post by someone else in the district.
   Post fromDefne(
@@ -72,6 +77,8 @@ void main() {
             feed: feed,
             engagement: engagement,
             network: network,
+            socket: socket,
+            notifications: notifications,
           ),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
@@ -102,6 +109,8 @@ void main() {
     feed = FakeFeedRepository();
     engagement = FakeEngagementRepository();
     network = FakeNetworkRepository();
+    socket = FakeMessagingSocket();
+    notifications = FakeNotificationsRepository();
   });
 
   group('home', () {
@@ -355,17 +364,50 @@ void main() {
   });
 
   group('notifications', () {
+    AppNotification line(
+      String id,
+      NotificationKind kind, {
+      NetworkUser actor = elif,
+      int actorCount = 1,
+      String? postId,
+      String? requestId,
+      String? preview,
+      bool read = false,
+    }) {
+      return AppNotification(
+        id: id,
+        kind: kind,
+        actors: [actor],
+        actorCount: actorCount,
+        postId: postId,
+        requestId: requestId,
+        preview: preview,
+        read: read,
+        createdAt: DateTime.now(),
+      );
+    }
+
+    bool dot(WidgetTester tester) => tester
+        .widget<AppIconButton>(
+          find.widgetWithIcon(AppIconButton, Icons.favorite_border),
+        )
+        .showDot;
+
+    Future<void> openCentre(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Bildirimler'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('list connection requests, which can be accepted', (
       tester,
     ) async {
       serve([fromDefne('p1')]);
-      network.requests = [
-        IncomingRequest(id: 'r1', user: elif, createdAt: DateTime.now()),
+      notifications.items = [
+        line('n1', NotificationKind.connectionRequest, requestId: 'r1'),
       ];
       await pumpApp(tester);
 
-      await tester.tap(find.byTooltip('Bildirimler'));
-      await tester.pumpAndSettle();
+      await openCentre(tester);
       expect(
         find.textContaining(
           'sana bağlantı isteği gönderdi.',
@@ -382,18 +424,117 @@ void main() {
     });
 
     testWidgets('let a request be declined', (tester) async {
-      network.requests = [
-        IncomingRequest(id: 'r1', user: elif, createdAt: DateTime.now()),
+      notifications.items = [
+        line('n1', NotificationKind.connectionRequest, requestId: 'r1'),
       ];
       await pumpApp(tester);
 
-      await tester.tap(find.byTooltip('Bildirimler'));
-      await tester.pumpAndSettle();
+      await openCentre(tester);
       await tester.tap(find.byTooltip('İsteği reddet'));
       await tester.pumpAndSettle();
 
       expect(network.removedRequests, ['r1']);
       expect(network.accepted, isEmpty);
+      expect(find.text('Yeni bildirim yok'), findsOneWidget);
+    });
+
+    testWidgets('say what happened and who else did it', (tester) async {
+      notifications.items = [
+        line('n1', NotificationKind.like, postId: 'p1', actorCount: 4),
+        line(
+          'n2',
+          NotificationKind.comment,
+          postId: 'p1',
+          preview: 'Harika mekan seçimi!',
+        ),
+        line('n3', NotificationKind.share, postId: 'p1'),
+        line('n4', NotificationKind.connectionAccepted, read: true),
+      ];
+      await pumpApp(tester);
+
+      await openCentre(tester);
+
+      for (final text in [
+        'elif.lens ve 3 kişi daha gönderini beğendi.',
+        'elif.lens yorum yaptı: "Harika mekan seçimi!"',
+        'elif.lens gönderini paylaştı.',
+        'elif.lens bağlantı isteğini kabul etti.',
+      ]) {
+        expect(find.textContaining(text, findRichText: true), findsOneWidget);
+      }
+      // Nothing to answer on these.
+      expect(find.widgetWithText(FilledButton, 'Kabul et'), findsNothing);
+    });
+
+    testWidgets('show a dot until the centre is opened', (tester) async {
+      notifications.items = [line('n1', NotificationKind.like, postId: 'p1')];
+      await pumpApp(tester);
+      expect(dot(tester), isTrue);
+
+      await openCentre(tester);
+
+      expect(notifications.markedRead, 1);
+      expect(dot(tester), isFalse);
+    });
+
+    testWidgets('do not mark anything when all is read', (tester) async {
+      notifications.items = [
+        line('n1', NotificationKind.like, postId: 'p1', read: true),
+      ];
+      await pumpApp(tester);
+      expect(dot(tester), isFalse);
+
+      await openCentre(tester);
+
+      expect(notifications.markedRead, 0);
+    });
+
+    testWidgets('light the dot when the socket says so', (tester) async {
+      await pumpApp(tester);
+      expect(dot(tester), isFalse);
+
+      socket.push(const NotificationsChanged(2));
+      await tester.pumpAndSettle();
+      expect(dot(tester), isTrue);
+
+      socket.push(const NotificationsChanged(0));
+      await tester.pumpAndSettle();
+      expect(dot(tester), isFalse);
+    });
+
+    testWidgets('load the next page near the end of the list', (tester) async {
+      notifications.pageSize = 12;
+      notifications.items = [
+        for (var i = 0; i < 20; i++)
+          line('n$i', NotificationKind.comment, preview: 'yorum $i'),
+      ];
+      await pumpApp(tester);
+      await openCentre(tester);
+      expect(find.textContaining('yorum 19', findRichText: true), findsNothing);
+
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('yorum 19', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('offer to try again when they cannot be loaded', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      notifications.error = const NotificationFailure(offline: true);
+
+      await openCentre(tester);
+      expect(find.text('Bildirimler yüklenemedi.'), findsOneWidget);
+
+      notifications.error = null;
+      await tester.tap(find.text('Tekrar dene'));
+      await tester.pumpAndSettle();
       expect(find.text('Yeni bildirim yok'), findsOneWidget);
     });
   });

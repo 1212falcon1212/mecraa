@@ -11,8 +11,8 @@ import '../../../core/widgets/sheet_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../../location/presentation/location_messages.dart';
-import '../../network/presentation/network_controllers.dart';
-import '../../network/presentation/notifications_sheet.dart';
+import '../../notifications/presentation/notifications_controllers.dart';
+import '../../notifications/presentation/notifications_sheet.dart';
 import '../../posts/domain/post.dart';
 import '../../posts/domain/post_failure.dart';
 import '../../posts/presentation/post_controllers.dart';
@@ -44,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(sessionControllerProvider).value;
-    final waiting = ref.watch(incomingRequestsProvider).value?.length ?? 0;
+    final unread = ref.watch(unreadNotificationsProvider);
 
     return DefaultTabController(
       length: FeedKind.values.length,
@@ -65,7 +65,7 @@ class HomeScreen extends ConsumerWidget {
             AppIconButton(
               icon: Icons.favorite_border,
               label: l10n.feedNotifications,
-              showDot: waiting > 0,
+              showDot: unread > 0,
               onPressed: () => showNotificationsSheet(context),
             ),
             const SizedBox(width: AppSpacing.sm),

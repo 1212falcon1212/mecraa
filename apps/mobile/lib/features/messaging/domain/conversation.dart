@@ -176,6 +176,13 @@ class PresenceChanged extends MessagingEvent {
   final bool online;
 }
 
+/// The number of unread notifications changed.
+class NotificationsChanged extends MessagingEvent {
+  const NotificationsChanged(this.unreadCount);
+
+  final int unreadCount;
+}
+
 /// Who is online, as far as the signed-in user may know.
 class Presence {
   const Presence({this.visible = true, this.online = const []});

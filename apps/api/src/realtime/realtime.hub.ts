@@ -1,25 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  ConversationResponseDto,
-  MessageResponseDto,
-} from './dto/messaging.dto.js';
 
-/**
- * Sent to a user whenever one of their conversations changes. `message` is
- * the new message when that is what changed, otherwise null (the thread was
- * read, accepted or deleted on another device).
- */
-export interface ConversationEvent {
-  type: 'conversation';
-  conversation: ConversationResponseDto;
-  message: MessageResponseDto | null;
-}
-
-/** A connection of the receiver came online or went offline. */
-export interface PresenceEvent {
-  type: 'presence';
-  userId: string;
-  online: boolean;
+/** Anything pushed to a client; `type` tells the client what it is. */
+export interface RealtimeEvent {
+  type: string;
 }
 
 /** The part of a socket the hub needs. */
@@ -33,7 +16,7 @@ export interface HubSocket {
  * also have to travel between processes.
  */
 @Injectable()
-export class MessagingHub {
+export class RealtimeHub {
   private readonly sockets = new Map<string, Set<HubSocket>>();
 
   /** True when this is the user's first open socket. */
@@ -61,7 +44,7 @@ export class MessagingHub {
     return this.sockets.has(userId);
   }
 
-  emit(userId: string, event: ConversationEvent | PresenceEvent): void {
+  emit<T extends RealtimeEvent>(userId: string, event: T): void {
     const data = JSON.stringify(event);
     for (const socket of this.sockets.get(userId) ?? []) {
       try {

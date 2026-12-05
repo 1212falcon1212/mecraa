@@ -15,7 +15,8 @@ import {
   Message,
 } from './messaging.entities.js';
 import { MessagingGateway } from './messaging.gateway.js';
-import { MessagingHub } from './messaging.hub.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { RealtimeModule } from '../realtime/realtime.module.js';
 import { MessagingService } from './messaging.service.js';
 import { PresenceController } from './presence.controller.js';
 import { PresenceService } from './presence.service.js';
@@ -28,18 +29,15 @@ import { PresenceService } from './presence.service.js';
     EngagementModule,
     PostsModule,
     MediaModule,
+    RealtimeModule,
+    NotificationsModule,
   ],
   controllers: [
     ConversationsController,
     PostSharesController,
     PresenceController,
   ],
-  providers: [
-    MessagingService,
-    MessagingHub,
-    MessagingGateway,
-    PresenceService,
-  ],
+  providers: [MessagingService, MessagingGateway, PresenceService],
   exports: [MessagingService],
 })
 export class MessagingModule {}

@@ -894,6 +894,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationDecline => 'İsteği reddet';
 
   @override
+  String get notificationConnectionAccepted =>
+      'bağlantı isteğini kabul etti. Artık sınırsız mesajlaşabilirsiniz.';
+
+  @override
+  String get notificationLike => 'gönderini beğendi.';
+
+  @override
+  String get notificationComment => 'gönderine yorum yaptı.';
+
+  @override
+  String notificationCommentPreview(String text) {
+    return 'yorum yaptı: \"$text\"';
+  }
+
+  @override
+  String get notificationShare => 'gönderini paylaştı.';
+
+  @override
+  String notificationOthers(int count) {
+    return 've $count kişi daha';
+  }
+
+  @override
   String get sheetClose => 'Kapat';
 
   @override

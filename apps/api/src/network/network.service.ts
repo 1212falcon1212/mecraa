@@ -3,6 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { isUniqueViolation } from '../common/db-errors.js';
 import type { UserSummaryDto } from '../users/dto/user-summary.dto.js';
+import {
+  notificationKey,
+  NotificationsService,
+} from '../notifications/notifications.service.js';
 import { UsersService } from '../users/users.service.js';
 import { Block } from './block.entity.js';
 import { Connection } from './connection.entity.js';
@@ -23,6 +27,7 @@ export class NetworkService {
     @InjectRepository(Block) private readonly blocks: Repository<Block>,
     private readonly dataSource: DataSource,
     private readonly users: UsersService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -52,12 +57,14 @@ export class NetworkService {
     }
 
     const existing = await this.between(userId, targetId);
+    let asked = false;
     if (!existing) {
       try {
         await this.connections.insert({
           requesterId: userId,
           addresseeId: targetId,
         });
+        asked = true;
       } catch (error) {
         // Both asked at the same moment; the other request won.
         if (!isUniqueViolation(error)) {
@@ -71,12 +78,22 @@ export class NetworkService {
     ) {
       await this.accept(userId, existing.id);
     }
-    return this.state(userId, targetId);
+    const state = await this.state(userId, targetId);
+    if (asked && state.status === 'pending_sent' && state.requestId) {
+      await this.notifications.add({
+        recipientId: targetId,
+        actorId: userId,
+        type: 'connection_request',
+        key: notificationKey.request(state.requestId),
+        requestId: state.requestId,
+      });
+    }
+    return state;
   }
 
   /** Accepts a request addressed to `userId`; both become connected. */
   async accept(userId: string, requestId: string): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    const requesterId = await this.dataSource.transaction(async (manager) => {
       const result = await manager.update(
         Connection,
         { id: requestId, addresseeId: userId, status: 'pending' },
@@ -88,6 +105,16 @@ export class NetworkService {
       const row = await manager.findOneByOrFail(Connection, { id: requestId });
       await this.users.adjustNetworkCount(row.requesterId, 1, manager);
       await this.users.adjustNetworkCount(row.addresseeId, 1, manager);
+      return row.requesterId;
+    });
+    // The request is answered; the one who asked hears about it instead.
+    await this.notifications.remove(userId, notificationKey.request(requestId));
+    await this.notifications.add({
+      recipientId: requesterId,
+      actorId: userId,
+      type: 'connection_accepted',
+      key: notificationKey.accepted(requestId),
+      requestId,
     });
   }
 
@@ -101,10 +128,14 @@ export class NetworkService {
       .andWhere('(requester_id = :userId OR addressee_id = :userId)', {
         userId,
       })
+      .returning('addressee_id')
       .execute();
-    if (result.affected !== 1) {
+    const [removed] = result.raw as { addressee_id: string }[];
+    if (!removed) {
       throw requestNotFound();
     }
+    // The notification went with the request.
+    await this.notifications.announce(removed.addressee_id);
   }
 
   /** Ends the connection between the two users. */
@@ -230,6 +261,7 @@ export class NetworkService {
         await this.users.adjustNetworkCount(targetId, -1, manager);
       }
     });
+    await this.notifications.forgetBetween(userId, targetId);
   }
 
   /** Lifts the caller's block. The old connection does not come back. */

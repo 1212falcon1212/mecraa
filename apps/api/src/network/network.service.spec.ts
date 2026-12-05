@@ -1,5 +1,6 @@
 import type { HttpException } from '@nestjs/common';
 import type { DataSource, Repository } from 'typeorm';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { UsersService } from '../users/users.service.js';
 import type { Block } from './block.entity.js';
 import type { Connection } from './connection.entity.js';
@@ -13,6 +14,7 @@ describe('NetworkService', () => {
   const insert = vi.fn();
   const find = vi.fn();
   const summaries = vi.fn();
+  const addNotification = vi.fn();
   const builder = { where: () => builder, getOne };
   const service = new NetworkService(
     {
@@ -23,6 +25,7 @@ describe('NetworkService', () => {
     { existsBy: () => Promise.resolve(false) } as unknown as Repository<Block>,
     {} as DataSource,
     { summaries } as unknown as UsersService,
+    { add: addNotification } as unknown as NotificationsService,
   );
   const person = (id: string) => [id, { id, username: id }] as const;
 
@@ -56,6 +59,13 @@ describe('NetworkService', () => {
 
     expect(insert).toHaveBeenCalledWith({ requesterId: 'a', addresseeId: 'b' });
     expect(state).toEqual({ status: 'pending_sent', requestId: 'r1' });
+    expect(addNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientId: 'b',
+        actorId: 'a',
+        type: 'connection_request',
+      }),
+    );
   });
 
   it('tells each side of a request apart', async () => {

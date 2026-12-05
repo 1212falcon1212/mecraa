@@ -451,6 +451,18 @@
   "notificationsLoadError": "Bildirimler yüklenemedi.",
   "notificationConnectionRequest": "sana bağlantı isteği gönderdi.",
   "notificationDecline": "İsteği reddet",
+  "notificationConnectionAccepted": "bağlantı isteğini kabul etti. Artık sınırsız mesajlaşabilirsiniz.",
+  "notificationLike": "gönderini beğendi.",
+  "notificationComment": "gönderine yorum yaptı.",
+  "notificationCommentPreview": "yorum yaptı: \"{text}\"",
+  "@notificationCommentPreview": {
+    "placeholders": {"text": {"type": "String"}}
+  },
+  "notificationShare": "gönderini paylaştı.",
+  "notificationOthers": "ve {count} kişi daha",
+  "@notificationOthers": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "sheetClose": "Kapat",
   "serviceSoon": "{service} yakında.",
   "@serviceSoon": {

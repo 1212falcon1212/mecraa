@@ -42,6 +42,10 @@ MessagingEvent? parseMessagingEvent(String frame) {
       final online = decoded['online'];
       if (userId is! String || online is! bool) return null;
       return PresenceChanged(userId, online: online);
+    case 'notification':
+      final unreadCount = decoded['unreadCount'];
+      if (unreadCount is! int) return null;
+      return NotificationsChanged(unreadCount);
   }
   return null;
 }

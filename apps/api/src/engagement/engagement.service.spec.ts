@@ -3,6 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { DataSource, EntityManager, Repository } from 'typeorm';
 import type { EnvironmentVariables } from '../config/env.validation.js';
 import type { NetworkService } from '../network/network.service.js';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { UsersService } from '../users/users.service.js';
 import { EngagementService } from './engagement.service.js';
 import type {
@@ -78,6 +79,11 @@ describe('EngagementService scoring', () => {
     {
       get: (key: string) => weights[key],
     } as unknown as ConfigService<EnvironmentVariables, true>,
+    {
+      add: () => Promise.resolve(),
+      retract: () => Promise.resolve(),
+      announce: () => Promise.resolve(),
+    } as unknown as NotificationsService,
   );
 
   beforeEach(() => {

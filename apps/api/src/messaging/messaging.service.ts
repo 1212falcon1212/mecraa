@@ -26,7 +26,8 @@ import {
   type MessageType,
 } from './messaging.entities.js';
 import { messagingError } from './messaging.errors.js';
-import { MessagingHub } from './messaging.hub.js';
+import { RealtimeHub } from '../realtime/realtime.hub.js';
+import type { ConversationEvent } from './messaging.events.js';
 import { PresenceService } from './presence.service.js';
 
 /** Most conversations a list returns. */
@@ -54,7 +55,7 @@ export class MessagingService {
     private readonly network: NetworkService,
     private readonly posts: PostsService,
     private readonly media: MediaService,
-    private readonly hub: MessagingHub,
+    private readonly hub: RealtimeHub,
     private readonly presence: PresenceService,
   ) {}
 
@@ -274,7 +275,7 @@ export class MessagingService {
           type: 'conversation',
           conversation: await this.describeOne(conversation, memberId),
           message: dto,
-        });
+        } satisfies ConversationEvent);
       }
     }
     return file;
@@ -492,7 +493,7 @@ export class MessagingService {
         type: 'conversation',
         conversation: await this.describeOne(fresh, userId),
         message: dto,
-      });
+      } satisfies ConversationEvent);
     }
     if (!own) {
       throw new Error('A stored message has no representation');
@@ -515,7 +516,7 @@ export class MessagingService {
       type: 'conversation',
       conversation: await this.describeOne(fresh, userId),
       message: null,
-    });
+    } satisfies ConversationEvent);
   }
 
   private async requireMember(
