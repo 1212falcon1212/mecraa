@@ -4,10 +4,12 @@ import { MediaModule } from '../media/media.module.js';
 import { EngagementModule } from '../engagement/engagement.module.js';
 import { NetworkModule } from '../network/network.module.js';
 import { PostsModule } from '../posts/posts.module.js';
+import { StoriesModule } from '../stories/stories.module.js';
 import { UsersModule } from '../users/users.module.js';
 import {
   ConversationsController,
   PostSharesController,
+  StoryRepliesController,
 } from './messaging.controller.js';
 import {
   Conversation,
@@ -28,6 +30,7 @@ import { PresenceService } from './presence.service.js';
     NetworkModule,
     EngagementModule,
     PostsModule,
+    StoriesModule,
     MediaModule,
     RealtimeModule,
     NotificationsModule,
@@ -35,6 +38,7 @@ import { PresenceService } from './presence.service.js';
   controllers: [
     ConversationsController,
     PostSharesController,
+    StoryRepliesController,
     PresenceController,
   ],
   providers: [MessagingService, MessagingGateway, PresenceService],

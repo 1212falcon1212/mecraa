@@ -19,6 +19,21 @@ export class StoryResponseDto {
   author: UserSummaryDto;
   /** Whether the caller has watched the story. Always true for their own. */
   seenByMe: boolean;
+  /** How many people watched it. Null unless the story is the caller's. */
+  viewCount: number | null;
+}
+
+export class StoryViewerDto {
+  user: UserSummaryDto;
+  /** ISO 8601. */
+  viewedAt: string;
+}
+
+export class StoryViewerPageDto {
+  /** Most recent first. */
+  items: StoryViewerDto[];
+  /** Null when there are no more viewers. */
+  nextCursor: string | null;
 }
 
 /** One person's stories, oldest first: the order they are watched in. */

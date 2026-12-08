@@ -813,5 +813,34 @@
   "storyDeleteConfirm": "Sil",
   "storyDeleteCancel": "Vazgeç",
   "storyDeleteError": "Hikaye silinemedi. Tekrar dene.",
-  "storyVideoError": "Video oynatılamadı."
+  "storyVideoError": "Video oynatılamadı.",
+  "storyReplyHint": "Hikayeye yanıt ver",
+  "storyReplySend": "Gönder",
+  "storyHeart": "Kalp gönder",
+  "storyReplySent": "Yanıtın gönderildi.",
+  "storyHeartSent": "Kalp gönderildi.",
+  "storyGone": "Bu hikaye artık yok.",
+  "storyViewers": "Görenler",
+  "storyViewCount": "{count} görüntüleme",
+  "@storyViewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyViewersEmpty": "Henüz kimse görmedi.",
+  "storyViewersError": "Görenler yüklenemedi.",
+  "storyViewersMore": "Daha fazla göster",
+  "chatStoryReplyMine": "Hikayesine yanıt verdin",
+  "chatStoryReplyTheirs": "Hikayene yanıt verdi",
+  "chatStoryOpen": "Hikayeyi aç",
+  "messagesPreviewStory": "Hikayeye yanıt: {text}",
+  "@messagesPreviewStory": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

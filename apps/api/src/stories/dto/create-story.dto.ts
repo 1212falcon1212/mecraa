@@ -1,11 +1,14 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   IsUUID,
   Length,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 import { cleanPlaceName } from '../../posts/entities/place.entity.js';
 import {
@@ -52,4 +55,19 @@ export class CreateStoryDto {
   /** `public` shows the story to the district, `network` to connections. */
   @IsIn(STORY_VISIBILITIES)
   visibility: StoryVisibility;
+}
+
+export class StoryViewersQueryDto {
+  /** `nextCursor` of the previous page. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  cursor?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit: number = 30;
 }

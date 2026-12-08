@@ -77,7 +77,10 @@ export class ConversationMember {
   clearedAt: Date | null;
 }
 
-export type MessageType = 'text' | 'post' | 'photo' | 'video';
+export type MessageType = 'text' | 'post' | 'photo' | 'video' | 'story';
+
+/** What a story reply carries when the reader only tapped the heart. */
+export const STORY_HEART = '❤️';
 
 @Entity({ name: 'messages' })
 export class Message {
@@ -99,6 +102,13 @@ export class Message {
   /** The shared post of a `post` message; null once that post is deleted. */
   @Column({ name: 'post_id', type: 'uuid', nullable: true })
   postId: string | null;
+
+  /**
+   * The story a `story` message answers; null once that story is deleted.
+   * The answer itself, a text or a heart, is in [body].
+   */
+  @Column({ name: 'story_id', type: 'uuid', nullable: true })
+  storyId: string | null;
 
   /**
    * The photo or video of a media message; null once a view-once one has

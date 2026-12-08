@@ -2,8 +2,12 @@ import 'package:dio/dio.dart';
 
 import '../../network/domain/connection.dart';
 import '../../posts/domain/post.dart';
+import '../../stories/domain/story.dart';
 
-enum ChatMessageType { text, post, photo, video }
+enum ChatMessageType { text, post, photo, video, story }
+
+/// What a story answer says when the reader only tapped the heart.
+const String storyHeart = '❤️';
 
 /// One message of a conversation.
 class ChatMessage {
@@ -15,6 +19,7 @@ class ChatMessage {
     required this.createdAt,
     this.text,
     this.post,
+    this.story,
     this.media,
     this.viewOnce = false,
     this.opened = false,
@@ -22,6 +27,7 @@ class ChatMessage {
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     final post = json['post'];
+    final story = json['story'];
     final media = json['media'];
     return ChatMessage(
       id: json['id'] as String,
@@ -31,6 +37,7 @@ class ChatMessage {
         'post' => ChatMessageType.post,
         'photo' => ChatMessageType.photo,
         'video' => ChatMessageType.video,
+        'story' => ChatMessageType.story,
         _ => ChatMessageType.text,
       },
       media: media is Map<String, dynamic>
@@ -40,6 +47,7 @@ class ChatMessage {
       opened: json['opened'] as bool? ?? false,
       text: json['text'] as String?,
       post: post is Map<String, dynamic> ? Post.fromJson(post) : null,
+      story: story is Map<String, dynamic> ? Story.fromJson(story) : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
@@ -54,6 +62,10 @@ class ChatMessage {
 
   /// The shared post; null when it is gone or hidden from the reader.
   final Post? post;
+
+  /// The story a `story` message answers; null when it has ended, was
+  /// deleted or is hidden from the reader. The answer itself is [text].
+  final Story? story;
 
   /// The photo or video. Null for a view-once message, whose file is
   /// fetched once when the recipient opens it.
@@ -240,6 +252,7 @@ class MessagingFailure implements Exception {
       'message_already_opened' => MessagingFailureCode.alreadyOpened,
       'conversation_not_found' ||
       'message_not_found' ||
+      'story_not_found' ||
       'user_not_found' => MessagingFailureCode.notFound,
       _ => MessagingFailureCode.unknown,
     });

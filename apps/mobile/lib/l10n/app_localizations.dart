@@ -2877,6 +2877,96 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Video oynatılamadı.'**
   String get storyVideoError;
+
+  /// No description provided for @storyReplyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeye yanıt ver'**
+  String get storyReplyHint;
+
+  /// No description provided for @storyReplySend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get storyReplySend;
+
+  /// No description provided for @storyHeart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalp gönder'**
+  String get storyHeart;
+
+  /// No description provided for @storyReplySent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtın gönderildi.'**
+  String get storyReplySent;
+
+  /// No description provided for @storyHeartSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalp gönderildi.'**
+  String get storyHeartSent;
+
+  /// No description provided for @storyGone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hikaye artık yok.'**
+  String get storyGone;
+
+  /// No description provided for @storyViewers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görenler'**
+  String get storyViewers;
+
+  /// No description provided for @storyViewCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görüntüleme'**
+  String storyViewCount(int count);
+
+  /// No description provided for @storyViewersEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kimse görmedi.'**
+  String get storyViewersEmpty;
+
+  /// No description provided for @storyViewersError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görenler yüklenemedi.'**
+  String get storyViewersError;
+
+  /// No description provided for @storyViewersMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla göster'**
+  String get storyViewersMore;
+
+  /// No description provided for @chatStoryReplyMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayesine yanıt verdin'**
+  String get chatStoryReplyMine;
+
+  /// No description provided for @chatStoryReplyTheirs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayene yanıt verdi'**
+  String get chatStoryReplyTheirs;
+
+  /// No description provided for @chatStoryOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeyi aç'**
+  String get chatStoryOpen;
+
+  /// No description provided for @messagesPreviewStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeye yanıt: {text}'**
+  String messagesPreviewStory(String text);
 }
 
 class _AppLocalizationsDelegate

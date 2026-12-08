@@ -13,6 +13,7 @@ import {
 } from 'class-validator';
 import type { MediaResponseDto } from '../../media/dto/media-response.dto.js';
 import type { PostResponseDto } from '../../posts/dto/post-response.dto.js';
+import type { StoryResponseDto } from '../../stories/dto/story-response.dto.js';
 import type { UserSummaryDto } from '../../users/dto/user-summary.dto.js';
 import type { MemberState, MessageType } from '../messaging.entities.js';
 
@@ -44,6 +45,26 @@ export class SendMessageDto {
   viewOnce?: boolean;
 }
 
+export const STORY_REACTIONS = ['heart'] as const;
+export type StoryReaction = (typeof STORY_REACTIONS)[number];
+
+/** An answer to a story: words, or a quick reaction. */
+export class ReplyToStoryDto {
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(MESSAGE_MAX_LENGTH)
+  text?: string;
+
+  /** Instead of `text`. */
+  @IsOptional()
+  @IsIn(STORY_REACTIONS)
+  reaction?: StoryReaction;
+}
+
 export class ConversationListQueryDto {
   /** `requests` lists threads waiting in the caller's request box. */
   @IsOptional()
@@ -71,7 +92,7 @@ export class MessageResponseDto {
   conversationId: string;
   senderId: string;
   type: MessageType;
-  /** Text messages only. */
+  /** The text of a text message, or the answer of a `story` message. */
   text: string | null;
   /**
    * The photo or video. Always null for a view-once message: its file is
@@ -83,6 +104,11 @@ export class MessageResponseDto {
   opened: boolean;
   /** The shared post; null when it is gone or the reader may not see it. */
   post: PostResponseDto | null;
+  /**
+   * The story a `story` message answers; null when it has ended, was
+   * deleted or the reader may not see it.
+   */
+  story: StoryResponseDto | null;
   /** ISO 8601. */
   createdAt: string;
 }

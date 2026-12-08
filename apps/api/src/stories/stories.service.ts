@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
+import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
 import { GeoService } from '../geo/geo.service.js';
@@ -15,6 +16,7 @@ import type {
   StoryGroupDto,
   StoryRailDto,
   StoryResponseDto,
+  StoryViewerPageDto,
 } from './dto/story-response.dto.js';
 import {
   Story,
@@ -156,6 +158,97 @@ export class StoriesService {
     return story;
   }
 
+  /** A single story, if it is still running and `viewerId` may see it. */
+  async findVisible(id: string, viewerId: string): Promise<StoryResponseDto> {
+    const story = await this.requireVisible(id, viewerId);
+    const [response] = await this.toResponses([story], viewerId);
+    if (!response) {
+      throw notFound();
+    }
+    return response;
+  }
+
+  /**
+   * The running stories among `ids` that `viewerId` may see, by id. The
+   * rest are simply missing from the result.
+   */
+  async findManyVisible(
+    ids: string[],
+    viewerId: string,
+  ): Promise<Map<string, StoryResponseDto>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const rows = await this.stories
+      .createQueryBuilder('story')
+      .where('story.id IN (:...ids)', { ids: unique(ids) })
+      .andWhere(ACTIVE)
+      .getMany();
+    const hidden = new Set(await this.network.hiddenIds(viewerId));
+    const connected = new Set(await this.network.connectedIds(viewerId));
+    const visible = rows.filter(
+      (story) =>
+        story.authorId === viewerId ||
+        (!hidden.has(story.authorId) &&
+          (story.visibility === 'public' || connected.has(story.authorId))),
+    );
+    const responses = await this.toResponses(visible, viewerId);
+    return new Map(responses.map((story) => [story.id, story]));
+  }
+
+  /**
+   * Who watched one of the caller's own stories, most recent first. Only
+   * the author is told; for everyone else the story does not exist here.
+   */
+  async viewers(
+    id: string,
+    authorId: string,
+    limit: number,
+    cursor: string | undefined,
+  ): Promise<StoryViewerPageDto> {
+    const story = await this.stories.findOneBy({ id, authorId });
+    if (!story) {
+      throw notFound();
+    }
+    const builder = this.views
+      .createQueryBuilder('view')
+      .where('view.story_id = :storyId', { storyId: id });
+    if (cursor !== undefined) {
+      const after = decodeCursor(cursor);
+      if (!after) {
+        throw storyError(400, 'story_input_invalid', 'The cursor is not valid');
+      }
+      builder.andWhere(
+        '(view.viewed_at, view.viewer_id) < (:createdAt, :id)',
+        after,
+      );
+    }
+    const hidden = await this.network.hiddenIds(authorId);
+    if (hidden.length > 0) {
+      builder.andWhere('view.viewer_id NOT IN (:...hidden)', { hidden });
+    }
+    const rows = await builder
+      .orderBy('view.viewed_at', 'DESC')
+      .addOrderBy('view.viewer_id', 'DESC')
+      .limit(limit + 1)
+      .getMany();
+
+    const page = rows.slice(0, limit);
+    const last = page.at(-1);
+    const people = await this.users.summaries(page.map((row) => row.viewerId));
+    return {
+      // Suspended accounts are absent from the summaries.
+      items: page.flatMap((row) => {
+        const user = people.get(row.viewerId);
+        return user ? [{ user, viewedAt: row.viewedAt.toISOString() }] : [];
+      }),
+      nextCursor:
+        rows.length > limit && last
+          ? encodeCursor({ createdAt: last.viewedAt, id: last.viewerId })
+          : null,
+    };
+  }
+
   /**
    * What the home rail shows: the caller's own stories, everything their
    * connections shared, and the public stories of their district.
@@ -268,6 +361,10 @@ export class StoriesService {
         })
       ).map((view) => view.storyId),
     );
+    const viewCounts = await this.viewCounts(
+      stories.filter((story) => story.authorId === viewerId),
+      viewerId,
+    );
     const districts = new Map<number, DistrictResponseDto>();
     for (const districtId of unique(stories.map((story) => story.districtId))) {
       const district = await this.geo.findDistrictById(districtId);
@@ -297,9 +394,42 @@ export class StoriesService {
           expiresAt: story.expiresAt.toISOString(),
           author,
           seenByMe: story.authorId === viewerId || seen.has(story.id),
+          viewCount:
+            story.authorId === viewerId
+              ? (viewCounts.get(story.id) ?? 0)
+              : null,
         },
       ];
     });
+  }
+
+  /**
+   * How many people watched each of the author's `stories`. People on
+   * either side of a block with the author are not counted, as they are
+   * not listed.
+   */
+  private async viewCounts(
+    stories: Story[],
+    authorId: string,
+  ): Promise<Map<string, number>> {
+    if (stories.length === 0) {
+      return new Map();
+    }
+    const builder = this.views
+      .createQueryBuilder('view')
+      .select('view.story_id', 'story_id')
+      .addSelect('COUNT(*)::int', 'count')
+      .where('view.story_id IN (:...ids)', {
+        ids: stories.map((story) => story.id),
+      });
+    const hidden = await this.network.hiddenIds(authorId);
+    if (hidden.length > 0) {
+      builder.andWhere('view.viewer_id NOT IN (:...hidden)', { hidden });
+    }
+    const rows = await builder
+      .groupBy('view.story_id')
+      .getRawMany<{ story_id: string; count: number }>();
+    return new Map(rows.map((row) => [row.story_id, row.count]));
   }
 }
 

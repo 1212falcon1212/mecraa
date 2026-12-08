@@ -14,9 +14,13 @@ import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/card_avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/session_controller.dart';
+import '../../messaging/domain/conversation.dart';
+import '../../messaging/presentation/messaging_messages.dart';
 import '../../posts/domain/post_failure.dart';
+import '../data/story_repository.dart';
 import '../domain/story.dart';
 import 'story_controllers.dart';
+import 'story_viewers_sheet.dart';
 
 /// What the viewer opens with: the people to swipe through and the one to
 /// start at.
@@ -65,6 +69,12 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
   /// Ids of the stories reported as watched while the viewer was open.
   final Set<String> _marked = {};
 
+  /// Ids of the stories the user sent a heart to while the viewer was open.
+  final Set<String> _hearted = {};
+  final _reply = TextEditingController();
+  final _replyFocus = FocusNode();
+  bool _sending = false;
+
   VideoPlayback? _playback;
   bool _muted = true;
   bool _held = false;
@@ -80,6 +90,11 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
   @override
   void initState() {
     super.initState();
+    _reply.addListener(() => setState(() {}));
+    // Writing an answer takes as long as it takes.
+    _replyFocus.addListener(() {
+      _replyFocus.hasFocus ? _pause() : _resume();
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _start();
     });
@@ -90,6 +105,8 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
     _disposePlayback();
     _progress.dispose();
     _pages.dispose();
+    _reply.dispose();
+    _replyFocus.dispose();
     super.dispose();
   }
 
@@ -103,6 +120,8 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
   /// Shows the current story from its beginning.
   void _start() {
     _disposePlayback();
+    _reply.clear();
+    _replyFocus.unfocus();
     final story = _story;
     _progress
       ..stop()
@@ -141,7 +160,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
     final playback = _playback;
     final waiting =
         playback != null && playback.controller == null && !playback.failed;
-    if (_held || _busy || waiting) return;
+    if (_held || _busy || waiting || _replyFocus.hasFocus) return;
     if (playback != null && !playback.failed && !playback.isPlaying) {
       playback.play();
     }
@@ -238,6 +257,53 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
     _resume();
   }
 
+  /// Sends [text] to the story's author, or a heart when there is none.
+  Future<void> _answer({String? text}) async {
+    if (_sending) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final story = _story;
+    setState(() => _sending = true);
+    try {
+      await ref.read(storyRepositoryProvider).reply(story.id, text: text);
+      if (!mounted) return;
+      if (text == null) {
+        _hearted.add(story.id);
+      } else {
+        _reply.clear();
+        _replyFocus.unfocus();
+      }
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            text == null ? l10n.storyHeartSent : l10n.storyReplySent,
+          ),
+        ),
+      );
+    } on MessagingFailure catch (failure) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            failure.code == MessagingFailureCode.notFound
+                ? l10n.storyGone
+                : messagingFailureMessage(l10n, failure),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _showViewers() async {
+    _busy = true;
+    _pause();
+    await showStoryViewersSheet(context, _story);
+    if (!mounted) return;
+    _busy = false;
+    _resume();
+  }
+
   void _openAuthor() {
     final username = _story.authorUsername;
     context.pushReplacement(AppRoutes.userProfile(username));
@@ -248,6 +314,8 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: scheme.scrim,
+      // The reply bar moves above the keyboard; the story stays put.
+      resizeToAvoidBottomInset: false,
       body: PageView.builder(
         controller: _pages,
         itemCount: _groups.length,
@@ -273,6 +341,16 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
             onDelete: _delete,
             onAuthor: _openAuthor,
             onClose: () => context.pop(),
+            onViewers: _showViewers,
+            reply: _reply,
+            replyFocus: _replyFocus,
+            sending: _sending,
+            hearted: _hearted.contains(_groups[index][_positions[index]].id),
+            onReply: () {
+              final text = _reply.text.trim();
+              if (text.isNotEmpty) _answer(text: text);
+            },
+            onHeart: _answer,
           );
         },
       ),
@@ -296,6 +374,13 @@ class _StoryPage extends ConsumerWidget {
     required this.onDelete,
     required this.onAuthor,
     required this.onClose,
+    required this.onViewers,
+    required this.reply,
+    required this.replyFocus,
+    required this.sending,
+    required this.hearted,
+    required this.onReply,
+    required this.onHeart,
   });
 
   final List<Story> stories;
@@ -313,10 +398,25 @@ class _StoryPage extends ConsumerWidget {
   final VoidCallback onDelete;
   final VoidCallback onAuthor;
   final VoidCallback onClose;
+  final VoidCallback onViewers;
+  final TextEditingController reply;
+  final FocusNode replyFocus;
+
+  /// True while an answer is on its way.
+  final bool sending;
+
+  /// The user sent this story a heart.
+  final bool hearted;
+  final VoidCallback onReply;
+  final VoidCallback onHeart;
 
   /// The share of the width, from the left, that goes back.
   static const double _backZone = 1 / 3;
   static const double _scrimOpacity = 0.6;
+  static const double _hintOpacity = 0.7;
+
+  /// The API's limit for one message.
+  static const int _replyMaxLength = 2000;
   static const double _scrimHeight = 160;
 
   @override
@@ -390,9 +490,11 @@ class _StoryPage extends ConsumerWidget {
         ),
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+            padding: EdgeInsets.only(
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              top: AppSpacing.sm,
+              bottom: AppSpacing.sm + MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -512,6 +614,87 @@ class _StoryPage extends ConsumerWidget {
                         ),
                       ),
                     ),
+                  ),
+                if (progress == null)
+                  const SizedBox.shrink()
+                else if (own)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: onViewers,
+                      style: TextButton.styleFrom(foregroundColor: foreground),
+                      icon: const Icon(Icons.visibility_outlined),
+                      label: Text(l10n.storyViewCount(story.viewCount ?? 0)),
+                    ),
+                  )
+                else
+                  Row(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: reply,
+                          focusNode: replyFocus,
+                          enabled: !sending,
+                          maxLength: _replyMaxLength,
+                          textInputAction: TextInputAction.send,
+                          textCapitalization: TextCapitalization.sentences,
+                          onSubmitted: (_) => onReply(),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: foreground,
+                          ),
+                          cursorColor: foreground,
+                          decoration: InputDecoration(
+                            hintText: l10n.storyReplyHint,
+                            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                              color: foreground.withValues(alpha: _hintOpacity),
+                            ),
+                            counterText: '',
+                            isDense: true,
+                            filled: true,
+                            fillColor: scheme.scrim.withValues(
+                              alpha: _scrimOpacity,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: AppRadius.xlAll,
+                              borderSide: BorderSide(
+                                color: foreground.withValues(
+                                  alpha: _hintOpacity,
+                                ),
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: AppRadius.xlAll,
+                              borderSide: BorderSide(
+                                color: foreground.withValues(
+                                  alpha: _hintOpacity,
+                                ),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: AppRadius.xlAll,
+                              borderSide: BorderSide(color: foreground),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (reply.text.trim().isEmpty)
+                        AppIconButton(
+                          icon: hearted
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          label: l10n.storyHeart,
+                          color: foreground,
+                          onPressed: sending ? null : onHeart,
+                        )
+                      else
+                        AppIconButton(
+                          icon: Icons.send,
+                          label: l10n.storyReplySend,
+                          color: foreground,
+                          onPressed: sending ? null : onReply,
+                        ),
+                    ],
                   ),
               ],
             ),

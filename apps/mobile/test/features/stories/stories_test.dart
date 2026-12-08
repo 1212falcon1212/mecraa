@@ -13,6 +13,9 @@ import 'package:mecraa/features/feed/presentation/home_screen.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
 import 'package:mecraa/features/location/data/district_repository.dart';
 import 'package:mecraa/features/location/data/location_service.dart';
+import 'package:mecraa/features/messaging/domain/conversation.dart';
+import 'package:mecraa/features/messaging/presentation/chat_screen.dart';
+import 'package:mecraa/features/network/domain/connection.dart';
 import 'package:mecraa/features/posts/data/post_repository.dart';
 import 'package:mecraa/features/posts/domain/post.dart';
 import 'package:mecraa/features/posts/domain/post_failure.dart';
@@ -28,6 +31,7 @@ void main() {
   late InMemorySessionStore store;
   late FakeFeedRepository feed;
   late FakeStoryRepository stories;
+  late FakeMessagingRepository messaging;
   late FakePostRepository posts;
   late FakePhotoPicker picker;
   late FakeVideoPicker videos;
@@ -43,7 +47,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...socialOverrides(feed: feed, stories: stories),
+          ...socialOverrides(
+            feed: feed,
+            stories: stories,
+            messaging: messaging,
+          ),
           sessionStoreProvider.overrideWithValue(store),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           healthRepositoryProvider.overrideWithValue(FakeHealthRepository()),
@@ -116,6 +124,7 @@ void main() {
     store = InMemorySessionStore(testSession);
     feed = FakeFeedRepository();
     stories = FakeStoryRepository();
+    messaging = FakeMessagingRepository();
     posts = FakePostRepository();
     picker = FakePhotoPicker();
     videos = FakeVideoPicker();
@@ -554,6 +563,268 @@ void main() {
 
       expect(find.textContaining('büyük'), findsOneWidget);
       expect(await canShare(tester), isFalse);
+    });
+  });
+
+  group('answers', () {
+    setUp(() {
+      stories.groups = [
+        StoryGroup(
+          connected: true,
+          stories: [testStory('s1', caption: 'Sahilde gün batımı')],
+        ),
+      ];
+    });
+
+    testWidgets('sends words to the author and keeps the story up', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await open(tester, 'defne.kaya hikayesi');
+
+      expect(find.byTooltip('Kalp gönder'), findsOneWidget);
+      await tester.tap(find.byType(TextField));
+      await step(tester);
+      await tester.enterText(find.byType(TextField), '  Çok güzel!  ');
+      await step(tester);
+      // Nothing moves on while an answer is being written.
+      await step(tester, const Duration(seconds: 8));
+      expect(shown('Sahilde gün batımı'), findsOneWidget);
+      expect(find.byTooltip('Kalp gönder'), findsNothing);
+
+      await tester.tap(find.byTooltip('Gönder'));
+      await step(tester);
+
+      expect(stories.replies, [(storyId: 's1', text: 'Çok güzel!')]);
+      expect(find.text('Yanıtın gönderildi.'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        '',
+      );
+      expect(shown('Sahilde gün batımı'), findsOneWidget);
+    });
+
+    testWidgets('sends a heart with one tap', (tester) async {
+      await pumpApp(tester);
+      await open(tester, 'defne.kaya hikayesi');
+      expect(find.byIcon(Icons.favorite), findsNothing);
+
+      await tester.tap(find.byTooltip('Kalp gönder'));
+      await step(tester);
+
+      expect(stories.replies, [(storyId: 's1', text: null)]);
+      expect(find.text('Kalp gönderildi.'), findsOneWidget);
+      expect(find.byIcon(Icons.favorite), findsOneWidget);
+    });
+
+    testWidgets('explains an answer that could not be sent', (tester) async {
+      stories.replyError = const MessagingFailure(
+        MessagingFailureCode.requestPending,
+      );
+      await pumpApp(tester);
+      await open(tester, 'defne.kaya hikayesi');
+
+      await tester.tap(find.byTooltip('Kalp gönder'));
+      await step(tester);
+      expect(
+        find.text('İlk mesajın kabul edilmeden yenisini gönderemezsin.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.favorite), findsNothing);
+    });
+
+    testWidgets('says so when the story ended meanwhile', (tester) async {
+      stories.replyError = const MessagingFailure(
+        MessagingFailureCode.notFound,
+      );
+      await pumpApp(tester);
+      await open(tester, 'defne.kaya hikayesi');
+
+      await tester.enterText(find.byType(TextField), 'Merhaba');
+      await step(tester);
+      await tester.tap(find.byTooltip('Gönder'));
+      await step(tester);
+
+      expect(find.text('Bu hikaye artık yok.'), findsOneWidget);
+      // What was written is still there.
+      expect(find.text('Merhaba'), findsOneWidget);
+    });
+  });
+
+  group('viewers', () {
+    setUp(() {
+      stories.mine = [
+        testStory(
+          'm1',
+          authorId: testUser.id,
+          authorUsername: 'sahin.k',
+          caption: 'Benim hikayem',
+          seenByMe: true,
+          viewCount: 3,
+        ),
+      ];
+      stories.watchers['m1'] = [
+        StoryViewer(
+          user: const NetworkUser(id: 'user-2', username: 'defne.kaya'),
+          viewedAt: DateTime.now().subtract(const Duration(minutes: 5)),
+        ),
+        StoryViewer(
+          user: elif,
+          viewedAt: DateTime.now().subtract(const Duration(hours: 1)),
+        ),
+        StoryViewer(
+          user: const NetworkUser(id: 'user-9', username: 'can.brew'),
+          viewedAt: DateTime.now().subtract(const Duration(hours: 3)),
+        ),
+      ];
+    });
+
+    testWidgets('are counted on the own story, which has no reply bar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await open(tester, 'Hikayen');
+
+      expect(shown('3 görüntüleme'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byTooltip('Kalp gönder'), findsNothing);
+    });
+
+    testWidgets('are listed with when they watched', (tester) async {
+      stories.viewerPageSize = 2;
+      await pumpApp(tester);
+      await open(tester, 'Hikayen');
+
+      await tester.tap(shown('3 görüntüleme'));
+      await step(tester);
+      expect(find.text('Görenler'), findsOneWidget);
+      expect(find.text('defne.kaya'), findsWidgets);
+      expect(find.text('5 DK'), findsOneWidget);
+      expect(find.text('can.brew'), findsNothing);
+      // The story waits behind the list.
+      await step(tester, const Duration(seconds: 8));
+      expect(shown('Benim hikayem'), findsOneWidget);
+
+      await tester.tap(find.text('Daha fazla göster'));
+      await step(tester);
+      expect(find.text('can.brew'), findsOneWidget);
+      expect(find.text('Daha fazla göster'), findsNothing);
+    });
+
+    testWidgets('say so when nobody has watched yet', (tester) async {
+      stories.watchers.clear();
+      await pumpApp(tester);
+      await open(tester, 'Hikayen');
+
+      await tester.tap(shown('3 görüntüleme'));
+      await step(tester);
+      expect(find.text('Henüz kimse görmedi.'), findsOneWidget);
+    });
+
+    testWidgets('can be asked for again when they do not load', (tester) async {
+      stories.viewersError = const PostFailure(PostFailureCode.network);
+      await pumpApp(tester);
+      await open(tester, 'Hikayen');
+
+      await tester.tap(shown('3 görüntüleme'));
+      await step(tester);
+      expect(find.text('Görenler yüklenemedi.'), findsOneWidget);
+
+      stories.viewersError = null;
+      await tester.tap(find.text('Tekrar dene'));
+      await step(tester);
+      expect(find.text('elif.lens'), findsOneWidget);
+    });
+  });
+
+  group('in a chat', () {
+    final story = testStory(
+      's1',
+      authorId: 'user-1',
+      authorUsername: 'sahin.k',
+      caption: 'Benim hikayem',
+    );
+
+    Future<void> openChat(WidgetTester tester, List<ChatMessage> thread) async {
+      messaging.conversations = [
+        Conversation(
+          id: 'c1',
+          peer: const NetworkUser(id: 'user-2', username: 'defne.kaya'),
+          lastMessage: thread.first,
+        ),
+      ];
+      messaging.threads['c1'] = thread;
+      await pumpApp(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp('^Mesajlar')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an answer is named in the message list', (tester) async {
+      await openChat(tester, [
+        testMessage(
+          'm1',
+          'Çok güzel!',
+          type: ChatMessageType.story,
+          story: story,
+        ),
+      ]);
+
+      expect(find.text('Hikayeye yanıt: Çok güzel!'), findsOneWidget);
+    });
+
+    testWidgets('an answer shows the story and opens it', (tester) async {
+      stories.running['s1'] = story;
+      await openChat(tester, [
+        testMessage(
+          'm2',
+          storyHeart,
+          type: ChatMessageType.story,
+          story: story,
+        ),
+        testMessage(
+          'm1',
+          'Çok güzel!',
+          type: ChatMessageType.story,
+          story: story,
+        ),
+      ]);
+      await tester.tap(find.text('defne.kaya'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChatScreen), findsOneWidget);
+
+      expect(find.text('Hikayene yanıt verdi'), findsNWidgets(2));
+      expect(find.text('Çok güzel!'), findsOneWidget);
+      expect(find.text(storyHeart), findsOneWidget);
+
+      await tester.tap(find.text('Hikayene yanıt verdi').first);
+      await step(tester);
+      expect(find.byType(StoryViewerScreen), findsOneWidget);
+      expect(shown('Benim hikayem'), findsOneWidget);
+    });
+
+    testWidgets('an answer to a story that ended says so', (tester) async {
+      await openChat(tester, [
+        testMessage(
+          'm2',
+          'Hâlâ orada mısın?',
+          senderId: 'user-1',
+          type: ChatMessageType.story,
+          story: testStory('s9'),
+        ),
+        testMessage('m1', 'Çok güzel!', type: ChatMessageType.story),
+      ]);
+      await tester.tap(find.text('defne.kaya'));
+      await tester.pumpAndSettle();
+
+      // Gone already when the thread was loaded.
+      expect(find.text('Bu hikaye artık yok.'), findsOneWidget);
+      expect(find.text('Hikayesine yanıt verdin'), findsOneWidget);
+
+      // Ended between loading the thread and the tap.
+      await tester.tap(find.text('Hikayesine yanıt verdin'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StoryViewerScreen), findsNothing);
+      expect(find.text('Bu hikaye artık yok.'), findsNWidgets(2));
     });
   });
 }

@@ -1570,4 +1570,53 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyVideoError => 'Video oynatılamadı.';
+
+  @override
+  String get storyReplyHint => 'Hikayeye yanıt ver';
+
+  @override
+  String get storyReplySend => 'Gönder';
+
+  @override
+  String get storyHeart => 'Kalp gönder';
+
+  @override
+  String get storyReplySent => 'Yanıtın gönderildi.';
+
+  @override
+  String get storyHeartSent => 'Kalp gönderildi.';
+
+  @override
+  String get storyGone => 'Bu hikaye artık yok.';
+
+  @override
+  String get storyViewers => 'Görenler';
+
+  @override
+  String storyViewCount(int count) {
+    return '$count görüntüleme';
+  }
+
+  @override
+  String get storyViewersEmpty => 'Henüz kimse görmedi.';
+
+  @override
+  String get storyViewersError => 'Görenler yüklenemedi.';
+
+  @override
+  String get storyViewersMore => 'Daha fazla göster';
+
+  @override
+  String get chatStoryReplyMine => 'Hikayesine yanıt verdin';
+
+  @override
+  String get chatStoryReplyTheirs => 'Hikayene yanıt verdi';
+
+  @override
+  String get chatStoryOpen => 'Hikayeyi aç';
+
+  @override
+  String messagesPreviewStory(String text) {
+    return 'Hikayeye yanıt: $text';
+  }
 }

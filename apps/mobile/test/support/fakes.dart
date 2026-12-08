@@ -844,12 +844,15 @@ ChatMessage testMessage(
   String conversationId = 'c1',
   String senderId = 'user-2',
   DateTime? createdAt,
+  ChatMessageType type = ChatMessageType.text,
+  Story? story,
 }) {
   return ChatMessage(
     id: id,
     conversationId: conversationId,
     senderId: senderId,
-    type: ChatMessageType.text,
+    type: type,
+    story: story,
     text: text,
     createdAt: createdAt ?? DateTime.now(),
   );
@@ -1069,6 +1072,7 @@ Story testStory(
   Place? place,
   bool seenByMe = false,
   bool video = false,
+  int? viewCount,
   DateTime? createdAt,
 }) {
   final shared = createdAt ?? DateTime.now();
@@ -1091,6 +1095,7 @@ Story testStory(
     authorId: authorId,
     authorUsername: authorUsername,
     seenByMe: seenByMe,
+    viewCount: viewCount,
   );
 }
 
@@ -1147,6 +1152,43 @@ class FakeStoryRepository implements StoryRepository {
   @override
   Future<void> markSeen(String id) async {
     seen.add(id);
+  }
+
+  /// Stories that [fetch] finds, by id; anything else has ended.
+  final Map<String, Story> running = {};
+
+  @override
+  Future<Story> fetch(String id) async {
+    final story = running[id];
+    if (story == null) throw const PostFailure(PostFailureCode.notFound);
+    return story;
+  }
+
+  /// Who watched each story, most recent first.
+  final Map<String, List<StoryViewer>> watchers = {};
+  int viewerPageSize = 30;
+  Object? viewersError;
+
+  @override
+  Future<StoryViewerPage> viewers(String id, {String? cursor}) async {
+    if (viewersError case final error?) throw error;
+    final all = watchers[id] ?? const [];
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = (start + viewerPageSize).clamp(0, all.length);
+    return StoryViewerPage(
+      items: all.sublist(start, end),
+      nextCursor: end < all.length ? '$end' : null,
+    );
+  }
+
+  /// Answers sent; a null text is a heart.
+  final List<({String storyId, String? text})> replies = [];
+  Object? replyError;
+
+  @override
+  Future<void> reply(String id, {String? text}) async {
+    if (replyError case final error?) throw error;
+    replies.add((storyId: id, text: text));
   }
 
   @override

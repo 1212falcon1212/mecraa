@@ -34,6 +34,28 @@ interface StoryBody {
   expiresAt: string;
   author: { id: string; username: string };
   seenByMe: boolean;
+  viewCount: number | null;
+}
+
+interface MessageBody {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  type: string;
+  text: string | null;
+  story: StoryBody | null;
+}
+
+interface ConversationBody {
+  id: string;
+  peer: { id: string };
+  state: string;
+  lastMessage: MessageBody | null;
+}
+
+interface ViewersBody {
+  items: { user: { id: string; username: string }; viewedAt: string }[];
+  nextCursor: string | null;
 }
 
 interface GroupBody {
@@ -563,6 +585,262 @@ describe('Stories (e2e)', () => {
       );
       expect(media).toEqual([]);
       await del(author, `/stories/${story.id}`).expect(404);
+    });
+  });
+
+  describe('GET /stories/:id', () => {
+    it('returns a running story to those who may see it', async () => {
+      const [author, neighbour, friend] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      await connect(author, friend);
+      const story = await share(author, { visibility: 'network' });
+
+      const mine = await get(author, `/stories/${story.id}`).expect(200);
+      expect(mine.body).toMatchObject({ id: story.id, viewCount: 0 });
+      const theirs = await get(friend, `/stories/${story.id}`).expect(200);
+      expect(theirs.body).toMatchObject({ id: story.id, viewCount: null });
+      await get(neighbour, `/stories/${story.id}`).expect(404);
+
+      await age(story.id, 24);
+      await get(friend, `/stories/${story.id}`).expect(404);
+      await get(author, `/stories/${story.id}`).expect(404);
+    });
+  });
+
+  describe('viewers', () => {
+    const viewers = (who: Account, storyId: string, query = '') =>
+      get(who, `/stories/${storyId}/viewers${query}`);
+
+    it('tells the author who watched, most recent first', async () => {
+      const [author, first, second] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      const story = await share(author);
+      await post(first, `/stories/${story.id}/view`).expect(204);
+      await post(second, `/stories/${story.id}/view`).expect(204);
+      await post(first, `/stories/${story.id}/view`).expect(204);
+      await post(author, `/stories/${story.id}/view`).expect(204);
+      await dataSource.query(
+        `UPDATE story_views SET viewed_at = viewed_at - interval '1 minute'
+          WHERE story_id = $1 AND viewer_id = $2`,
+        [story.id, first.userId],
+      );
+
+      const [mine] = (await rail(author)).mine;
+      expect(mine.viewCount).toBe(2);
+      const page = (await viewers(author, story.id).expect(200))
+        .body as ViewersBody;
+      expect(page.items.map((item) => item.user.id)).toEqual([
+        second.userId,
+        first.userId,
+      ]);
+      expect(page.items[0].user.username).toBe(second.username);
+      expect(page.nextCursor).toBeNull();
+
+      // One at a time, without gaps or repeats.
+      const head = (await viewers(author, story.id, '?limit=1').expect(200))
+        .body as ViewersBody;
+      expect(head.items.map((item) => item.user.id)).toEqual([second.userId]);
+      const rest = (
+        await viewers(
+          author,
+          story.id,
+          `?limit=1&cursor=${head.nextCursor}`,
+        ).expect(200)
+      ).body as ViewersBody;
+      expect(rest.items.map((item) => item.user.id)).toEqual([first.userId]);
+      expect(rest.nextCursor).toBeNull();
+    });
+
+    it('tells nobody else, and hides the count from them', async () => {
+      const [author, viewer] = await Promise.all([account(), account()]);
+      const story = await share(author);
+      await post(viewer, `/stories/${story.id}/view`).expect(204);
+
+      await viewers(viewer, story.id).expect(404);
+      await viewers(author, crypto.randomUUID()).expect(404);
+      await viewers(author, story.id, '?cursor=broken').expect(400);
+      await viewers(author, story.id, '?limit=0').expect(400);
+      await http().get(`/stories/${story.id}/viewers`).expect(401);
+      const group = (await rail(viewer)).groups.find(
+        (entry) => entry.author.id === author.userId,
+      );
+      expect(group?.stories[0].viewCount).toBeNull();
+    });
+
+    it('leaves out people on either side of a block', async () => {
+      const [author, viewer, blocked] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      const story = await share(author);
+      await post(viewer, `/stories/${story.id}/view`).expect(204);
+      await post(blocked, `/stories/${story.id}/view`).expect(204);
+      await put(author, `/network/blocks/${blocked.userId}`).expect(204);
+
+      const page = (await viewers(author, story.id).expect(200))
+        .body as ViewersBody;
+      expect(page.items.map((item) => item.user.id)).toEqual([viewer.userId]);
+      expect((await rail(author)).mine[0].viewCount).toBe(1);
+    });
+  });
+
+  describe('POST /stories/:id/replies', () => {
+    const reply = (who: Account, storyId: string, body: object) =>
+      post(who, `/stories/${storyId}/replies`, body);
+
+    async function conversations(
+      who: Account,
+      box: 'inbox' | 'requests' = 'inbox',
+    ): Promise<ConversationBody[]> {
+      const response = await get(who, `/conversations?box=${box}`).expect(200);
+      return response.body as ConversationBody[];
+    }
+
+    async function messages(
+      who: Account,
+      conversationId: string,
+    ): Promise<MessageBody[]> {
+      const response = await get(
+        who,
+        `/conversations/${conversationId}/messages`,
+      ).expect(200);
+      return (response.body as { items: MessageBody[] }).items;
+    }
+
+    it('delivers words and hearts as messages to the author', async () => {
+      const [author, friend] = await Promise.all([account(), account()]);
+      await connect(author, friend);
+      const story = await share(author, { visibility: 'network' });
+
+      const sent = await reply(friend, story.id, {
+        text: '  Çok güzel!  ',
+      }).expect(201);
+      expect(sent.body).toMatchObject({
+        type: 'story',
+        text: 'Çok güzel!',
+        senderId: friend.userId,
+        story: { id: story.id },
+      });
+      const heart = await reply(friend, story.id, {
+        reaction: 'heart',
+      }).expect(201);
+      expect(heart.body).toMatchObject({ type: 'story', text: '❤️' });
+
+      const [thread] = await conversations(author);
+      expect(thread).toMatchObject({
+        peer: { id: friend.userId },
+        state: 'active',
+        lastMessage: { type: 'story', text: '❤️', story: { id: story.id } },
+      });
+      const received = await messages(author, thread.id);
+      expect(received.map((message) => message.text)).toEqual([
+        '❤️',
+        'Çok güzel!',
+      ]);
+      // The author sees their own story in the message, count included.
+      expect(received[0].story).toMatchObject({ id: story.id, viewCount: 0 });
+    });
+
+    it('puts a stranger’s answer into the request box, once', async () => {
+      const [author, stranger] = await Promise.all([account(), account()]);
+      const story = await share(author);
+
+      await reply(stranger, story.id, { reaction: 'heart' }).expect(201);
+      const again = await reply(stranger, story.id, {
+        text: 'Merhaba',
+      }).expect(403);
+      expect((again.body as { code: string }).code).toBe(
+        'message_request_pending',
+      );
+
+      expect(await conversations(author)).toEqual([]);
+      const [request] = await conversations(author, 'requests');
+      expect(request).toMatchObject({
+        peer: { id: stranger.userId },
+        state: 'request',
+        lastMessage: { type: 'story', text: '❤️' },
+      });
+    });
+
+    it('refuses hidden, ended and own stories', async () => {
+      const [author, neighbour, blocked] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      const hidden = await share(author, { visibility: 'network' });
+      const open = await share(author);
+      const ended = await share(author);
+      await age(ended.id, 24);
+      await put(author, `/network/blocks/${blocked.userId}`).expect(204);
+
+      const text = { text: 'Merhaba' };
+      await reply(neighbour, hidden.id, text).expect(404);
+      await reply(neighbour, ended.id, text).expect(404);
+      await reply(blocked, open.id, text).expect(404);
+      await reply(neighbour, crypto.randomUUID(), text).expect(404);
+      await reply(author, open.id, text).expect(400);
+      await http().post(`/stories/${open.id}/replies`).send(text).expect(401);
+      expect(await conversations(author, 'requests')).toEqual([]);
+    });
+
+    it('rejects an answer that is empty, both or unknown', async () => {
+      const [author, friend] = await Promise.all([account(), account()]);
+      await connect(author, friend);
+      const story = await share(author);
+
+      for (const body of [
+        {},
+        { text: '   ' },
+        { text: 'Merhaba', reaction: 'heart' },
+        { reaction: 'fire' },
+        { text: 'a'.repeat(2001) },
+      ]) {
+        await reply(friend, story.id, body).expect(400);
+      }
+      expect(await conversations(author)).toEqual([]);
+    });
+
+    it('keeps the message when the story is gone, without the story', async () => {
+      const [author, friend] = await Promise.all([account(), account()]);
+      await connect(author, friend);
+      const ended = await share(author);
+      const deleted = await share(author);
+      await reply(friend, ended.id, { text: 'Bir' }).expect(201);
+      await reply(friend, deleted.id, { text: 'İki' }).expect(201);
+
+      await age(ended.id, 24);
+      await del(author, `/stories/${deleted.id}`).expect(204);
+
+      const [thread] = await conversations(friend);
+      const received = await messages(friend, thread.id);
+      expect(
+        received.map((message) => [message.type, message.text, message.story]),
+      ).toEqual([
+        ['story', 'İki', null],
+        ['story', 'Bir', null],
+      ]);
+    });
+
+    it('adds nothing to the engagement score', async () => {
+      const [author, friend] = await Promise.all([account(), account()]);
+      await connect(author, friend);
+      const story = await share(author);
+      await post(friend, `/stories/${story.id}/view`).expect(204);
+      await reply(friend, story.id, { reaction: 'heart' }).expect(201);
+
+      const me = await get(author, '/users/me').expect(200);
+      expect(
+        (me.body as { stats: { engagementScore: number } }).stats
+          .engagementScore,
+      ).toBe(0);
     });
   });
 });

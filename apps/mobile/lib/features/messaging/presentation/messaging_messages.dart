@@ -25,6 +25,7 @@ String messagePreview(
     ChatMessageType.post => l10n.messagesPreviewPost,
     ChatMessageType.photo => l10n.messagesPreviewPhoto,
     ChatMessageType.video => l10n.messagesPreviewVideo,
+    ChatMessageType.story => l10n.messagesPreviewStory(message.text ?? ''),
     ChatMessageType.text => message.text ?? '',
   };
   return mine ? l10n.messagesPreviewMine(text) : text;

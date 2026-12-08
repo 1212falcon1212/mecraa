@@ -23,6 +23,9 @@ import '../../network/presentation/block_action.dart';
 import '../../posts/data/post_repository.dart';
 import '../../posts/domain/post.dart';
 import '../../posts/domain/post_failure.dart';
+import '../../stories/data/story_repository.dart';
+import '../../stories/domain/story.dart';
+import '../../stories/presentation/story_viewer_screen.dart';
 import '../data/messaging_repository.dart';
 import '../domain/conversation.dart';
 import 'media_viewer.dart';
@@ -596,12 +599,6 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final (background, foreground) = mine
-        ? (scheme.primary, scheme.onPrimary)
-        : (scheme.surfaceContainerHigh, scheme.onSurface);
-    const corner = Radius.circular(AppRadius.lg);
-    const tail = Radius.circular(AppRadius.sm / 2);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -623,28 +620,13 @@ class _Bubble extends StatelessWidget {
                   _ViewOnce(message: message, mine: mine, onOpen: onOpenOnce),
                 ChatMessageType.photo ||
                 ChatMessageType.video => _MediaMessage(message: message),
-                ChatMessageType.text => DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: background,
-                    borderRadius: BorderRadius.only(
-                      topLeft: corner,
-                      topRight: corner,
-                      bottomLeft: mine ? corner : tail,
-                      bottomRight: mine ? tail : corner,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Text(
-                      message.text ?? '',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: foreground,
-                      ),
-                    ),
-                  ),
+                ChatMessageType.story => _StoryReply(
+                  message: message,
+                  mine: mine,
+                ),
+                ChatMessageType.text => _TextBubble(
+                  text: message.text ?? '',
+                  mine: mine,
                 ),
               },
             ),
@@ -655,6 +637,163 @@ class _Bubble extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The words of a message on its coloured ground.
+class _TextBubble extends StatelessWidget {
+  const _TextBubble({required this.text, required this.mine});
+
+  final String text;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final (background, foreground) = mine
+        ? (scheme.primary, scheme.onPrimary)
+        : (scheme.surfaceContainerHigh, scheme.onSurface);
+    const corner = Radius.circular(AppRadius.lg);
+    const tail = Radius.circular(AppRadius.sm / 2);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.only(
+          topLeft: corner,
+          topRight: corner,
+          bottomLeft: mine ? corner : tail,
+          bottomRight: mine ? tail : corner,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Text(
+          text,
+          style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
+        ),
+      ),
+    );
+  }
+}
+
+/// An answer to a story: a small picture of the story, which opens it
+/// while it is still running, and what was said.
+class _StoryReply extends ConsumerWidget {
+  const _StoryReply({required this.message, required this.mine});
+
+  final ChatMessage message;
+  final bool mine;
+
+  static const double _thumbWidth = 48;
+  static const double _thumbHeight = 72;
+
+  Future<void> _open(BuildContext context, WidgetRef ref, Story story) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    try {
+      // Asked again, since the story may have ended since the message came.
+      final fresh = await ref.read(storyRepositoryProvider).fetch(story.id);
+      router.push(
+        AppRoutes.stories,
+        extra: StoryViewerArgs(
+          groups: [
+            StoryGroup(stories: [fresh]),
+          ],
+        ),
+      );
+    } on PostFailure {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.storyGone)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final story = message.story;
+    final text = message.text ?? '';
+    final cover = story?.media.imageUrl;
+    final resolve = ref.watch(mediaImageResolverProvider);
+    final label = mine ? l10n.chatStoryReplyMine : l10n.chatStoryReplyTheirs;
+
+    final preview = Material(
+      color: scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.lgAll,
+        side: BorderSide(color: theme.azurea.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: story == null ? null : () => _open(context, ref, story),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.sm,
+            children: [
+              if (cover != null && cover.isNotEmpty)
+                ClipRRect(
+                  borderRadius: AppRadius.smAll,
+                  child: Image(
+                    image: resolve(cover),
+                    width: _thumbWidth,
+                    height: _thumbHeight,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                      ),
+                    ),
+                    if (story == null)
+                      Text(
+                        l10n.storyGone,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: mine
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.xs,
+      children: [
+        Semantics(
+          button: story != null,
+          label: story == null ? null : l10n.chatStoryOpen,
+          child: preview,
+        ),
+        if (text == storyHeart)
+          Text(text, style: theme.textTheme.displaySmall)
+        else
+          _TextBubble(text: text, mine: mine),
+      ],
     );
   }
 }

@@ -12,18 +12,21 @@ import { isUniqueViolation } from '../common/db-errors.js';
 import { MediaService } from '../media/media.service.js';
 import { NetworkService } from '../network/network.service.js';
 import { PostsService } from '../posts/posts.service.js';
+import { StoriesService } from '../stories/stories.service.js';
 import { UsersService } from '../users/users.service.js';
 import type {
   ConversationResponseDto,
   MessagePageDto,
   MessageResponseDto,
   SendMessageDto,
+  ReplyToStoryDto,
 } from './dto/messaging.dto.js';
 import {
   Conversation,
   ConversationMember,
   Message,
   type MessageType,
+  STORY_HEART,
 } from './messaging.entities.js';
 import { messagingError } from './messaging.errors.js';
 import { PushService } from '../notifications/push.service.js';
@@ -38,6 +41,7 @@ interface Draft {
   type: MessageType;
   body: string | null;
   postId: string | null;
+  storyId?: string;
   mediaId?: string;
   viewOnce?: boolean;
 }
@@ -55,6 +59,7 @@ export class MessagingService {
     private readonly users: UsersService,
     private readonly network: NetworkService,
     private readonly posts: PostsService,
+    private readonly stories: StoriesService,
     private readonly media: MediaService,
     private readonly hub: RealtimeHub,
     private readonly pushes: PushService,
@@ -310,6 +315,34 @@ export class MessagingService {
         }
       }
     }
+  }
+
+  /**
+   * Answers a story with words or a heart. The answer arrives as a message
+   * in the thread with the story's author, under the same rules as any
+   * other message: a stranger's first one waits in the request box.
+   */
+  async replyToStory(
+    senderId: string,
+    storyId: string,
+    dto: ReplyToStoryDto,
+  ): Promise<MessageResponseDto> {
+    if ((dto.text === undefined) === (dto.reaction === undefined)) {
+      throw inputInvalid('Send either text or reaction');
+    }
+    // Hidden and ended stories are reported as not existing.
+    const story = await this.stories.requireVisible(storyId, senderId);
+    if (story.authorId === senderId) {
+      throw inputInvalid('You cannot answer your own story');
+    }
+    const conversation = await this.findOrCreate(senderId, story.authorId);
+    const message = await this.deliver(conversation, senderId, {
+      type: 'story',
+      body: dto.text ?? STORY_HEART,
+      postId: null,
+      storyId: story.id,
+    });
+    return this.announce(conversation, message, senderId);
   }
 
   /** Marks everything in the thread as read by the caller. */
@@ -647,6 +680,10 @@ export class MessagingService {
     const assets = await this.media.findByIds(
       rows.flatMap((row) => (row.viewOnce ? [] : (row.mediaId ?? []))),
     );
+    const stories = await this.stories.findManyVisible(
+      rows.flatMap((row) => row.storyId ?? []),
+      viewerId,
+    );
     return rows.map((row) => {
       const asset = row.mediaId === null ? undefined : assets.get(row.mediaId);
       return {
@@ -659,6 +696,7 @@ export class MessagingService {
         viewOnce: row.viewOnce,
         opened: row.openedAt !== null,
         post: row.postId === null ? null : (posts.get(row.postId) ?? null),
+        story: row.storyId === null ? null : (stories.get(row.storyId) ?? null),
         createdAt: row.createdAt.toISOString(),
       };
     });

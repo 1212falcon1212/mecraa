@@ -1,6 +1,7 @@
 import '../../../core/media/photo_picker.dart';
 import '../../../core/media/video_picker.dart';
 import '../../location/domain/district.dart';
+import '../../network/domain/connection.dart';
 import '../../posts/domain/post.dart';
 
 /// A photo or video that is shown for 24 hours.
@@ -19,6 +20,7 @@ class Story {
     this.caption,
     this.place,
     this.seenByMe = false,
+    this.viewCount,
   });
 
   factory Story.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,7 @@ class Story {
       authorDisplayName: author['displayName'] as String?,
       authorAvatarUrl: author['avatarUrl'] as String?,
       seenByMe: json['seenByMe'] as bool? ?? false,
+      viewCount: (json['viewCount'] as num?)?.toInt(),
     );
   }
 
@@ -57,6 +60,7 @@ class Story {
     authorDisplayName: authorDisplayName,
     authorAvatarUrl: authorAvatarUrl,
     seenByMe: true,
+    viewCount: viewCount,
   );
 
   final String id;
@@ -78,6 +82,9 @@ class Story {
 
   /// Whether the signed-in user has watched it. True for their own.
   final bool seenByMe;
+
+  /// How many people watched it. Null unless the story is the user's own.
+  final int? viewCount;
 
   bool get isVideo => media.isVideo;
 }
@@ -139,6 +146,41 @@ class StoryRail {
 
   /// Connections first, then the district; unseen before seen.
   final List<StoryGroup> groups;
+}
+
+/// Someone who watched one of the user's stories.
+class StoryViewer {
+  const StoryViewer({required this.user, required this.viewedAt});
+
+  factory StoryViewer.fromJson(Map<String, dynamic> json) {
+    return StoryViewer(
+      user: NetworkUser.fromJson(json['user'] as Map<String, dynamic>),
+      viewedAt: DateTime.parse(json['viewedAt'] as String),
+    );
+  }
+
+  final NetworkUser user;
+  final DateTime viewedAt;
+}
+
+/// A page of viewers, most recent first.
+class StoryViewerPage {
+  const StoryViewerPage({required this.items, this.nextCursor});
+
+  factory StoryViewerPage.fromJson(Map<String, dynamic> json) {
+    return StoryViewerPage(
+      items: [
+        for (final item in json['items'] as List<dynamic>)
+          StoryViewer.fromJson(item as Map<String, dynamic>),
+      ],
+      nextCursor: json['nextCursor'] as String?,
+    );
+  }
+
+  final List<StoryViewer> items;
+
+  /// Null when there are no more viewers.
+  final String? nextCursor;
 }
 
 /// What the user composed. Exactly one of [photo] and [video] is set.

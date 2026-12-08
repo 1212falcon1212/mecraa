@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_provider.dart';
+import '../../messaging/domain/conversation.dart';
 import '../../posts/domain/post.dart';
 import '../../posts/domain/post_failure.dart';
 import '../domain/story.dart';
@@ -53,6 +54,46 @@ class StoryRepository {
       await _dio.post<void>('/stories/${Uri.encodeComponent(id)}/view');
     } on DioException catch (error) {
       throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// A running story the user may see. Throws [PostFailure]; `notFound`
+  /// when it has ended, was deleted or is hidden.
+  Future<Story> fetch(String id) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/stories/${Uri.encodeComponent(id)}',
+      );
+      return Story.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// Who watched one of the user's own stories. Throws [PostFailure].
+  Future<StoryViewerPage> viewers(String id, {String? cursor}) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/stories/${Uri.encodeComponent(id)}/viewers',
+        queryParameters: {'cursor': ?cursor},
+      );
+      return StoryViewerPage.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// Answers a story with [text], or with a heart when there is none. The
+  /// answer is a message to the author, so this throws [MessagingFailure];
+  /// `notFound` when the story has ended meanwhile.
+  Future<void> reply(String id, {String? text}) async {
+    try {
+      await _dio.post<void>(
+        '/stories/${Uri.encodeComponent(id)}/replies',
+        data: text == null ? {'reaction': 'heart'} : {'text': text},
+      );
+    } on DioException catch (error) {
+      throw MessagingFailure.fromDio(error);
     }
   }
 

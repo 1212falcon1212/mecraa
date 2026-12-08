@@ -7,15 +7,20 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { AccessTokenGuard } from '../auth/access-token.guard.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth } from '../auth/current-auth.decorator.js';
-import { CreateStoryDto } from './dto/create-story.dto.js';
+import {
+  CreateStoryDto,
+  StoryViewersQueryDto,
+} from './dto/create-story.dto.js';
 import type {
   StoryRailDto,
   StoryResponseDto,
+  StoryViewerPageDto,
 } from './dto/story-response.dto.js';
 import { storyError } from './stories.errors.js';
 import { StoriesService } from './stories.service.js';
@@ -43,6 +48,24 @@ export class StoriesController {
   @Get('rail')
   rail(@CurrentAuth() auth: AuthContext): Promise<StoryRailDto> {
     return this.stories.rail(auth.userId);
+  }
+
+  @Get(':id')
+  findOne(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', storyId()) id: string,
+  ): Promise<StoryResponseDto> {
+    return this.stories.findVisible(id, auth.userId);
+  }
+
+  /** Who watched the caller's own story. */
+  @Get(':id/viewers')
+  viewers(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', storyId()) id: string,
+    @Query() query: StoryViewersQueryDto,
+  ): Promise<StoryViewerPageDto> {
+    return this.stories.viewers(id, auth.userId, query.limit, query.cursor);
   }
 
   @Post(':id/view')

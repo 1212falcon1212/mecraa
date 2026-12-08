@@ -20,6 +20,7 @@ import { EngagementService } from '../engagement/engagement.service.js';
 import type { PostResponseDto } from '../posts/dto/post-response.dto.js';
 import { postError } from '../posts/posts.errors.js';
 import { PostsService } from '../posts/posts.service.js';
+import { storyError } from '../stories/stories.errors.js';
 import {
   ConversationListQueryDto,
   type ConversationResponseDto,
@@ -27,6 +28,7 @@ import {
   MessagePageQueryDto,
   type MessageResponseDto,
   OpenConversationDto,
+  ReplyToStoryDto,
   SendMessageDto,
 } from './dto/messaging.dto.js';
 import { messagingError } from './messaging.errors.js';
@@ -45,6 +47,11 @@ const messageId = () =>
 const postId = () =>
   new ParseUUIDPipe({
     exceptionFactory: () => postError(404, 'post_not_found', 'Post not found'),
+  });
+const storyId = () =>
+  new ParseUUIDPipe({
+    exceptionFactory: () =>
+      storyError(404, 'story_not_found', 'Story not found'),
   });
 const recipientId = () =>
   new ParseUUIDPipe({
@@ -190,5 +197,24 @@ export class PostSharesController {
     const post = await this.posts.requireVisible(id, auth.userId);
     await this.engagement.unshare(post, auth.userId, recipient);
     return this.posts.findVisible(id, auth.userId);
+  }
+}
+
+/**
+ * Answering a story. The answer arrives as a message, which is why the
+ * route lives here: messaging depends on stories, not the other way round.
+ */
+@Controller('stories/:storyId/replies')
+@UseGuards(AccessTokenGuard)
+export class StoryRepliesController {
+  constructor(private readonly messaging: MessagingService) {}
+
+  @Post()
+  reply(
+    @CurrentAuth() auth: AuthContext,
+    @Param('storyId', storyId()) id: string,
+    @Body() dto: ReplyToStoryDto,
+  ): Promise<MessageResponseDto> {
+    return this.messaging.replyToStory(auth.userId, id, dto);
   }
 }
