@@ -2697,6 +2697,186 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ayar kaydedilemedi. Tekrar dene.'**
   String get presenceError;
+
+  /// No description provided for @storyRailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeler'**
+  String get storyRailLabel;
+
+  /// No description provided for @storyAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get storyAdd;
+
+  /// No description provided for @storyMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayen'**
+  String get storyMine;
+
+  /// No description provided for @storyOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} hikayesi'**
+  String storyOf(String username);
+
+  /// No description provided for @storyCreateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni hikaye'**
+  String get storyCreateTitle;
+
+  /// No description provided for @storyCreatePickTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ya da video seç'**
+  String get storyCreatePickTitle;
+
+  /// No description provided for @storyCreatePickHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayen 24 saat boyunca görünür.'**
+  String get storyCreatePickHint;
+
+  /// No description provided for @storyCreatePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf'**
+  String get storyCreatePhoto;
+
+  /// No description provided for @storyCreateVideo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video'**
+  String get storyCreateVideo;
+
+  /// No description provided for @storyCreateRemoveMedia.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi kaldır'**
+  String get storyCreateRemoveMedia;
+
+  /// No description provided for @storyCreatePlaceHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayende nerede olduğunu göster'**
+  String get storyCreatePlaceHint;
+
+  /// No description provided for @storyVisibilityPublicHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hikaye {district} ilçesindeki herkese 24 saat görünür.'**
+  String storyVisibilityPublicHint(String district);
+
+  /// No description provided for @storyVisibilityNetworkHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hikayeyi yalnızca Network bağlantıların 24 saat görür.'**
+  String get storyVisibilityNetworkHint;
+
+  /// No description provided for @storyCreateSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeyi Paylaş'**
+  String get storyCreateSubmit;
+
+  /// No description provided for @storyCreateSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayen paylaşıldı.'**
+  String get storyCreateSuccess;
+
+  /// No description provided for @storyDiscardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye silinsin mi?'**
+  String get storyDiscardTitle;
+
+  /// No description provided for @storyDiscardBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarsan hazırladığın hikaye kaybolur.'**
+  String get storyDiscardBody;
+
+  /// No description provided for @storyClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get storyClose;
+
+  /// No description provided for @storySoundOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi aç'**
+  String get storySoundOn;
+
+  /// No description provided for @storySoundOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi kapat'**
+  String get storySoundOff;
+
+  /// No description provided for @storyPrevious.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki hikaye'**
+  String get storyPrevious;
+
+  /// No description provided for @storyNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki hikaye'**
+  String get storyNext;
+
+  /// No description provided for @storyPosition.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye {current} / {total}'**
+  String storyPosition(int current, int total);
+
+  /// No description provided for @storyDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikayeyi sil'**
+  String get storyDelete;
+
+  /// No description provided for @storyDeleteTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye silinsin mi?'**
+  String get storyDeleteTitle;
+
+  /// No description provided for @storyDeleteBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hikaye herkes için kaldırılır.'**
+  String get storyDeleteBody;
+
+  /// No description provided for @storyDeleteConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get storyDeleteConfirm;
+
+  /// No description provided for @storyDeleteCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get storyDeleteCancel;
+
+  /// No description provided for @storyDeleteError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye silinemedi. Tekrar dene.'**
+  String get storyDeleteError;
+
+  /// No description provided for @storyVideoError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Video oynatılamadı.'**
+  String get storyVideoError;
 }
 
 class _AppLocalizationsDelegate

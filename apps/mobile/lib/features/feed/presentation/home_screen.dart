@@ -19,6 +19,8 @@ import '../../posts/presentation/post_controllers.dart';
 import '../../posts/presentation/post_messages.dart';
 import '../../profile/presentation/my_profile_controller.dart';
 import '../../profile/presentation/widgets/profile_sections.dart';
+import '../../stories/presentation/story_controllers.dart';
+import '../../stories/presentation/widgets/story_rail.dart';
 import '../data/feed_repository.dart';
 import 'feed_controller.dart';
 import 'widgets/feed_post_card.dart';
@@ -129,6 +131,7 @@ class _Feed extends ConsumerWidget {
     Future<void> refresh() async {
       try {
         ref.invalidate(provider);
+        ref.invalidate(storyRailProvider);
         await ref.read(provider.future);
       } on Object {
         // The error state explains it.
@@ -165,10 +168,17 @@ class _Feed extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: SizedBox(
                   height: constraints.maxHeight,
-                  child: SheetMessage(
-                    icon: emptyIcon,
-                    title: emptyTitle,
-                    body: emptyBody,
+                  child: Column(
+                    children: [
+                      const StoryRailSection(),
+                      Expanded(
+                        child: SheetMessage(
+                          icon: emptyIcon,
+                          title: emptyTitle,
+                          body: emptyBody,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -185,10 +195,14 @@ class _Feed extends ConsumerWidget {
               },
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: feed.items.length + 1,
-                separatorBuilder: (context, index) =>
-                    Divider(height: 1, color: theme.azurea.hairline),
+                // The story rail, the posts, then the footer.
+                itemCount: feed.items.length + 2,
+                separatorBuilder: (context, index) => index == 0
+                    ? const SizedBox.shrink()
+                    : Divider(height: 1, color: theme.azurea.hairline),
                 itemBuilder: (context, index) {
+                  if (index == 0) return const StoryRailSection();
+                  index -= 1;
                   if (index < feed.items.length) {
                     final post = feed.items[index];
                     return FeedPostCard(key: ValueKey(post.id), post: post);

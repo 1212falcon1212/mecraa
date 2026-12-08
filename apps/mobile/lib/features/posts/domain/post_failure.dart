@@ -59,7 +59,9 @@ class PostFailure implements Exception {
       'place_not_found' ||
       'place_outside_district' => PostFailureCode.placeUnavailable,
       'district_required' => PostFailureCode.districtRequired,
-      'post_not_found' || 'user_not_found' => PostFailureCode.notFound,
+      'post_not_found' ||
+      'story_not_found' ||
+      'user_not_found' => PostFailureCode.notFound,
       _ when response.statusCode == 413 => PostFailureCode.photoTooLarge,
       _ when response.statusCode == 400 => PostFailureCode.invalid,
       _ => PostFailureCode.unknown,

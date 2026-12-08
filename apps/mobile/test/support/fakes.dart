@@ -30,6 +30,8 @@ import 'package:mecraa/features/posts/domain/post_failure.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/domain/profile_failure.dart';
+import 'package:mecraa/features/stories/data/story_repository.dart';
+import 'package:mecraa/features/stories/domain/story.dart';
 
 const kadikoy = District(
   id: 7,
@@ -1058,6 +1060,106 @@ class FakeNotificationsRepository implements NotificationsRepository {
   }
 }
 
+/// Builds a photo story by Defne unless another author is given.
+Story testStory(
+  String id, {
+  String authorId = 'user-2',
+  String authorUsername = 'defne.kaya',
+  String? caption,
+  Place? place,
+  bool seenByMe = false,
+  bool video = false,
+  DateTime? createdAt,
+}) {
+  final shared = createdAt ?? DateTime.now();
+  return Story(
+    id: id,
+    caption: caption,
+    media: PostMediaAsset(
+      id: 'media-$id',
+      url: 'https://media.test/$id',
+      width: 9,
+      height: 16,
+      isVideo: video,
+      posterUrl: video ? 'https://media.test/$id.jpg' : null,
+    ),
+    place: place,
+    district: kadikoy,
+    visibility: PostVisibility.public,
+    createdAt: shared,
+    expiresAt: shared.add(const Duration(hours: 24)),
+    authorId: authorId,
+    authorUsername: authorUsername,
+    seenByMe: seenByMe,
+  );
+}
+
+/// Keeps the story rail in memory, like the API would.
+class FakeStoryRepository implements StoryRepository {
+  List<Story> mine = [];
+  List<StoryGroup> groups = [];
+
+  Object? railError;
+  Object? createError;
+  Object? deleteError;
+
+  final List<({StoryDraft draft, String mediaId})> created = [];
+  final List<String> seen = [];
+  final List<String> deleted = [];
+
+  @override
+  Future<StoryRail> rail() async {
+    if (railError case final error?) throw error;
+    return StoryRail(mine: [...mine], groups: [...groups]);
+  }
+
+  @override
+  Future<Story> create(StoryDraft draft, {required String mediaId}) async {
+    if (createError case final error?) throw error;
+    created.add((draft: draft, mediaId: mediaId));
+    final story = Story(
+      id: 'story-new-${created.length}',
+      caption: draft.caption.trim().isEmpty ? null : draft.caption.trim(),
+      media: PostMediaAsset(
+        id: mediaId,
+        url: 'https://media.test/$mediaId',
+        width: 9,
+        height: 16,
+        isVideo: draft.video != null,
+      ),
+      place: switch (draft.place) {
+        ExistingPlace(:final place) => place,
+        NewPlace(:final name) => Place(id: 'place-new', name: name),
+        null => null,
+      },
+      district: kadikoy,
+      visibility: draft.visibility,
+      createdAt: DateTime.now(),
+      expiresAt: DateTime.now().add(const Duration(hours: 24)),
+      authorId: testUser.id,
+      authorUsername: testUser.username!,
+      seenByMe: true,
+    );
+    mine = [...mine, story];
+    return story;
+  }
+
+  @override
+  Future<void> markSeen(String id) async {
+    seen.add(id);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    if (deleteError case final error?) throw error;
+    deleted.add(id);
+    mine = [
+      for (final story in mine)
+        if (story.id != id) story,
+    ];
+  }
+}
+
 /// A socket the test pushes events through.
 class FakeMessagingSocket implements MessagingSocket {
   final StreamController<MessagingEvent> _controller =
@@ -1078,6 +1180,7 @@ List<Override> socialOverrides({
   FakeMessagingRepository? messaging,
   FakeMessagingSocket? socket,
   FakeNotificationsRepository? notifications,
+  FakeStoryRepository? stories,
 }) {
   return [
     feedRepositoryProvider.overrideWithValue(feed ?? FakeFeedRepository()),
@@ -1094,5 +1197,6 @@ List<Override> socialOverrides({
     notificationsRepositoryProvider.overrideWithValue(
       notifications ?? FakeNotificationsRepository(),
     ),
+    storyRepositoryProvider.overrideWithValue(stories ?? FakeStoryRepository()),
   ];
 }

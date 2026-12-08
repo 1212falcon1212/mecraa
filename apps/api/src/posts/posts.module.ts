@@ -32,6 +32,6 @@ import { PostsService } from './posts.service.js';
     PlacesController,
   ],
   providers: [PostsService, PlacesService],
-  exports: [PostsService],
+  exports: [PostsService, PlacesService],
 })
 export class PostsModule {}

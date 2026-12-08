@@ -191,6 +191,10 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 ### Faz 4 — Hikaye ve arama
 
 - [ ] Hikaye oluşturma, görüntüleyici, yanıt, arşiv
+  - [x] A: fotoğraf ya da video hikayesi paylaşma (açıklama, mekan, görünürlük), ana sayfada hikaye şeridi, tam ekran görüntüleyici, kendi hikayeni silme
+  - [ ] B: görenler (sayı ve liste), hikayeye yanıt ve kalp (mesaj olarak)
+  - [ ] C: arşiv (elle, en çok 10) ve profilde "Son Hikayeler" / "Hikaye Arşivi"
+  - Süresi dolan, arşive alınmamış hikayelerin dosyaları şimdilik depoda kalır; temizliği Faz 7'de ele alınır.
 - [ ] Meilisearch dizinleri ve arama ekranı
 
 **Bitiş ölçütü:** Hikaye 24 saat sonra akıştan düşer; arama kişi, mekan ve gönderi döndürür.

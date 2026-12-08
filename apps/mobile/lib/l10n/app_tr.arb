@@ -759,5 +759,59 @@
   "presenceSettings": "Mesaj ayarları",
   "presenceShow": "Çevrimiçi durumumu göster",
   "presenceShowHint": "Kapatırsan bağlantıların seni çevrimiçi görmez, sen de onların durumunu göremezsin.",
-  "presenceError": "Ayar kaydedilemedi. Tekrar dene."
+  "presenceError": "Ayar kaydedilemedi. Tekrar dene.",
+  "storyRailLabel": "Hikayeler",
+  "storyAdd": "Ekle",
+  "storyMine": "Hikayen",
+  "storyOf": "{username} hikayesi",
+  "@storyOf": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "storyCreateTitle": "Yeni hikaye",
+  "storyCreatePickTitle": "Fotoğraf ya da video seç",
+  "storyCreatePickHint": "Hikayen 24 saat boyunca görünür.",
+  "storyCreatePhoto": "Fotoğraf",
+  "storyCreateVideo": "Video",
+  "storyCreateRemoveMedia": "Seçimi kaldır",
+  "storyCreatePlaceHint": "Hikayende nerede olduğunu göster",
+  "storyVisibilityPublicHint": "Bu hikaye {district} ilçesindeki herkese 24 saat görünür.",
+  "@storyVisibilityPublicHint": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "storyVisibilityNetworkHint": "Bu hikayeyi yalnızca Network bağlantıların 24 saat görür.",
+  "storyCreateSubmit": "Hikayeyi Paylaş",
+  "storyCreateSuccess": "Hikayen paylaşıldı.",
+  "storyDiscardTitle": "Hikaye silinsin mi?",
+  "storyDiscardBody": "Çıkarsan hazırladığın hikaye kaybolur.",
+  "storyClose": "Kapat",
+  "storySoundOn": "Sesi aç",
+  "storySoundOff": "Sesi kapat",
+  "storyPrevious": "Önceki hikaye",
+  "storyNext": "Sonraki hikaye",
+  "storyPosition": "Hikaye {current} / {total}",
+  "@storyPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "storyDelete": "Hikayeyi sil",
+  "storyDeleteTitle": "Hikaye silinsin mi?",
+  "storyDeleteBody": "Bu hikaye herkes için kaldırılır.",
+  "storyDeleteConfirm": "Sil",
+  "storyDeleteCancel": "Vazgeç",
+  "storyDeleteError": "Hikaye silinemedi. Tekrar dene.",
+  "storyVideoError": "Video oynatılamadı."
 }

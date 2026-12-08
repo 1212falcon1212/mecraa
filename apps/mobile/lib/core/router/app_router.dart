@@ -27,6 +27,9 @@ import '../../features/profile/presentation/my_profile_screen.dart';
 import '../../features/profile/domain/profile.dart';
 import '../../features/profile/presentation/profile_setup_screen.dart';
 import '../../features/profile/presentation/user_profile_screen.dart';
+import '../../features/stories/domain/story.dart';
+import '../../features/stories/presentation/create_story_screen.dart';
+import '../../features/stories/presentation/story_viewer_screen.dart';
 import '../../features/theme_preview/presentation/theme_preview_screen.dart';
 
 abstract final class AppRoutes {
@@ -62,6 +65,12 @@ abstract final class AppRoutes {
   static const String postCreate = '/posts/new';
 
   static String post(String id) => '/p/${Uri.encodeComponent(id)}';
+
+  /// The story viewer; `extra` carries the [StoryViewerArgs].
+  static const String stories = '/stories';
+
+  /// Story composer; pops with the shared story.
+  static const String storyCreate = '/stories/new';
 
   /// Developer screen (API health, theme and component previews).
   static const String health = '/dev';
@@ -219,6 +228,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           key: state.pageKey,
           fullscreenDialog: true,
           child: const CreatePostScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.storyCreate,
+        pageBuilder: (context, state) => MaterialPage<Story>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const CreateStoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.stories,
+        // The viewer opens from stories the app already holds.
+        redirect: (context, state) =>
+            state.extra is StoryViewerArgs ? null : AppRoutes.home,
+        pageBuilder: (context, state) => MaterialPage<void>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: StoryViewerScreen(args: state.extra! as StoryViewerArgs),
         ),
       ),
       GoRoute(

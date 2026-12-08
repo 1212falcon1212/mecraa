@@ -188,7 +188,13 @@ void main() {
       await tester.scrollUntilVisible(
         find.textContaining('Gönderi 7'),
         400,
-        scrollable: find.byType(Scrollable).last,
+        // The feed's own list; the story rail inside it scrolls sideways.
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
 
       expect(feed.fetched.where((call) => call.kind == FeedKind.city), [

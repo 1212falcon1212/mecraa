@@ -1,0 +1,320 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, In, Repository } from 'typeorm';
+import { isUniqueViolation } from '../common/db-errors.js';
+import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
+import { GeoService } from '../geo/geo.service.js';
+import { MediaService } from '../media/media.service.js';
+import { NetworkService } from '../network/network.service.js';
+import type { Place } from '../posts/entities/place.entity.js';
+import { PlacesService } from '../posts/places.service.js';
+import { PostsService } from '../posts/posts.service.js';
+import { UsersService } from '../users/users.service.js';
+import type { CreateStoryDto } from './dto/create-story.dto.js';
+import type {
+  StoryGroupDto,
+  StoryRailDto,
+  StoryResponseDto,
+} from './dto/story-response.dto.js';
+import {
+  Story,
+  STORY_LIFETIME_MS,
+  StoryView,
+} from './entities/story.entity.js';
+import { storyError } from './stories.errors.js';
+import { orderGroups } from './story-rail.js';
+
+/** The rail does not page; it shows the most recent stories up to this. */
+const RAIL_STORY_LIMIT = 300;
+
+const ACTIVE = 'story.expires_at > now()';
+
+@Injectable()
+export class StoriesService {
+  constructor(
+    @InjectRepository(Story) private readonly stories: Repository<Story>,
+    @InjectRepository(StoryView)
+    private readonly views: Repository<StoryView>,
+    private readonly dataSource: DataSource,
+    private readonly users: UsersService,
+    private readonly geo: GeoService,
+    private readonly media: MediaService,
+    private readonly places: PlacesService,
+    private readonly posts: PostsService,
+    private readonly network: NetworkService,
+  ) {}
+
+  /**
+   * Shares a story in the author's current district. The district comes
+   * from the account, never from the request.
+   */
+  async create(
+    authorId: string,
+    dto: CreateStoryDto,
+  ): Promise<StoryResponseDto> {
+    const author = await this.users.findById(authorId);
+    if (!author || author.username === null) {
+      throw storyError(409, 'profile_required', 'Set up your profile first');
+    }
+    const districtId = author.districtId;
+    if (districtId === null) {
+      throw storyError(409, 'district_required', 'Your district is not known');
+    }
+    if (dto.placeId !== undefined && dto.placeName !== undefined) {
+      throw storyError(
+        400,
+        'story_input_invalid',
+        'Send either placeId or placeName',
+      );
+    }
+
+    const asset = await this.media.findOwned(dto.mediaId, authorId);
+    if (
+      !asset ||
+      asset.kind !== dto.type ||
+      asset.claimedAt ||
+      (await this.posts.usesMedia(asset.id))
+    ) {
+      throw mediaInvalid();
+    }
+    if (asset.status !== 'ready') {
+      throw storyError(
+        409,
+        'media_processing',
+        'The video is not ready yet or could not be processed',
+      );
+    }
+    const existingPlace =
+      dto.placeId === undefined
+        ? null
+        : await this.places.requireInDistrict(dto.placeId, districtId);
+
+    // Claiming keeps the file out of posts and messages from here on.
+    if (!(await this.media.claim(asset.id, authorId))) {
+      throw mediaInvalid();
+    }
+    let story: Story;
+    try {
+      story = await this.dataSource.transaction(async (manager) => {
+        const place: Place | null =
+          dto.placeName === undefined
+            ? existingPlace
+            : await this.places.findOrCreate(
+                manager,
+                districtId,
+                dto.placeName,
+                authorId,
+              );
+        return manager.save(
+          manager.create(Story, {
+            authorId,
+            type: dto.type,
+            mediaId: asset.id,
+            caption:
+              dto.caption === undefined || dto.caption === ''
+                ? null
+                : dto.caption,
+            districtId,
+            placeId: place?.id ?? null,
+            visibility: dto.visibility,
+            expiresAt: new Date(Date.now() + STORY_LIFETIME_MS),
+          }),
+        );
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw mediaInvalid();
+      }
+      await this.media.release(asset.id);
+      throw error;
+    }
+
+    const [response] = await this.toResponses([story], authorId);
+    return response;
+  }
+
+  /**
+   * The story, if it is still running and `viewerId` may see it: public
+   * stories are open to everyone, `network` stories to the author and the
+   * author's connections. Anything else is reported as not existing.
+   */
+  async requireVisible(id: string, viewerId: string): Promise<Story> {
+    const story = await this.stories
+      .createQueryBuilder('story')
+      .where('story.id = :id', { id })
+      .andWhere(ACTIVE)
+      .getOne();
+    const visible =
+      story &&
+      (story.authorId === viewerId ||
+        (!(await this.network.isBlockedBetween(story.authorId, viewerId)) &&
+          (story.visibility === 'public' ||
+            (await this.network.areConnected(story.authorId, viewerId)))));
+    if (!story || !visible) {
+      throw notFound();
+    }
+    return story;
+  }
+
+  /**
+   * What the home rail shows: the caller's own stories, everything their
+   * connections shared, and the public stories of their district.
+   */
+  async rail(viewerId: string): Promise<StoryRailDto> {
+    const viewer = await this.users.findById(viewerId);
+    const connected = await this.network.connectedIds(viewerId);
+    const hidden = new Set(await this.network.hiddenIds(viewerId));
+
+    const builder = this.stories.createQueryBuilder('story').where(ACTIVE);
+    const scopes = ['story.author_id = :viewerId'];
+    if (connected.length > 0) {
+      scopes.push('story.author_id IN (:...connected)');
+    }
+    if (viewer?.districtId != null) {
+      scopes.push(
+        "(story.district_id = :districtId AND story.visibility = 'public')",
+      );
+    }
+    const rows = await builder
+      .andWhere(`(${scopes.join(' OR ')})`, {
+        viewerId,
+        connected,
+        districtId: viewer?.districtId,
+      })
+      .orderBy('story.created_at', 'DESC')
+      .addOrderBy('story.id', 'DESC')
+      .limit(RAIL_STORY_LIMIT)
+      .getMany();
+
+    // Oldest first: the order one person's stories are watched in.
+    const visible = rows
+      .filter((story) => !hidden.has(story.authorId))
+      .reverse();
+    const responses = await this.toResponses(visible, viewerId);
+
+    const friends = new Set(connected);
+    const groups = new Map<string, StoryGroupDto>();
+    const mine: StoryResponseDto[] = [];
+    for (const story of responses) {
+      if (story.author.id === viewerId) {
+        mine.push(story);
+        continue;
+      }
+      const group = groups.get(story.author.id) ?? {
+        author: story.author,
+        connected: friends.has(story.author.id),
+        hasUnseen: false,
+        stories: [],
+      };
+      group.stories.push(story);
+      group.hasUnseen ||= !story.seenByMe;
+      groups.set(story.author.id, group);
+    }
+    return { mine, groups: orderGroups([...groups.values()]) };
+  }
+
+  /**
+   * Remembers that `viewerId` watched the story. Watching again, or
+   * watching one's own story, changes nothing.
+   */
+  async markSeen(id: string, viewerId: string): Promise<void> {
+    const story = await this.requireVisible(id, viewerId);
+    if (story.authorId === viewerId) {
+      return;
+    }
+    await this.views
+      .createQueryBuilder()
+      .insert()
+      .values({ storyId: story.id, viewerId })
+      .orIgnore()
+      .execute();
+  }
+
+  /** Deletes the author's own story together with its file. */
+  async remove(id: string, authorId: string): Promise<void> {
+    const story = await this.stories.findOneBy({ id, authorId });
+    if (!story) {
+      throw notFound();
+    }
+    await this.stories.delete({ id: story.id });
+    await this.media.remove(story.mediaId);
+  }
+
+  /**
+   * Builds API representations. Stories whose author is no longer an
+   * active account with a profile are left out.
+   */
+  private async toResponses(
+    stories: Story[],
+    viewerId: string,
+  ): Promise<StoryResponseDto[]> {
+    if (stories.length === 0) {
+      return [];
+    }
+    const assets = await this.media.findByIds(
+      stories.map((story) => story.mediaId),
+    );
+    const places = await this.places.findByIds(
+      unique(stories.flatMap((story) => story.placeId ?? [])),
+    );
+    const authors = await this.users.summaries(
+      stories.map((story) => story.authorId),
+    );
+    const seen = new Set(
+      (
+        await this.views.findBy({
+          viewerId,
+          storyId: In(stories.map((story) => story.id)),
+        })
+      ).map((view) => view.storyId),
+    );
+    const districts = new Map<number, DistrictResponseDto>();
+    for (const districtId of unique(stories.map((story) => story.districtId))) {
+      const district = await this.geo.findDistrictById(districtId);
+      if (district) {
+        districts.set(districtId, DistrictResponseDto.from(district));
+      }
+    }
+
+    return stories.flatMap((story) => {
+      const author = authors.get(story.authorId);
+      const district = districts.get(story.districtId);
+      const asset = assets.get(story.mediaId);
+      if (!author || !district || !asset) {
+        return [];
+      }
+      const place = story.placeId === null ? null : places.get(story.placeId);
+      return [
+        {
+          id: story.id,
+          type: story.type,
+          caption: story.caption,
+          media: this.media.toResponse(asset),
+          place: place ? { id: place.id, name: place.name } : null,
+          district,
+          visibility: story.visibility,
+          createdAt: story.createdAt.toISOString(),
+          expiresAt: story.expiresAt.toISOString(),
+          author,
+          seenByMe: story.authorId === viewerId || seen.has(story.id),
+        },
+      ];
+    });
+  }
+}
+
+function unique<T>(values: T[]): T[] {
+  return [...new Set(values)];
+}
+
+function notFound() {
+  return storyError(404, 'story_not_found', 'Story not found');
+}
+
+function mediaInvalid() {
+  return storyError(
+    400,
+    'media_invalid',
+    'The media does not exist, is not yours or is already used',
+  );
+}

@@ -1473,4 +1473,101 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get presenceError => 'Ayar kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get storyRailLabel => 'Hikayeler';
+
+  @override
+  String get storyAdd => 'Ekle';
+
+  @override
+  String get storyMine => 'Hikayen';
+
+  @override
+  String storyOf(String username) {
+    return '$username hikayesi';
+  }
+
+  @override
+  String get storyCreateTitle => 'Yeni hikaye';
+
+  @override
+  String get storyCreatePickTitle => 'Fotoğraf ya da video seç';
+
+  @override
+  String get storyCreatePickHint => 'Hikayen 24 saat boyunca görünür.';
+
+  @override
+  String get storyCreatePhoto => 'Fotoğraf';
+
+  @override
+  String get storyCreateVideo => 'Video';
+
+  @override
+  String get storyCreateRemoveMedia => 'Seçimi kaldır';
+
+  @override
+  String get storyCreatePlaceHint => 'Hikayende nerede olduğunu göster';
+
+  @override
+  String storyVisibilityPublicHint(String district) {
+    return 'Bu hikaye $district ilçesindeki herkese 24 saat görünür.';
+  }
+
+  @override
+  String get storyVisibilityNetworkHint =>
+      'Bu hikayeyi yalnızca Network bağlantıların 24 saat görür.';
+
+  @override
+  String get storyCreateSubmit => 'Hikayeyi Paylaş';
+
+  @override
+  String get storyCreateSuccess => 'Hikayen paylaşıldı.';
+
+  @override
+  String get storyDiscardTitle => 'Hikaye silinsin mi?';
+
+  @override
+  String get storyDiscardBody => 'Çıkarsan hazırladığın hikaye kaybolur.';
+
+  @override
+  String get storyClose => 'Kapat';
+
+  @override
+  String get storySoundOn => 'Sesi aç';
+
+  @override
+  String get storySoundOff => 'Sesi kapat';
+
+  @override
+  String get storyPrevious => 'Önceki hikaye';
+
+  @override
+  String get storyNext => 'Sonraki hikaye';
+
+  @override
+  String storyPosition(int current, int total) {
+    return 'Hikaye $current / $total';
+  }
+
+  @override
+  String get storyDelete => 'Hikayeyi sil';
+
+  @override
+  String get storyDeleteTitle => 'Hikaye silinsin mi?';
+
+  @override
+  String get storyDeleteBody => 'Bu hikaye herkes için kaldırılır.';
+
+  @override
+  String get storyDeleteConfirm => 'Sil';
+
+  @override
+  String get storyDeleteCancel => 'Vazgeç';
+
+  @override
+  String get storyDeleteError => 'Hikaye silinemedi. Tekrar dene.';
+
+  @override
+  String get storyVideoError => 'Video oynatılamadı.';
 }
