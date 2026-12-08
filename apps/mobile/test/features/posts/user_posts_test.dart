@@ -165,6 +165,8 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('Not 2')), findsOneWidget);
 
       posts.listError = null;
+      await tester.ensureVisible(find.text('Tekrar dene'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Tekrar dene'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp('Not 3')), findsOneWidget);

@@ -64,3 +64,18 @@ export class StoryView {
   @CreateDateColumn({ name: 'viewed_at', type: 'timestamptz', precision: 3 })
   viewedAt: Date;
 }
+
+/** How many stories an archive holds; the oldest makes room for the next. */
+export const STORY_ARCHIVE_LIMIT = 10;
+
+@Entity({ name: 'story_archive' })
+export class StoryArchive {
+  @PrimaryColumn({ name: 'story_id', type: 'uuid' })
+  storyId: string;
+
+  @Column({ name: 'user_id', type: 'uuid' })
+  userId: string;
+
+  @CreateDateColumn({ name: 'archived_at', type: 'timestamptz', precision: 3 })
+  archivedAt: Date;
+}

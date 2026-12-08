@@ -46,7 +46,7 @@ class StoryRailSection extends ConsumerWidget {
     ImageProvider? image(String? url) => url == null ? null : resolve(url);
 
     final tiles = <Widget>[
-      _StoryTile(
+      StoryTile(
         key: const ValueKey('story-add'),
         label: l10n.storyAdd,
         child: CardAvatar(
@@ -60,7 +60,7 @@ class StoryRailSection extends ConsumerWidget {
         ),
       ),
       if (rail.mine.isNotEmpty)
-        _StoryTile(
+        StoryTile(
           key: const ValueKey('story-mine'),
           label: l10n.storyMine,
           child: CardAvatar(
@@ -73,7 +73,7 @@ class StoryRailSection extends ConsumerWidget {
           ),
         ),
       for (final (index, group) in rail.groups.indexed)
-        _StoryTile(
+        StoryTile(
           key: ValueKey('story-${group.authorId}'),
           label: group.authorUsername,
           muted: !group.hasUnseen,
@@ -112,8 +112,9 @@ class StoryRailSection extends ConsumerWidget {
   }
 }
 
-class _StoryTile extends StatelessWidget {
-  const _StoryTile({
+/// A story card with a short label under it.
+class StoryTile extends StatelessWidget {
+  const StoryTile({
     super.key,
     required this.label,
     required this.child,

@@ -21,6 +21,7 @@ class Story {
     this.place,
     this.seenByMe = false,
     this.viewCount,
+    this.archived = false,
   });
 
   factory Story.fromJson(Map<String, dynamic> json) {
@@ -43,10 +44,16 @@ class Story {
       authorAvatarUrl: author['avatarUrl'] as String?,
       seenByMe: json['seenByMe'] as bool? ?? false,
       viewCount: (json['viewCount'] as num?)?.toInt(),
+      archived: json['archived'] as bool? ?? false,
     );
   }
 
-  Story seen() => Story(
+  Story seen() => _copy(seenByMe: true);
+
+  /// The same story, kept in or taken out of the user's archive.
+  Story withArchived(bool value) => _copy(archived: value);
+
+  Story _copy({bool? seenByMe, bool? archived}) => Story(
     id: id,
     caption: caption,
     media: media,
@@ -59,8 +66,9 @@ class Story {
     authorUsername: authorUsername,
     authorDisplayName: authorDisplayName,
     authorAvatarUrl: authorAvatarUrl,
-    seenByMe: true,
+    seenByMe: seenByMe ?? this.seenByMe,
     viewCount: viewCount,
+    archived: archived ?? this.archived,
   );
 
   final String id;
@@ -86,7 +94,13 @@ class Story {
   /// How many people watched it. Null unless the story is the user's own.
   final int? viewCount;
 
+  /// Whether the user keeps it in their archive. False for other people's.
+  final bool archived;
+
   bool get isVideo => media.isVideo;
+
+  /// False once the 24 hours are over; only an archived story outlives them.
+  bool get isRunning => expiresAt.isAfter(DateTime.now());
 }
 
 /// One person's running stories, oldest first.
@@ -146,6 +160,29 @@ class StoryRail {
 
   /// Connections first, then the district; unseen before seen.
   final List<StoryGroup> groups;
+}
+
+/// The stories the user keeps past their 24 hours.
+class StoryArchive {
+  const StoryArchive({this.items = const [], this.limit = 10});
+
+  factory StoryArchive.fromJson(Map<String, dynamic> json) {
+    return StoryArchive(
+      items: [
+        for (final item in json['items'] as List<dynamic>)
+          Story.fromJson(item as Map<String, dynamic>),
+      ],
+      limit: (json['limit'] as num).toInt(),
+    );
+  }
+
+  /// Most recently archived first.
+  final List<Story> items;
+
+  /// How many stories the archive holds; the oldest makes room for a new one.
+  final int limit;
+
+  bool get isFull => items.length >= limit;
 }
 
 /// Someone who watched one of the user's stories.

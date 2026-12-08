@@ -35,6 +35,7 @@ interface StoryBody {
   author: { id: string; username: string };
   seenByMe: boolean;
   viewCount: number | null;
+  archived: boolean;
 }
 
 interface MessageBody {
@@ -841,6 +842,175 @@ describe('Stories (e2e)', () => {
         (me.body as { stats: { engagementScore: number } }).stats
           .engagementScore,
       ).toBe(0);
+    });
+  });
+
+  describe('GET /users/by-username/:username/stories', () => {
+    const storiesOf = (who: Account, owner: Account) =>
+      get(who, `/users/by-username/${owner.username}/stories`);
+    const ids = async (who: Account, owner: Account) =>
+      ((await storiesOf(who, owner).expect(200)).body as StoryBody[]).map(
+        (story) => story.id,
+      );
+
+    it('lists a person’s running stories, oldest first, as the viewer may see them', async () => {
+      const [author, friend, stranger] = await Promise.all([
+        account(),
+        account(),
+        account(elsewhere),
+      ]);
+      await connect(author, friend);
+      const open = await share(author);
+      const close = await share(author, { visibility: 'network' });
+      const ended = await share(author);
+      await age(open.id, 2);
+      await age(ended.id, 24);
+
+      expect(await ids(author, author)).toEqual([open.id, close.id]);
+      expect(await ids(friend, author)).toEqual([open.id, close.id]);
+      expect(await ids(stranger, author)).toEqual([open.id]);
+    });
+
+    it('answers 404 across a block and for unknown users', async () => {
+      const [author, blocked] = await Promise.all([account(), account()]);
+      await share(author);
+      await put(author, `/network/blocks/${blocked.userId}`).expect(204);
+
+      await storiesOf(blocked, author).expect(404);
+      await storiesOf(author, blocked).expect(404);
+      await get(author, '/users/by-username/nobody_here_e2e/stories').expect(
+        404,
+      );
+      await http()
+        .get(`/users/by-username/${author.username}/stories`)
+        .expect(401);
+    });
+  });
+
+  describe('archive', () => {
+    const keep = (who: Account, storyId: string) =>
+      put(who, `/stories/${storyId}/archive`);
+    const drop = (who: Account, storyId: string) =>
+      del(who, `/stories/${storyId}/archive`);
+
+    async function archive(who: Account) {
+      const response = await get(who, '/stories/archive').expect(200);
+      return response.body as { items: StoryBody[]; limit: number };
+    }
+
+    const exists = async (storyId: string) =>
+      (
+        (await dataSource.query('SELECT id FROM stories WHERE id = $1', [
+          storyId,
+        ])) as unknown[]
+      ).length === 1;
+
+    it('keeps a story for its author after the 24 hours', async () => {
+      const [author, neighbour] = await Promise.all([account(), account()]);
+      const story = await share(author, { caption: 'Saklanacak' });
+      expect((await archive(author)).items).toEqual([]);
+
+      await keep(author, story.id).expect(204);
+      await keep(author, story.id).expect(204);
+      expect((await rail(author)).mine[0].archived).toBe(true);
+      // Others are not told what someone keeps.
+      const group = (await rail(neighbour)).groups.find(
+        (entry) => entry.author.id === author.userId,
+      );
+      expect(group?.stories[0].archived).toBe(false);
+
+      await age(story.id, 30);
+      const kept = await archive(author);
+      expect(kept.limit).toBe(10);
+      expect(kept.items).toHaveLength(1);
+      expect(kept.items[0]).toMatchObject({
+        id: story.id,
+        caption: 'Saklanacak',
+        archived: true,
+      });
+      // Still gone for everyone, the author's own rail included.
+      expect((await rail(author)).mine).toEqual([]);
+      expect(await seenInRail(neighbour, author)).toEqual([]);
+      await get(neighbour, `/stories/${story.id}`).expect(404);
+      await get(author, `/stories/${story.id}/viewers`).expect(200);
+    });
+
+    it('belongs to its author alone', async () => {
+      const [author, other] = await Promise.all([account(), account()]);
+      const story = await share(author);
+      await keep(author, story.id).expect(204);
+
+      await keep(other, story.id).expect(404);
+      await drop(other, story.id).expect(404);
+      expect((await archive(other)).items).toEqual([]);
+      expect((await archive(author)).items).toHaveLength(1);
+      await keep(author, crypto.randomUUID()).expect(404);
+      await http().get('/stories/archive').expect(401);
+      await http().put(`/stories/${story.id}/archive`).expect(401);
+    });
+
+    it('holds ten stories; the eleventh pushes the oldest out', async () => {
+      const author = await account();
+      const shared: StoryBody[] = [];
+      for (let index = 0; index < 11; index++) {
+        const story = await share(author);
+        shared.push(story);
+        if (index < 10) {
+          await keep(author, story.id).expect(204);
+          // Spread out, so that "oldest" is not a tie.
+          await dataSource.query(
+            `UPDATE story_archive
+                SET archived_at = archived_at - make_interval(mins => $2)
+              WHERE story_id = $1`,
+            [story.id, 20 - index],
+          );
+        }
+      }
+      // The oldest has ended, the second oldest is still running.
+      await age(shared[0].id, 30);
+      expect((await archive(author)).items).toHaveLength(10);
+
+      await keep(author, shared[10].id).expect(204);
+
+      const kept = (await archive(author)).items.map((story) => story.id);
+      expect(kept).toHaveLength(10);
+      expect(kept[0]).toBe(shared[10].id);
+      expect(kept).not.toContain(shared[0].id);
+      expect(kept).toContain(shared[1].id);
+      // Out of the archive, an ended story is gone for good.
+      expect(await exists(shared[0].id)).toBe(false);
+    });
+
+    it('lets go of a story: a running one stays up, an ended one is deleted', async () => {
+      const author = await account();
+      const running = await share(author);
+      const ended = await share(author);
+      await keep(author, running.id).expect(204);
+      await keep(author, ended.id).expect(204);
+      await age(ended.id, 30);
+
+      await drop(author, running.id).expect(204);
+      await drop(author, running.id).expect(204);
+      await drop(author, ended.id).expect(204);
+
+      expect((await archive(author)).items).toEqual([]);
+      const [mine] = (await rail(author)).mine;
+      expect(mine).toMatchObject({ id: running.id, archived: false });
+      expect(await exists(ended.id)).toBe(false);
+      const media: unknown[] = await dataSource.query(
+        'SELECT id FROM media_assets WHERE id = $1',
+        [ended.media.id],
+      );
+      expect(media).toEqual([]);
+    });
+
+    it('goes with the story when the author deletes it', async () => {
+      const author = await account();
+      const story = await share(author);
+      await keep(author, story.id).expect(204);
+
+      await del(author, `/stories/${story.id}`).expect(204);
+      expect((await archive(author)).items).toEqual([]);
     });
   });
 });

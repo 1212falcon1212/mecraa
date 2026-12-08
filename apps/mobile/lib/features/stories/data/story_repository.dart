@@ -97,6 +97,52 @@ class StoryRepository {
     }
   }
 
+  /// The running stories of [username] that the signed-in user may see,
+  /// oldest first. Throws [PostFailure].
+  Future<List<Story>> byUser(String username) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        '/users/by-username/${Uri.encodeComponent(username)}/stories',
+      );
+      return [
+        for (final item in response.data!)
+          Story.fromJson(item as Map<String, dynamic>),
+      ];
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// The signed-in user's archive. Throws [PostFailure].
+  Future<StoryArchive> archive() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/stories/archive');
+      return StoryArchive.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// Keeps one of the user's own stories past its 24 hours. When the
+  /// archive is full the API drops the oldest. Throws [PostFailure].
+  Future<void> addToArchive(String id) async {
+    try {
+      await _dio.put<void>('/stories/${Uri.encodeComponent(id)}/archive');
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// Takes a story out of the archive. One that has ended is deleted for
+  /// good by this. Throws [PostFailure].
+  Future<void> removeFromArchive(String id) async {
+    try {
+      await _dio.delete<void>('/stories/${Uri.encodeComponent(id)}/archive');
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
   /// Deletes one of the signed-in user's stories. Throws [PostFailure].
   Future<void> delete(String id) async {
     try {

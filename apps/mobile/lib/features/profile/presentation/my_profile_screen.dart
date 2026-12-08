@@ -16,6 +16,8 @@ import '../../feed/presentation/widgets/main_nav.dart';
 import '../../posts/domain/post.dart';
 import '../../posts/presentation/post_controllers.dart';
 import '../../posts/presentation/widgets/user_post_grid.dart';
+import '../../stories/presentation/story_controllers.dart';
+import '../../stories/presentation/widgets/profile_stories.dart';
 import 'my_profile_controller.dart';
 import 'widgets/profile_sections.dart';
 
@@ -115,6 +117,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           onRefresh: () async {
             try {
               ref.invalidate(myProfileProvider);
+              ref.invalidate(storyRailProvider);
+              ref.invalidate(storyArchiveProvider);
               if (user.username case final username?) {
                 ref.invalidate(userPostsProvider(username));
               }
@@ -146,6 +150,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 ),
               ),
               ProfileBio(displayName: user.displayName, bio: user.bio),
+              ProfileStories(username: user.username ?? '', own: true),
               ProfileTabs(
                 posts: UserPostGrid(
                   username: user.username ?? '',

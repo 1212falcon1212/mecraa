@@ -7,12 +7,14 @@ import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
 import { GeoService } from '../geo/geo.service.js';
 import { MediaService } from '../media/media.service.js';
 import { NetworkService } from '../network/network.service.js';
+import { profileError } from '../users/users.errors.js';
 import type { Place } from '../posts/entities/place.entity.js';
 import { PlacesService } from '../posts/places.service.js';
 import { PostsService } from '../posts/posts.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { CreateStoryDto } from './dto/create-story.dto.js';
 import type {
+  StoryArchiveDto,
   StoryGroupDto,
   StoryRailDto,
   StoryResponseDto,
@@ -20,7 +22,9 @@ import type {
 } from './dto/story-response.dto.js';
 import {
   Story,
+  STORY_ARCHIVE_LIMIT,
   STORY_LIFETIME_MS,
+  StoryArchive,
   StoryView,
 } from './entities/story.entity.js';
 import { storyError } from './stories.errors.js';
@@ -37,6 +41,8 @@ export class StoriesService {
     @InjectRepository(Story) private readonly stories: Repository<Story>,
     @InjectRepository(StoryView)
     private readonly views: Repository<StoryView>,
+    @InjectRepository(StoryArchive)
+    private readonly archive: Repository<StoryArchive>,
     private readonly dataSource: DataSource,
     private readonly users: UsersService,
     private readonly geo: GeoService,
@@ -323,6 +329,124 @@ export class StoriesService {
       .execute();
   }
 
+  /**
+   * The running stories of one person, oldest first, as `viewerId` may see
+   * them: everything for the person themselves and their connections,
+   * public stories for everyone else.
+   */
+  async listByUsername(
+    username: string,
+    viewerId: string,
+  ): Promise<StoryResponseDto[]> {
+    // Throws the usual "user not found" for unknown or suspended accounts.
+    const profile = await this.users.findPublicProfile(username);
+    if (await this.network.isBlockedBetween(profile.id, viewerId)) {
+      throw profileError(404, 'user_not_found', 'User not found');
+    }
+    const builder = this.stories
+      .createQueryBuilder('story')
+      .where('story.author_id = :authorId', { authorId: profile.id })
+      .andWhere(ACTIVE);
+    const seesAll =
+      profile.id === viewerId ||
+      (await this.network.areConnected(profile.id, viewerId));
+    if (!seesAll) {
+      builder.andWhere("story.visibility = 'public'");
+    }
+    const rows = await builder
+      .orderBy('story.created_at', 'ASC')
+      .addOrderBy('story.id', 'ASC')
+      .getMany();
+    return this.toResponses(rows, viewerId);
+  }
+
+  /**
+   * The stories the caller keeps, most recently archived first. They stay
+   * here after their 24 hours; nobody else is shown them.
+   */
+  async listArchive(userId: string): Promise<StoryArchiveDto> {
+    const kept = await this.archive.find({
+      where: { userId },
+      order: { archivedAt: 'DESC', storyId: 'DESC' },
+    });
+    const rows = await this.stories.findBy({
+      id: In(kept.map((entry) => entry.storyId)),
+    });
+    const byId = new Map(
+      (await this.toResponses(rows, userId)).map((story) => [story.id, story]),
+    );
+    return {
+      items: kept.flatMap((entry) => byId.get(entry.storyId) ?? []),
+      limit: STORY_ARCHIVE_LIMIT,
+    };
+  }
+
+  /**
+   * Keeps one of the caller's own stories. The archive holds
+   * [STORY_ARCHIVE_LIMIT] stories; the one archived longest ago makes room
+   * for a new one. Archiving twice changes nothing.
+   */
+  async addToArchive(id: string, userId: string): Promise<void> {
+    const story = await this.stories.findOneBy({ id, authorId: userId });
+    if (!story) {
+      throw notFound();
+    }
+    const dropped = await this.dataSource.transaction(async (manager) => {
+      // One change at a time per archive, so that the limit holds.
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `story_archive:${userId}`,
+      ]);
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(StoryArchive)
+        .values({ storyId: story.id, userId })
+        .orIgnore()
+        .execute();
+      const overflow = await manager.find(StoryArchive, {
+        where: { userId },
+        order: { archivedAt: 'DESC', storyId: 'DESC' },
+        skip: STORY_ARCHIVE_LIMIT,
+      });
+      if (overflow.length > 0) {
+        await manager.delete(StoryArchive, {
+          storyId: In(overflow.map((entry) => entry.storyId)),
+        });
+      }
+      return overflow.map((entry) => entry.storyId);
+    });
+    await this.discardEnded(dropped);
+  }
+
+  /** Takes a story out of the caller's archive, if it is there. */
+  async removeFromArchive(id: string, userId: string): Promise<void> {
+    const story = await this.stories.findOneBy({ id, authorId: userId });
+    if (!story) {
+      throw notFound();
+    }
+    await this.archive.delete({ storyId: story.id, userId });
+    await this.discardEnded([story.id]);
+  }
+
+  /**
+   * Deletes those of `ids` that have ended. Out of the archive, an ended
+   * story is shown to nobody any more, so it and its file can go.
+   */
+  private async discardEnded(ids: string[]): Promise<void> {
+    if (ids.length === 0) {
+      return;
+    }
+    const ended = await this.stories
+      .createQueryBuilder('story')
+      .where('story.id IN (:...ids)', { ids })
+      .andWhere('story.expires_at <= now()')
+      .getMany();
+    for (const story of ended) {
+      await this.stories.delete({ id: story.id });
+      await this.media.remove(story.mediaId);
+    }
+  }
+
   /** Deletes the author's own story together with its file. */
   async remove(id: string, authorId: string): Promise<void> {
     const story = await this.stories.findOneBy({ id, authorId });
@@ -361,6 +485,16 @@ export class StoriesService {
         })
       ).map((view) => view.storyId),
     );
+    const own = stories.filter((story) => story.authorId === viewerId);
+    const archived = new Set(
+      own.length === 0
+        ? []
+        : (
+            await this.archive.findBy({
+              storyId: In(own.map((story) => story.id)),
+            })
+          ).map((entry) => entry.storyId),
+    );
     const viewCounts = await this.viewCounts(
       stories.filter((story) => story.authorId === viewerId),
       viewerId,
@@ -398,6 +532,7 @@ export class StoriesService {
             story.authorId === viewerId
               ? (viewCounts.get(story.id) ?? 0)
               : null,
+          archived: archived.has(story.id),
         },
       ];
     });

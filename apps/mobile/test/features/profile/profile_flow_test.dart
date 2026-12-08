@@ -364,6 +364,9 @@ void main() {
       await pumpApp(tester);
       expect(find.text('Henüz gönderi yok'), findsOneWidget);
 
+      // The tabs sit below the story section, past the first screenful.
+      await tester.ensureVisible(find.byIcon(Icons.play_circle_outline));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.play_circle_outline));
       await tester.pumpAndSettle();
       expect(find.text('Henüz video yok'), findsOneWidget);
@@ -399,7 +402,7 @@ void main() {
       await pumpApp(tester);
 
       await tester.fling(
-        find.text('Henüz gönderi yok'),
+        find.text('Profili düzenle'),
         const Offset(0, 400),
         1000,
       );

@@ -2944,6 +2944,132 @@ abstract class AppLocalizations {
   /// **'Daha fazla göster'**
   String get storyViewersMore;
 
+  /// No description provided for @storyArchiveAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşive ekle'**
+  String get storyArchiveAdd;
+
+  /// No description provided for @storyArchiveRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar'**
+  String get storyArchiveRemove;
+
+  /// No description provided for @storyArchiveAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye arşive eklendi.'**
+  String get storyArchiveAdded;
+
+  /// No description provided for @storyArchiveAddedFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye arşive eklendi. Arşiv dolu olduğu için en eski hikaye çıkarıldı.'**
+  String get storyArchiveAddedFull;
+
+  /// No description provided for @storyArchiveRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye arşivden çıkarıldı.'**
+  String get storyArchiveRemoved;
+
+  /// No description provided for @storyArchiveError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv güncellenemedi. Tekrar dene.'**
+  String get storyArchiveError;
+
+  /// No description provided for @storyArchiveRemoveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkarılsın mı?'**
+  String get storyArchiveRemoveTitle;
+
+  /// No description provided for @storyArchiveRemoveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hikayenin 24 saati doldu. Arşivden çıkarırsan kalıcı olarak silinir.'**
+  String get storyArchiveRemoveBody;
+
+  /// No description provided for @storyArchiveRemoveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar'**
+  String get storyArchiveRemoveConfirm;
+
+  /// No description provided for @profileStoriesTabs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye sekmeleri'**
+  String get profileStoriesTabs;
+
+  /// No description provided for @profileStoriesRecent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son Hikayeler'**
+  String get profileStoriesRecent;
+
+  /// No description provided for @profileStoriesArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye Arşivi'**
+  String get profileStoriesArchive;
+
+  /// No description provided for @profileStoriesNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni'**
+  String get profileStoriesNew;
+
+  /// No description provided for @profileStoriesNewLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni hikaye ekle'**
+  String get profileStoriesNewLabel;
+
+  /// No description provided for @profileStoriesCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count}/{limit}'**
+  String profileStoriesCount(int count, int limit);
+
+  /// No description provided for @profileStoriesRecentEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 24 saatte hikaye paylaşmadın.'**
+  String get profileStoriesRecentEmpty;
+
+  /// No description provided for @profileStoriesArchiveEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivin boş. Bir hikayeni açıp arşive ekleyebilirsin.'**
+  String get profileStoriesArchiveEmpty;
+
+  /// No description provided for @profileStoriesArchiveHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivini yalnızca sen görürsün.'**
+  String get profileStoriesArchiveHint;
+
+  /// No description provided for @profileStoriesArchiveError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv yüklenemedi.'**
+  String get profileStoriesArchiveError;
+
+  /// No description provided for @profileStoryItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikaye {index}'**
+  String profileStoryItem(int index);
+
+  /// No description provided for @profileStoryArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivdeki hikaye {index}'**
+  String profileStoryArchived(int index);
+
   /// No description provided for @chatStoryReplyMine.
   ///
   /// In tr, this message translates to:

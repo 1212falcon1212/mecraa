@@ -21,6 +21,15 @@ export class StoryResponseDto {
   seenByMe: boolean;
   /** How many people watched it. Null unless the story is the caller's. */
   viewCount: number | null;
+  /** The caller keeps it in their archive. Always false for others' stories. */
+  archived: boolean;
+}
+
+export class StoryArchiveDto {
+  /** Most recently archived first. */
+  items: StoryResponseDto[];
+  /** How many stories the archive holds at most. */
+  limit: number;
 }
 
 export class StoryViewerDto {

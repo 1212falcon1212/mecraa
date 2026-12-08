@@ -50,6 +50,20 @@ class StoryRailController extends AsyncNotifier<StoryRail> {
     }
   }
 
+  /// Swaps in a changed copy of one of the user's own stories.
+  void replace(Story story) {
+    final rail = state.value;
+    if (rail == null) return;
+    state = AsyncData(
+      StoryRail(
+        mine: [
+          for (final item in rail.mine) item.id == story.id ? story : item,
+        ],
+        groups: rail.groups,
+      ),
+    );
+  }
+
   /// Deletes one of the user's own stories. Throws [PostFailure].
   Future<void> remove(Story story) async {
     await ref.read(storyRepositoryProvider).delete(story.id);
@@ -71,3 +85,14 @@ class StoryRailController extends AsyncNotifier<StoryRail> {
 final storyRailProvider = AsyncNotifierProvider<StoryRailController, StoryRail>(
   StoryRailController.new,
 );
+
+/// The running stories of one person that the signed-in user may see.
+final userStoriesProvider = FutureProvider.autoDispose
+    .family<List<Story>, String>((ref, username) {
+      return ref.watch(storyRepositoryProvider).byUser(username);
+    });
+
+/// The signed-in user's story archive.
+final storyArchiveProvider = FutureProvider.autoDispose<StoryArchive>((ref) {
+  return ref.watch(storyRepositoryProvider).archive();
+});

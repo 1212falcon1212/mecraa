@@ -832,6 +832,51 @@
   "storyViewersEmpty": "Henüz kimse görmedi.",
   "storyViewersError": "Görenler yüklenemedi.",
   "storyViewersMore": "Daha fazla göster",
+  "storyArchiveAdd": "Arşive ekle",
+  "storyArchiveRemove": "Arşivden çıkar",
+  "storyArchiveAdded": "Hikaye arşive eklendi.",
+  "storyArchiveAddedFull": "Hikaye arşive eklendi. Arşiv dolu olduğu için en eski hikaye çıkarıldı.",
+  "storyArchiveRemoved": "Hikaye arşivden çıkarıldı.",
+  "storyArchiveError": "Arşiv güncellenemedi. Tekrar dene.",
+  "storyArchiveRemoveTitle": "Arşivden çıkarılsın mı?",
+  "storyArchiveRemoveBody": "Bu hikayenin 24 saati doldu. Arşivden çıkarırsan kalıcı olarak silinir.",
+  "storyArchiveRemoveConfirm": "Çıkar",
+  "profileStoriesTabs": "Hikaye sekmeleri",
+  "profileStoriesRecent": "Son Hikayeler",
+  "profileStoriesArchive": "Hikaye Arşivi",
+  "profileStoriesNew": "Yeni",
+  "profileStoriesNewLabel": "Yeni hikaye ekle",
+  "profileStoriesCount": "{count}/{limit}",
+  "@profileStoriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStoriesRecentEmpty": "Son 24 saatte hikaye paylaşmadın.",
+  "profileStoriesArchiveEmpty": "Arşivin boş. Bir hikayeni açıp arşive ekleyebilirsin.",
+  "profileStoriesArchiveHint": "Arşivini yalnızca sen görürsün.",
+  "profileStoriesArchiveError": "Arşiv yüklenemedi.",
+  "profileStoryItem": "Hikaye {index}",
+  "@profileStoryItem": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStoryArchived": "Arşivdeki hikaye {index}",
+  "@profileStoryArchived": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "chatStoryReplyMine": "Hikayesine yanıt verdin",
   "chatStoryReplyTheirs": "Hikayene yanıt verdi",
   "chatStoryOpen": "Hikayeyi aç",

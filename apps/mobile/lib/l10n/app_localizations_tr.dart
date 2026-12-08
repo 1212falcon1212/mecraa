@@ -1607,6 +1607,78 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyViewersMore => 'Daha fazla göster';
 
   @override
+  String get storyArchiveAdd => 'Arşive ekle';
+
+  @override
+  String get storyArchiveRemove => 'Arşivden çıkar';
+
+  @override
+  String get storyArchiveAdded => 'Hikaye arşive eklendi.';
+
+  @override
+  String get storyArchiveAddedFull =>
+      'Hikaye arşive eklendi. Arşiv dolu olduğu için en eski hikaye çıkarıldı.';
+
+  @override
+  String get storyArchiveRemoved => 'Hikaye arşivden çıkarıldı.';
+
+  @override
+  String get storyArchiveError => 'Arşiv güncellenemedi. Tekrar dene.';
+
+  @override
+  String get storyArchiveRemoveTitle => 'Arşivden çıkarılsın mı?';
+
+  @override
+  String get storyArchiveRemoveBody =>
+      'Bu hikayenin 24 saati doldu. Arşivden çıkarırsan kalıcı olarak silinir.';
+
+  @override
+  String get storyArchiveRemoveConfirm => 'Çıkar';
+
+  @override
+  String get profileStoriesTabs => 'Hikaye sekmeleri';
+
+  @override
+  String get profileStoriesRecent => 'Son Hikayeler';
+
+  @override
+  String get profileStoriesArchive => 'Hikaye Arşivi';
+
+  @override
+  String get profileStoriesNew => 'Yeni';
+
+  @override
+  String get profileStoriesNewLabel => 'Yeni hikaye ekle';
+
+  @override
+  String profileStoriesCount(int count, int limit) {
+    return '$count/$limit';
+  }
+
+  @override
+  String get profileStoriesRecentEmpty => 'Son 24 saatte hikaye paylaşmadın.';
+
+  @override
+  String get profileStoriesArchiveEmpty =>
+      'Arşivin boş. Bir hikayeni açıp arşive ekleyebilirsin.';
+
+  @override
+  String get profileStoriesArchiveHint => 'Arşivini yalnızca sen görürsün.';
+
+  @override
+  String get profileStoriesArchiveError => 'Arşiv yüklenemedi.';
+
+  @override
+  String profileStoryItem(int index) {
+    return 'Hikaye $index';
+  }
+
+  @override
+  String profileStoryArchived(int index) {
+    return 'Arşivdeki hikaye $index';
+  }
+
+  @override
   String get chatStoryReplyMine => 'Hikayesine yanıt verdin';
 
   @override

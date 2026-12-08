@@ -25,10 +25,18 @@ import 'story_viewers_sheet.dart';
 /// What the viewer opens with: the people to swipe through and the one to
 /// start at.
 class StoryViewerArgs {
-  const StoryViewerArgs({required this.groups, this.initialGroup = 0});
+  const StoryViewerArgs({
+    required this.groups,
+    this.initialGroup = 0,
+    this.initialStory,
+  });
 
   final List<StoryGroup> groups;
   final int initialGroup;
+
+  /// The story of [initialGroup] to open at. Without it that person's
+  /// first unwatched story is shown, like for everyone else.
+  final int? initialStory;
 }
 
 /// Kentin Nabzı: stories over the whole screen. A tap on the right or left
@@ -57,7 +65,14 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
 
   /// The story each person's page is at.
   late final List<int> _positions = [
-    for (final group in widget.args.groups) group.firstUnseen,
+    for (final (index, group) in widget.args.groups.indexed)
+      switch (widget.args.initialStory) {
+        final story? when index == _group => story.clamp(
+          0,
+          group.stories.length - 1,
+        ),
+        _ => group.firstUnseen,
+      },
   ];
   late int _group = widget.args.initialGroup.clamp(0, _groups.length - 1);
   late final PageController _pages = PageController(initialPage: _group);
@@ -234,6 +249,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
     if (confirmed == true) {
       try {
         await ref.read(storyRailProvider.notifier).remove(story);
+        if (story.archived) ref.invalidate(storyArchiveProvider);
       } on PostFailure {
         messenger.showSnackBar(SnackBar(content: Text(l10n.storyDeleteError)));
         if (!mounted) return;
@@ -242,18 +258,102 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
         return;
       }
       if (!mounted) return;
-      final stories = _groups[_group]..remove(story);
       _busy = false;
-      if (stories.isEmpty) {
-        context.pop();
-        return;
-      }
-      _positions[_group] = _positions[_group].clamp(0, stories.length - 1);
-      _start();
+      _drop(story);
       return;
     }
     if (!mounted) return;
     _busy = false;
+    _resume();
+  }
+
+  /// Takes a story that no longer exists off the screen.
+  void _drop(Story story) {
+    final stories = _groups[_group]..remove(story);
+    if (stories.isEmpty) {
+      context.pop();
+      return;
+    }
+    _positions[_group] = _positions[_group].clamp(0, stories.length - 1);
+    _start();
+  }
+
+  /// Keeps the user's own story in their archive, or takes it out again.
+  Future<void> _toggleArchive() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final story = _story;
+    final repository = ref.read(storyRepositoryProvider);
+    // Outside the archive a story that has ended is gone for good.
+    final ends = story.archived && !story.isRunning;
+    _busy = true;
+    _pause();
+    if (ends) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.storyArchiveRemoveTitle),
+          content: Text(l10n.storyArchiveRemoveBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.storyDeleteCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.storyArchiveRemoveConfirm),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) {
+        if (!mounted) return;
+        _busy = false;
+        _resume();
+        return;
+      }
+    }
+    // Known only if the archive was looked at; otherwise the plain message.
+    final full =
+        ref.read(storyArchiveProvider.exists) &&
+        (ref.read(storyArchiveProvider).value?.isFull ?? false);
+    try {
+      if (story.archived) {
+        await repository.removeFromArchive(story.id);
+      } else {
+        await repository.addToArchive(story.id);
+      }
+    } on PostFailure {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.storyArchiveError)));
+      if (!mounted) return;
+      _busy = false;
+      _resume();
+      return;
+    }
+    if (!mounted) return;
+    ref.invalidate(storyArchiveProvider);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          story.archived
+              ? l10n.storyArchiveRemoved
+              : full
+              ? l10n.storyArchiveAddedFull
+              : l10n.storyArchiveAdded,
+        ),
+      ),
+    );
+    _busy = false;
+    if (ends) {
+      _drop(story);
+      return;
+    }
+    final changed = story.withArchived(!story.archived);
+    ref.read(storyRailProvider.notifier).replace(changed);
+    final stories = _groups[_group];
+    final index = stories.indexOf(story);
+    if (index >= 0) stories[index] = changed;
+    setState(() {});
     _resume();
   }
 
@@ -339,6 +439,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
             },
             onToggleMute: _toggleMute,
             onDelete: _delete,
+            onArchive: _toggleArchive,
             onAuthor: _openAuthor,
             onClose: () => context.pop(),
             onViewers: _showViewers,
@@ -372,6 +473,7 @@ class _StoryPage extends ConsumerWidget {
     required this.onHold,
     required this.onToggleMute,
     required this.onDelete,
+    required this.onArchive,
     required this.onAuthor,
     required this.onClose,
     required this.onViewers,
@@ -396,6 +498,7 @@ class _StoryPage extends ConsumerWidget {
   final ValueChanged<bool> onHold;
   final VoidCallback onToggleMute;
   final VoidCallback onDelete;
+  final VoidCallback onArchive;
   final VoidCallback onAuthor;
   final VoidCallback onClose;
   final VoidCallback onViewers;
@@ -586,6 +689,17 @@ class _StoryPage extends ConsumerWidget {
                         label: muted ? l10n.storySoundOn : l10n.storySoundOff,
                         color: foreground,
                         onPressed: onToggleMute,
+                      ),
+                    if (own)
+                      AppIconButton(
+                        icon: story.archived
+                            ? Icons.bookmark
+                            : Icons.bookmark_border,
+                        label: story.archived
+                            ? l10n.storyArchiveRemove
+                            : l10n.storyArchiveAdd,
+                        color: foreground,
+                        onPressed: onArchive,
                       ),
                     if (own)
                       AppIconButton(

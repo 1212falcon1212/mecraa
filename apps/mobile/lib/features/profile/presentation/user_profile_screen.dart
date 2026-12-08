@@ -13,6 +13,8 @@ import '../../network/presentation/connection_action.dart';
 import '../../network/presentation/network_controllers.dart';
 import '../../posts/presentation/post_controllers.dart';
 import '../../posts/presentation/widgets/user_post_grid.dart';
+import '../../stories/presentation/story_controllers.dart';
+import '../../stories/presentation/widgets/profile_stories.dart';
 import '../domain/profile.dart';
 import '../domain/profile_failure.dart';
 import 'profile_messages.dart';
@@ -42,6 +44,7 @@ class UserProfileScreen extends ConsumerWidget {
       try {
         ref.invalidate(provider);
         ref.invalidate(userPostsProvider(username));
+        ref.invalidate(userStoriesProvider(username));
         await ref.read(provider.future);
       } on Object {
         // The error state explains it.
@@ -204,6 +207,7 @@ class _Profile extends ConsumerWidget {
           ),
         ),
         ProfileBio(displayName: profile.displayName, bio: profile.bio),
+        ProfileStories(username: username, own: false),
         ProfileTabs(
           posts: UserPostGrid(
             username: username,

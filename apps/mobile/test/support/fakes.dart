@@ -1074,6 +1074,7 @@ Story testStory(
   bool video = false,
   int? viewCount,
   DateTime? createdAt,
+  bool archived = false,
 }) {
   final shared = createdAt ?? DateTime.now();
   return Story(
@@ -1096,6 +1097,7 @@ Story testStory(
     authorUsername: authorUsername,
     seenByMe: seenByMe,
     viewCount: viewCount,
+    archived: archived,
   );
 }
 
@@ -1198,6 +1200,56 @@ class FakeStoryRepository implements StoryRepository {
     mine = [
       for (final story in mine)
         if (story.id != id) story,
+    ];
+    kept = [
+      for (final story in kept)
+        if (story.id != id) story,
+    ];
+  }
+
+  /// Running stories shown on each person's profile, by username.
+  final Map<String, List<Story>> byUsername = {};
+
+  @override
+  Future<List<Story>> byUser(String username) async {
+    return [...?byUsername[username]];
+  }
+
+  /// The archive, most recently archived first.
+  List<Story> kept = [];
+  int archiveLimit = 10;
+  Object? archiveError;
+  Object? archiveChangeError;
+  final List<String> archived = [];
+  final List<String> unarchived = [];
+
+  @override
+  Future<StoryArchive> archive() async {
+    if (archiveError case final error?) throw error;
+    return StoryArchive(items: [...kept], limit: archiveLimit);
+  }
+
+  @override
+  Future<void> addToArchive(String id) async {
+    if (archiveChangeError case final error?) throw error;
+    archived.add(id);
+    final story = mine.firstWhere((story) => story.id == id);
+    mine = [
+      for (final item in mine) item.id == id ? item.withArchived(true) : item,
+    ];
+    kept = [story.withArchived(true), ...kept].take(archiveLimit).toList();
+  }
+
+  @override
+  Future<void> removeFromArchive(String id) async {
+    if (archiveChangeError case final error?) throw error;
+    unarchived.add(id);
+    kept = [
+      for (final story in kept)
+        if (story.id != id) story,
+    ];
+    mine = [
+      for (final item in mine) item.id == id ? item.withArchived(false) : item,
     ];
   }
 }

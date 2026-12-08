@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -18,6 +19,7 @@ import {
   StoryViewersQueryDto,
 } from './dto/create-story.dto.js';
 import type {
+  StoryArchiveDto,
   StoryRailDto,
   StoryResponseDto,
   StoryViewerPageDto,
@@ -50,6 +52,12 @@ export class StoriesController {
     return this.stories.rail(auth.userId);
   }
 
+  /** The stories the caller keeps past their 24 hours. */
+  @Get('archive')
+  listArchive(@CurrentAuth() auth: AuthContext): Promise<StoryArchiveDto> {
+    return this.stories.listArchive(auth.userId);
+  }
+
   @Get(':id')
   findOne(
     @CurrentAuth() auth: AuthContext,
@@ -77,6 +85,24 @@ export class StoriesController {
     return this.stories.markSeen(id, auth.userId);
   }
 
+  @Put(':id/archive')
+  @HttpCode(204)
+  addToArchive(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', storyId()) id: string,
+  ): Promise<void> {
+    return this.stories.addToArchive(id, auth.userId);
+  }
+
+  @Delete(':id/archive')
+  @HttpCode(204)
+  removeFromArchive(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', storyId()) id: string,
+  ): Promise<void> {
+    return this.stories.removeFromArchive(id, auth.userId);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   remove(
@@ -84,5 +110,20 @@ export class StoriesController {
     @Param('id', storyId()) id: string,
   ): Promise<void> {
     return this.stories.remove(id, auth.userId);
+  }
+}
+
+/** A user's running stories, addressed the same way as their profile. */
+@Controller('users')
+@UseGuards(AccessTokenGuard)
+export class UserStoriesController {
+  constructor(private readonly stories: StoriesService) {}
+
+  @Get('by-username/:username/stories')
+  list(
+    @CurrentAuth() auth: AuthContext,
+    @Param('username') username: string,
+  ): Promise<StoryResponseDto[]> {
+    return this.stories.listByUsername(username, auth.userId);
   }
 }
