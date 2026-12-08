@@ -887,5 +887,74 @@
         "type": "String"
       }
     }
-  }
+  },
+  "searchOpen": "Ara",
+  "searchHint": "Kişi, mekan veya gönderi ara",
+  "searchClear": "Aramayı temizle",
+  "searchKinds": "Sonuç türü",
+  "searchKindAll": "Tümü",
+  "searchKindPeople": "Kişiler",
+  "searchKindPlaces": "Mekanlar",
+  "searchKindPosts": "Gönderiler",
+  "searchGuideTitle": "{district} içinde ara",
+  "@searchGuideTitle": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "searchGuideBody": "Bir isim, kullanıcı adı, mekan ya da gönderide geçen bir kelime yaz. Sonuçlar yalnızca bulunduğun ilçeden gelir.",
+  "searchEmptyTitle": "Sonuç bulunamadı",
+  "searchEmptyBody": "Farklı bir kişi, mekan veya anahtar kelime deneyebilirsin.",
+  "searchError": "Arama yapılamadı. Bağlantını kontrol edip tekrar dene.",
+  "searchUnavailable": "Arama şu an kullanılamıyor. Biraz sonra tekrar dene.",
+  "searchDistrictRequired": "Arama yapmak için önce ilçeni seçmelisin.",
+  "searchResultCount": "{count} sonuç",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchSeeAll": "Tümünü gör",
+  "searchLoadMore": "Daha fazla göster",
+  "searchLoadMoreError": "Devamı yüklenemedi.",
+  "searchPlaceMeta": "{district} · {count} gönderi",
+  "@searchPlaceMeta": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeTitle": "Mekan",
+  "placePostCount": "{count} gönderi",
+  "@placePostCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeLocation": "{district}, {province}",
+  "@placeLocation": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      },
+      "province": {
+        "type": "String"
+      }
+    }
+  },
+  "placeEmptyTitle": "Henüz gönderi yok",
+  "placeEmptyBody": "Bu mekanda paylaşılan gönderiler burada görünür.",
+  "placeMissingTitle": "Mekan bulunamadı",
+  "placeMissingBody": "Bu mekan kaldırılmış ya da başka bir ilçede olabilir.",
+  "placeLoadError": "Mekan yüklenemedi."
 }

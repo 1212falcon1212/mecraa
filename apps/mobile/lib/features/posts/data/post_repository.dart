@@ -140,6 +140,32 @@ class PostRepository {
     }
   }
 
+  /// A place with its district and post counter. Throws [PostFailure].
+  Future<PlaceDetail> fetchPlace(String id) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/places/${Uri.encodeComponent(id)}',
+      );
+      return PlaceDetail.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
+  /// One page of the posts shared at a place the viewer may see, newest
+  /// first. Throws [PostFailure].
+  Future<PostPage> fetchByPlace(String placeId, {String? cursor}) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/places/${Uri.encodeComponent(placeId)}/posts',
+        queryParameters: {'cursor': ?cursor},
+      );
+      return PostPage.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw PostFailure.fromDio(error);
+    }
+  }
+
   /// Places of the signed-in user's district matching [query]. Throws
   /// [PostFailure].
   Future<List<Place>> searchPlaces(String query) async {

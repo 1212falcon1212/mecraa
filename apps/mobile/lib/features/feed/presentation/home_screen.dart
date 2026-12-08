@@ -60,6 +60,11 @@ class HomeScreen extends ConsumerWidget {
           ),
           actions: [
             AppIconButton(
+              icon: Icons.search,
+              label: l10n.searchOpen,
+              onPressed: () => context.push(AppRoutes.search),
+            ),
+            AppIconButton(
               icon: Icons.add_box_outlined,
               label: l10n.createPostOpen,
               onPressed: () => _createPost(context, ref),

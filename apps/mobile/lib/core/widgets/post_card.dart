@@ -29,6 +29,7 @@ class PostCard extends StatelessWidget {
     required this.timeLabel,
     this.connectionStatus,
     this.onAuthorTap,
+    this.onPlaceTap,
     this.onConnectionPressed,
     this.onOptions,
     this.onLike,
@@ -58,6 +59,9 @@ class PostCard extends StatelessWidget {
   final NetworkConnectionStatus? connectionStatus;
 
   final VoidCallback? onAuthorTap;
+
+  /// Opens the place the post was shared at.
+  final VoidCallback? onPlaceTap;
   final VoidCallback? onConnectionPressed;
   final VoidCallback? onOptions;
   final VoidCallback? onLike;
@@ -110,25 +114,32 @@ class PostCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         if (placeName case final place?)
-                          Row(
-                            spacing: AppSpacing.xs,
-                            children: [
-                              Icon(
-                                Icons.location_on,
-                                size: text.bodySmall?.fontSize,
-                                color: scheme.primary,
-                              ),
-                              Flexible(
-                                child: Text(
-                                  place,
-                                  style: text.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
+                          Semantics(
+                            button: onPlaceTap != null,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: onPlaceTap,
+                              child: Row(
+                                spacing: AppSpacing.xs,
+                                children: [
+                                  Icon(
+                                    Icons.location_on,
+                                    size: text.bodySmall?.fontSize,
+                                    color: scheme.primary,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                  Flexible(
+                                    child: Text(
+                                      place,
+                                      style: text.bodySmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                       ],
                     ),

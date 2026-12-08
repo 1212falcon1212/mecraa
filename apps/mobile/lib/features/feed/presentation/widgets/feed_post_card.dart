@@ -81,6 +81,10 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
       onAuthorTap: () =>
           context.push(AppRoutes.userProfile(post.authorUsername)),
       placeName: post.place?.name,
+      onPlaceTap: switch (post.place) {
+        final place? => () => context.push(AppRoutes.place(place.id)),
+        null => null,
+      },
       media: switch (asset) {
         null => null,
         _ when playback != null => PostVideo(

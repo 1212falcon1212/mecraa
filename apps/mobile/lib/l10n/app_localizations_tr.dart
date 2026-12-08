@@ -1691,4 +1691,105 @@ class AppLocalizationsTr extends AppLocalizations {
   String messagesPreviewStory(String text) {
     return 'Hikayeye yanıt: $text';
   }
+
+  @override
+  String get searchOpen => 'Ara';
+
+  @override
+  String get searchHint => 'Kişi, mekan veya gönderi ara';
+
+  @override
+  String get searchClear => 'Aramayı temizle';
+
+  @override
+  String get searchKinds => 'Sonuç türü';
+
+  @override
+  String get searchKindAll => 'Tümü';
+
+  @override
+  String get searchKindPeople => 'Kişiler';
+
+  @override
+  String get searchKindPlaces => 'Mekanlar';
+
+  @override
+  String get searchKindPosts => 'Gönderiler';
+
+  @override
+  String searchGuideTitle(String district) {
+    return '$district içinde ara';
+  }
+
+  @override
+  String get searchGuideBody =>
+      'Bir isim, kullanıcı adı, mekan ya da gönderide geçen bir kelime yaz. Sonuçlar yalnızca bulunduğun ilçeden gelir.';
+
+  @override
+  String get searchEmptyTitle => 'Sonuç bulunamadı';
+
+  @override
+  String get searchEmptyBody =>
+      'Farklı bir kişi, mekan veya anahtar kelime deneyebilirsin.';
+
+  @override
+  String get searchError =>
+      'Arama yapılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get searchUnavailable =>
+      'Arama şu an kullanılamıyor. Biraz sonra tekrar dene.';
+
+  @override
+  String get searchDistrictRequired =>
+      'Arama yapmak için önce ilçeni seçmelisin.';
+
+  @override
+  String searchResultCount(int count) {
+    return '$count sonuç';
+  }
+
+  @override
+  String get searchSeeAll => 'Tümünü gör';
+
+  @override
+  String get searchLoadMore => 'Daha fazla göster';
+
+  @override
+  String get searchLoadMoreError => 'Devamı yüklenemedi.';
+
+  @override
+  String searchPlaceMeta(String district, int count) {
+    return '$district · $count gönderi';
+  }
+
+  @override
+  String get placeTitle => 'Mekan';
+
+  @override
+  String placePostCount(int count) {
+    return '$count gönderi';
+  }
+
+  @override
+  String placeLocation(String district, String province) {
+    return '$district, $province';
+  }
+
+  @override
+  String get placeEmptyTitle => 'Henüz gönderi yok';
+
+  @override
+  String get placeEmptyBody =>
+      'Bu mekanda paylaşılan gönderiler burada görünür.';
+
+  @override
+  String get placeMissingTitle => 'Mekan bulunamadı';
+
+  @override
+  String get placeMissingBody =>
+      'Bu mekan kaldırılmış ya da başka bir ilçede olabilir.';
+
+  @override
+  String get placeLoadError => 'Mekan yüklenemedi.';
 }

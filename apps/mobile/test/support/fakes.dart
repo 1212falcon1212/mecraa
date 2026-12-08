@@ -30,6 +30,8 @@ import 'package:mecraa/features/posts/domain/post_failure.dart';
 import 'package:mecraa/features/profile/data/profile_repository.dart';
 import 'package:mecraa/features/profile/domain/profile.dart';
 import 'package:mecraa/features/profile/domain/profile_failure.dart';
+import 'package:mecraa/features/search/data/search_repository.dart';
+import 'package:mecraa/features/search/domain/search.dart';
 import 'package:mecraa/features/stories/data/story_repository.dart';
 import 'package:mecraa/features/stories/domain/story.dart';
 
@@ -538,6 +540,35 @@ class FakePostRepository implements PostRepository {
     listed.add((username: username, cursor: cursor));
     if (listError case final error?) throw error;
     final all = byUser[username] ?? const <Post>[];
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = (start + pageSize).clamp(0, all.length);
+    return PostPage(
+      items: all.sublist(start, end),
+      nextCursor: end < all.length ? '$end' : null,
+    );
+  }
+
+  /// Places by id, and the posts shared at each, newest first.
+  final Map<String, PlaceDetail> placeDetails = {};
+  final Map<String, List<Post>> byPlace = {};
+  Object? placeError;
+  final List<({String placeId, String? cursor})> placeListed = [];
+
+  @override
+  Future<PlaceDetail> fetchPlace(String id) async {
+    if (placeError case final error?) throw error;
+    final place = placeDetails[id];
+    if (place == null) {
+      throw const PostFailure(PostFailureCode.placeUnavailable);
+    }
+    return place;
+  }
+
+  @override
+  Future<PostPage> fetchByPlace(String placeId, {String? cursor}) async {
+    placeListed.add((placeId: placeId, cursor: cursor));
+    if (listError case final error?) throw error;
+    final all = byPlace[placeId] ?? const <Post>[];
     final start = cursor == null ? 0 : int.parse(cursor);
     final end = (start + pageSize).clamp(0, all.length);
     return PostPage(
@@ -1267,6 +1298,34 @@ class FakeMessagingSocket implements MessagingSocket {
 
 /// Overrides for the feed, engagement, network and messaging features, which every
 /// screen behind sign-in reaches. Pass a fake to inspect or prepare it.
+/// Answers searches from fixed results and records what was asked.
+class FakeSearchRepository implements SearchRepository {
+  /// Returned by a search of each kind; `all` when a kind has none of its own.
+  final Map<SearchKind, SearchResults> results = {};
+
+  /// The next pages, by cursor.
+  final Map<String, SearchResults> pages = {};
+  Object? error;
+
+  /// Runs before a search answers, e.g. to hold the request open.
+  Future<void> Function(String query)? beforeSearch;
+
+  final List<({String query, SearchKind kind, String? cursor})> searches = [];
+
+  @override
+  Future<SearchResults> search(
+    String query, {
+    SearchKind kind = SearchKind.all,
+    String? cursor,
+  }) async {
+    searches.add((query: query, kind: kind, cursor: cursor));
+    await beforeSearch?.call(query);
+    if (error case final error?) throw error;
+    if (cursor != null) return pages[cursor] ?? const SearchResults();
+    return results[kind] ?? const SearchResults();
+  }
+}
+
 List<Override> socialOverrides({
   FakeFeedRepository? feed,
   FakeEngagementRepository? engagement,
@@ -1275,6 +1334,7 @@ List<Override> socialOverrides({
   FakeMessagingSocket? socket,
   FakeNotificationsRepository? notifications,
   FakeStoryRepository? stories,
+  FakeSearchRepository? search,
 }) {
   return [
     feedRepositoryProvider.overrideWithValue(feed ?? FakeFeedRepository()),
@@ -1292,5 +1352,8 @@ List<Override> socialOverrides({
       notifications ?? FakeNotificationsRepository(),
     ),
     storyRepositoryProvider.overrideWithValue(stories ?? FakeStoryRepository()),
+    searchRepositoryProvider.overrideWithValue(
+      search ?? FakeSearchRepository(),
+    ),
   ];
 }

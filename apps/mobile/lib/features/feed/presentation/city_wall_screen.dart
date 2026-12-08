@@ -410,23 +410,31 @@ class _WallPageState extends ConsumerState<_WallPage> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               if (post.place case final place?)
-                                Row(
-                                  spacing: AppSpacing.xs,
-                                  children: [
-                                    Icon(
-                                      Icons.location_on,
-                                      size: text.bodySmall?.fontSize,
-                                      color: tokens.turquoiseAccent,
+                                Semantics(
+                                  button: true,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () =>
+                                        context.push(AppRoutes.place(place.id)),
+                                    child: Row(
+                                      spacing: AppSpacing.xs,
+                                      children: [
+                                        Icon(
+                                          Icons.location_on,
+                                          size: text.bodySmall?.fontSize,
+                                          color: tokens.turquoiseAccent,
+                                        ),
+                                        Flexible(
+                                          child: Text(
+                                            place.name,
+                                            style: text.bodySmall,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Flexible(
-                                      child: Text(
-                                        place.name,
-                                        style: text.bodySmall,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                             ],
                           ),

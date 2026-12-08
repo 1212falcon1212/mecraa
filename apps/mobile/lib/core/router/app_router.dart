@@ -21,12 +21,14 @@ import '../../features/messaging/presentation/requests_screen.dart';
 import '../../features/network/presentation/connections_screen.dart';
 import '../../features/posts/domain/post.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
+import '../../features/posts/presentation/place_screen.dart';
 import '../../features/posts/presentation/post_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/my_profile_screen.dart';
 import '../../features/profile/domain/profile.dart';
 import '../../features/profile/presentation/profile_setup_screen.dart';
 import '../../features/profile/presentation/user_profile_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/stories/domain/story.dart';
 import '../../features/stories/presentation/create_story_screen.dart';
 import '../../features/stories/presentation/story_viewer_screen.dart';
@@ -65,6 +67,12 @@ abstract final class AppRoutes {
   static const String postCreate = '/posts/new';
 
   static String post(String id) => '/p/${Uri.encodeComponent(id)}';
+
+  /// The posts shared at one place.
+  static String place(String id) => '/places/${Uri.encodeComponent(id)}';
+
+  /// People, places and posts of the district.
+  static const String search = '/search';
 
   /// The story viewer; `extra` carries the [StoryViewerArgs].
   static const String stories = '/stories';
@@ -253,6 +261,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/p/:id',
         builder: (context, state) =>
             PostScreen(postId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/places/:id',
+        builder: (context, state) =>
+            PlaceScreen(placeId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const SearchScreen(),
       ),
       GoRoute(
         path: AppRoutes.health,

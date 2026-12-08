@@ -35,10 +35,15 @@ class ProfileAppBarTitle extends StatelessWidget {
                 size: theme.textTheme.labelSmall?.fontSize,
                 color: scheme.primary,
               ),
-              Text(
-                districtLabel(l10n, district),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
+              // Gives way on a narrow bar instead of pushing past it.
+              Flexible(
+                child: Text(
+                  districtLabel(l10n, district),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.primary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

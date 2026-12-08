@@ -21,21 +21,44 @@ class UserPostGrid extends ConsumerWidget {
   /// Shown when the user has no posts the viewer may see.
   final Widget empty;
 
-  static const int _columns = 3;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final provider = userPostsProvider(username);
-    final state = ref.watch(provider);
+    return PagedPostGrid(
+      state: ref.watch(provider),
+      empty: empty,
+      onRetry: () => ref.invalidate(provider),
+      onLoadMore: () => ref.read(provider.notifier).loadMore(),
+    );
+  }
+}
+
+/// Posts that arrive in pages, as a three-column grid with its loading,
+/// error and "more" states. Sizes itself to its content.
+class PagedPostGrid extends StatelessWidget {
+  const PagedPostGrid({
+    super.key,
+    required this.state,
+    required this.empty,
+    required this.onRetry,
+    required this.onLoadMore,
+  });
+
+  final AsyncValue<UserPostsState> state;
+
+  /// Shown when there is no post the viewer may see.
+  final Widget empty;
+  final VoidCallback onRetry;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final posts = state.value;
 
     if (posts == null) {
       if (state.hasError && !state.isLoading) {
-        return _GridMessage(
-          text: l10n.postGridLoadError,
-          onRetry: () => ref.invalidate(provider),
-        );
+        return _GridMessage(text: l10n.postGridLoadError, onRetry: onRetry);
       }
       return const Padding(
         padding: EdgeInsets.all(AppSpacing.section),
@@ -47,35 +70,47 @@ class UserPostGrid extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GridView.count(
-          crossAxisCount: _columns,
-          childAspectRatio: PostMediaView.photoAspectRatio,
-          mainAxisSpacing: AppSpacing.xs,
-          crossAxisSpacing: AppSpacing.xs,
-          padding: const EdgeInsets.all(AppSpacing.xs),
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [for (final post in posts.items) _PostTile(post: post)],
-        ),
+        PostGrid(posts: posts.items),
         if (posts.loadingMore)
           const Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
             child: Center(child: CircularProgressIndicator()),
           )
         else if (posts.loadMoreFailed)
-          _GridMessage(
-            text: l10n.postGridLoadError,
-            onRetry: () => ref.read(provider.notifier).loadMore(),
-          )
+          _GridMessage(text: l10n.postGridLoadError, onRetry: onLoadMore)
         else if (posts.hasMore)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: TextButton(
-              onPressed: () => ref.read(provider.notifier).loadMore(),
+              onPressed: onLoadMore,
               child: Text(l10n.postGridLoadMore),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Posts as three columns of tiles that open the post. Sizes itself to
+/// its content.
+class PostGrid extends StatelessWidget {
+  const PostGrid({super.key, required this.posts});
+
+  final List<Post> posts;
+
+  static const int _columns = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: _columns,
+      childAspectRatio: PostMediaView.photoAspectRatio,
+      mainAxisSpacing: AppSpacing.xs,
+      crossAxisSpacing: AppSpacing.xs,
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [for (final post in posts) _PostTile(post: post)],
     );
   }
 }

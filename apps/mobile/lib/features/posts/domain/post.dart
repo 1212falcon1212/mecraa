@@ -74,6 +74,32 @@ class Place {
   final String name;
 }
 
+/// A place as search and its own screen show it.
+class PlaceDetail {
+  const PlaceDetail({
+    required this.id,
+    required this.name,
+    required this.district,
+    this.postCount = 0,
+  });
+
+  factory PlaceDetail.fromJson(Map<String, dynamic> json) {
+    return PlaceDetail(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      district: District.fromJson(json['district'] as Map<String, dynamic>),
+      postCount: (json['postCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  final String id;
+  final String name;
+  final District district;
+
+  /// How many public posts were shared there.
+  final int postCount;
+}
+
 /// The place picked for a new post: one that exists, or a new name.
 sealed class PlaceChoice {
   const PlaceChoice();

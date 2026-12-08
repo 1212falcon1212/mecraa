@@ -3093,6 +3093,174 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Hikayeye yanıt: {text}'**
   String messagesPreviewStory(String text);
+
+  /// No description provided for @searchOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get searchOpen;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi, mekan veya gönderi ara'**
+  String get searchHint;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı temizle'**
+  String get searchClear;
+
+  /// No description provided for @searchKinds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç türü'**
+  String get searchKinds;
+
+  /// No description provided for @searchKindAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get searchKindAll;
+
+  /// No description provided for @searchKindPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişiler'**
+  String get searchKindPeople;
+
+  /// No description provided for @searchKindPlaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekanlar'**
+  String get searchKindPlaces;
+
+  /// No description provided for @searchKindPosts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiler'**
+  String get searchKindPosts;
+
+  /// No description provided for @searchGuideTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district} içinde ara'**
+  String searchGuideTitle(String district);
+
+  /// No description provided for @searchGuideBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir isim, kullanıcı adı, mekan ya da gönderide geçen bir kelime yaz. Sonuçlar yalnızca bulunduğun ilçeden gelir.'**
+  String get searchGuideBody;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç bulunamadı'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı bir kişi, mekan veya anahtar kelime deneyebilirsin.'**
+  String get searchEmptyBody;
+
+  /// No description provided for @searchError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama yapılamadı. Bağlantını kontrol edip tekrar dene.'**
+  String get searchError;
+
+  /// No description provided for @searchUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama şu an kullanılamıyor. Biraz sonra tekrar dene.'**
+  String get searchUnavailable;
+
+  /// No description provided for @searchDistrictRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama yapmak için önce ilçeni seçmelisin.'**
+  String get searchDistrictRequired;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sonuç'**
+  String searchResultCount(int count);
+
+  /// No description provided for @searchSeeAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü gör'**
+  String get searchSeeAll;
+
+  /// No description provided for @searchLoadMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla göster'**
+  String get searchLoadMore;
+
+  /// No description provided for @searchLoadMoreError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamı yüklenemedi.'**
+  String get searchLoadMoreError;
+
+  /// No description provided for @searchPlaceMeta.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district} · {count} gönderi'**
+  String searchPlaceMeta(String district, int count);
+
+  /// No description provided for @placeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekan'**
+  String get placeTitle;
+
+  /// No description provided for @placePostCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gönderi'**
+  String placePostCount(int count);
+
+  /// No description provided for @placeLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'{district}, {province}'**
+  String placeLocation(String district, String province);
+
+  /// No description provided for @placeEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz gönderi yok'**
+  String get placeEmptyTitle;
+
+  /// No description provided for @placeEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mekanda paylaşılan gönderiler burada görünür.'**
+  String get placeEmptyBody;
+
+  /// No description provided for @placeMissingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekan bulunamadı'**
+  String get placeMissingTitle;
+
+  /// No description provided for @placeMissingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mekan kaldırılmış ya da başka bir ilçede olabilir.'**
+  String get placeMissingBody;
+
+  /// No description provided for @placeLoadError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekan yüklenemedi.'**
+  String get placeLoadError;
 }
 
 class _AppLocalizationsDelegate
