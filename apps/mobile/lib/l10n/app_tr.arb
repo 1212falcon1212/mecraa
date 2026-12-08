@@ -552,6 +552,21 @@
   },
   "connectionDisconnectConfirm": "Kaldır",
   "connectionCancel": "Vazgeç",
+  "connectionListTitle": "Network",
+  "connectionListEmptyTitle": "Henüz bağlantı yok",
+  "connectionListEmptyOwn": "Network isteklerin kabul edildikçe bağlantıların burada görünür.",
+  "connectionListEmptyOther": "Bu kişinin görebileceğin bir bağlantısı yok.",
+  "connectionListError": "Bağlantılar yüklenemedi.",
+  "connectionListRetry": "Tekrar dene",
+  "connectionListRemove": "Çıkar",
+  "connectionListRemoved": "{username} Network'ünden çıkarıldı.",
+  "@connectionListRemoved": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "profileMoreOptions": "Diğer seçenekler",
   "blockUser": "Engelle",
   "unblockUser": "Engeli kaldır",

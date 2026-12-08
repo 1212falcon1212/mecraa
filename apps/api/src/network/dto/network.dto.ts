@@ -1,9 +1,42 @@
-import { IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import type { UserSummaryDto } from '../../users/dto/user-summary.dto.js';
 
 export class ConnectionRequestDto {
   @IsUUID()
   userId: string;
+}
+
+export const CONNECTION_PAGE_DEFAULT = 30;
+export const CONNECTION_PAGE_MAX = 50;
+
+export class ConnectionListQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(CONNECTION_PAGE_MAX)
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  cursor?: string;
+}
+
+/** One page of somebody's connections, the newest connection first. */
+export class ConnectionPageDto {
+  items: UserSummaryDto[];
+  /** Null on the last page. */
+  nextCursor: string | null;
 }
 
 export const CONNECTION_STATES = [

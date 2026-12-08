@@ -8,7 +8,9 @@ export type NetworkErrorCode =
   | 'connection_not_found'
   | 'user_blocked'
   | 'block_self'
-  | 'block_not_found';
+  | 'block_not_found'
+  | 'network_hidden'
+  | 'network_input_invalid';
 
 export function networkError(
   status: number,

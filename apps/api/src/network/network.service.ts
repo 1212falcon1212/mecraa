@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import type { UserSummaryDto } from '../users/dto/user-summary.dto.js';
 import {
@@ -10,9 +11,11 @@ import {
 import { UsersService } from '../users/users.service.js';
 import { Block } from './block.entity.js';
 import { Connection } from './connection.entity.js';
-import type {
-  ConnectionStateDto,
-  IncomingRequestDto,
+import {
+  CONNECTION_PAGE_DEFAULT,
+  type ConnectionPageDto,
+  type ConnectionStateDto,
+  type IncomingRequestDto,
 } from './dto/network.dto.js';
 import { networkError } from './network.errors.js';
 
@@ -209,6 +212,86 @@ export class NetworkService {
     );
   }
 
+  /**
+   * The connections of `ownerId`, as `viewerId` may see them: one's own
+   * list, or the list of someone one is connected to. Nobody else is shown
+   * who a person is connected to. People on either side of a block with
+   * the viewer are left out.
+   */
+  async listOf(
+    viewerId: string,
+    ownerId: string,
+    limit: number = CONNECTION_PAGE_DEFAULT,
+    cursor?: string,
+  ): Promise<ConnectionPageDto> {
+    if (viewerId !== ownerId) {
+      const owner = await this.users.summaries([ownerId]);
+      if (!owner.has(ownerId) || (await this.hasBlocked(ownerId, viewerId))) {
+        throw networkError(404, 'user_not_found', 'User not found');
+      }
+      if (!(await this.areConnected(viewerId, ownerId))) {
+        throw networkError(
+          403,
+          'network_hidden',
+          'Only their connections see who someone is connected to',
+        );
+      }
+    }
+
+    const builder = this.connections
+      .createQueryBuilder('connection')
+      .select('connection.id', 'id')
+      .addSelect(SINCE, 'since')
+      .addSelect(
+        `CASE WHEN connection.requester_id = :ownerId
+              THEN connection.addressee_id
+              ELSE connection.requester_id END`,
+        'other_id',
+      )
+      .where(
+        `connection.status = 'accepted' AND
+         (connection.requester_id = :ownerId OR
+          connection.addressee_id = :ownerId)`,
+        { ownerId },
+      );
+    if (cursor !== undefined) {
+      const after = decodeCursor(cursor);
+      if (!after) {
+        throw networkError(
+          400,
+          'network_input_invalid',
+          'The cursor is not valid',
+        );
+      }
+      builder.andWhere(`(${SINCE}, connection.id) < (:createdAt, :id)`, after);
+    }
+    const hidden = await this.hiddenIds(viewerId);
+    if (hidden.length > 0) {
+      builder.andWhere(
+        `connection.requester_id NOT IN (:...hidden) AND
+         connection.addressee_id NOT IN (:...hidden)`,
+        { hidden },
+      );
+    }
+    const rows = await builder
+      .orderBy(SINCE, 'DESC')
+      .addOrderBy('connection.id', 'DESC')
+      .limit(limit + 1)
+      .getRawMany<{ id: string; since: Date; other_id: string }>();
+
+    const page = rows.slice(0, limit);
+    const last = page.at(-1);
+    const people = await this.users.summaries(page.map((row) => row.other_id));
+    return {
+      // Suspended accounts are absent from the summaries.
+      items: page.flatMap((row) => people.get(row.other_id) ?? []),
+      nextCursor:
+        rows.length > limit && last
+          ? encodeCursor({ createdAt: last.since, id: last.id })
+          : null,
+    };
+  }
+
   /** Ids of everyone `userId` has an accepted connection with. */
   async connectedIds(userId: string): Promise<string[]> {
     const rows = await this.connections.find({
@@ -318,6 +401,9 @@ export class NetworkService {
       .getOne();
   }
 }
+
+/** When a connection began: when the request was accepted. */
+const SINCE = 'COALESCE(connection.responded_at, connection.created_at)';
 
 const PAIR =
   '((requester_id = :a AND addressee_id = :b) OR ' +

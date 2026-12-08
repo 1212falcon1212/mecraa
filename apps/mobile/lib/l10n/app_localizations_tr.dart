@@ -1115,6 +1115,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String get connectionCancel => 'Vazgeç';
 
   @override
+  String get connectionListTitle => 'Network';
+
+  @override
+  String get connectionListEmptyTitle => 'Henüz bağlantı yok';
+
+  @override
+  String get connectionListEmptyOwn =>
+      'Network isteklerin kabul edildikçe bağlantıların burada görünür.';
+
+  @override
+  String get connectionListEmptyOther =>
+      'Bu kişinin görebileceğin bir bağlantısı yok.';
+
+  @override
+  String get connectionListError => 'Bağlantılar yüklenemedi.';
+
+  @override
+  String get connectionListRetry => 'Tekrar dene';
+
+  @override
+  String get connectionListRemove => 'Çıkar';
+
+  @override
+  String connectionListRemoved(String username) {
+    return '$username Network\'ünden çıkarıldı.';
+  }
+
+  @override
   String get profileMoreOptions => 'Diğer seçenekler';
 
   @override

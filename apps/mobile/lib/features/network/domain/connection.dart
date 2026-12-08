@@ -24,6 +24,26 @@ class NetworkUser {
   final String? avatarUrl;
 }
 
+/// One page of somebody's connections, the newest connection first.
+class ConnectionPage {
+  const ConnectionPage({required this.items, this.nextCursor});
+
+  factory ConnectionPage.fromJson(Map<String, dynamic> json) {
+    return ConnectionPage(
+      items: [
+        for (final item in json['items'] as List<dynamic>)
+          NetworkUser.fromJson(item as Map<String, dynamic>),
+      ],
+      nextCursor: json['nextCursor'] as String?,
+    );
+  }
+
+  final List<NetworkUser> items;
+
+  /// Null on the last page.
+  final String? nextCursor;
+}
+
 /// How the signed-in user and another user stand to each other.
 class ConnectionStanding {
   const ConnectionStanding(this.status, {this.requestId, this.blocked = false});

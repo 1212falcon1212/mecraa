@@ -186,7 +186,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 - [x] Şifreli giriş ve kayıt: telefon, kullanıcı adı ya da e-posta + şifreyle giriş; telefon SMS koduyla doğrulanan kayıt (ad, kullanıcı adı, e-posta, şifre); SMS koduyla şifre yenileme
   - E-posta doğrulaması mail sağlayıcısı gelince eklenir (`users.email_verified_at` hazır).
-- [ ] Profilde bağlantı listesi: Network sayısına basınca liste, kendi listende bağlantıyı çıkarma
+- [x] Profilde bağlantı listesi: Network sayısına basınca liste, kendi listende bağlantıyı çıkarma; listeyi yalnızca kişinin kendisi ve bağlantıları görür
 
 ### Faz 4 — Hikaye ve arama
 

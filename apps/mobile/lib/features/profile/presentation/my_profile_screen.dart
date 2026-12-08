@@ -138,6 +138,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                   null => null,
                 },
                 stats: profile.value?.stats,
+                onNetworkTap: () =>
+                    context.push(AppRoutes.connections(user.id)),
                 action: FilledButton(
                   onPressed: _editProfile,
                   child: Text(l10n.profileEdit),

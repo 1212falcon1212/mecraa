@@ -18,6 +18,7 @@ import '../../features/messaging/domain/conversation.dart';
 import '../../features/messaging/presentation/chat_screen.dart';
 import '../../features/messaging/presentation/inbox_screen.dart';
 import '../../features/messaging/presentation/requests_screen.dart';
+import '../../features/network/presentation/connections_screen.dart';
 import '../../features/posts/domain/post.dart';
 import '../../features/posts/presentation/create_post_screen.dart';
 import '../../features/posts/presentation/post_screen.dart';
@@ -52,6 +53,10 @@ abstract final class AppRoutes {
   /// Another user's profile.
   static String userProfile(String username) =>
       '/u/${Uri.encodeComponent(username)}';
+
+  /// The connections of the user with this id.
+  static String connections(String userId) =>
+      '/network/${Uri.encodeComponent(userId)}';
 
   /// Composer; pops with the created post.
   static const String postCreate = '/posts/new';
@@ -202,6 +207,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ? const MyProfileScreen()
               : UserProfileScreen(username: username);
         },
+      ),
+      GoRoute(
+        path: '/network/:userId',
+        builder: (context, state) =>
+            ConnectionsScreen(userId: state.pathParameters['userId']!),
       ),
       GoRoute(
         path: AppRoutes.postCreate,

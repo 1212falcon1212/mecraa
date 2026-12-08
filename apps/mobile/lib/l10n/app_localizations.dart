@@ -2056,6 +2056,54 @@ abstract class AppLocalizations {
   /// **'Vazgeç'**
   String get connectionCancel;
 
+  /// No description provided for @connectionListTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network'**
+  String get connectionListTitle;
+
+  /// No description provided for @connectionListEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bağlantı yok'**
+  String get connectionListEmptyTitle;
+
+  /// No description provided for @connectionListEmptyOwn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Network isteklerin kabul edildikçe bağlantıların burada görünür.'**
+  String get connectionListEmptyOwn;
+
+  /// No description provided for @connectionListEmptyOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişinin görebileceğin bir bağlantısı yok.'**
+  String get connectionListEmptyOther;
+
+  /// No description provided for @connectionListError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantılar yüklenemedi.'**
+  String get connectionListError;
+
+  /// No description provided for @connectionListRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get connectionListRetry;
+
+  /// No description provided for @connectionListRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar'**
+  String get connectionListRemove;
+
+  /// No description provided for @connectionListRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{username} Network\'ünden çıkarıldı.'**
+  String connectionListRemoved(String username);
+
   /// No description provided for @profileMoreOptions.
   ///
   /// In tr, this message translates to:

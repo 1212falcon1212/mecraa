@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/media/media_image.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/connection_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../messaging/presentation/message_action.dart';
 import '../../network/presentation/block_action.dart';
@@ -170,6 +173,9 @@ class _Profile extends ConsumerWidget {
       final url? => ref.watch(mediaImageResolverProvider)(url),
       null => null,
     };
+    final connected =
+        ref.watch(connectionStateProvider(profile.id)).value?.status ==
+        NetworkConnectionStatus.connected;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -183,6 +189,10 @@ class _Profile extends ConsumerWidget {
           name: profile.displayName ?? username,
           avatar: avatar,
           stats: profile.stats,
+          // Only their connections see who someone is connected to.
+          onNetworkTap: connected
+              ? () => context.push(AppRoutes.connections(profile.id))
+              : null,
           action: Row(
             spacing: AppSpacing.sm,
             children: [

@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { AccessTokenGuard } from '../auth/access-token.guard.js';
@@ -17,6 +18,8 @@ import type { PublicProfileDto } from '../users/dto/public-profile.dto.js';
 import type { UserSummaryDto } from '../users/dto/user-summary.dto.js';
 import { UsersService } from '../users/users.service.js';
 import {
+  ConnectionListQueryDto,
+  type ConnectionPageDto,
   ConnectionRequestDto,
   type ConnectionStateDto,
   type IncomingRequestDto,
@@ -43,6 +46,16 @@ export class NetworkController {
   @Get('connections')
   list(@CurrentAuth() auth: AuthContext): Promise<UserSummaryDto[]> {
     return this.network.list(auth.userId);
+  }
+
+  /** Someone's connections: one's own, or those of a connection. */
+  @Get('connections/of/:userId')
+  listOf(
+    @CurrentAuth() auth: AuthContext,
+    @Param('userId', userId()) owner: string,
+    @Query() query: ConnectionListQueryDto,
+  ): Promise<ConnectionPageDto> {
+    return this.network.listOf(auth.userId, owner, query.limit, query.cursor);
   }
 
   @Delete('connections/:userId')

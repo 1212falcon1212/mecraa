@@ -768,6 +768,28 @@ class FakeNetworkRepository implements NetworkRepository {
     ];
   }
 
+  /// Connections of other users, by their id; the signed-in user's own
+  /// are [people]. An id that is absent refuses, like a stranger's list.
+  final Map<String, List<NetworkUser>> othersPeople = {};
+
+  /// How many people [connectionsOf] returns at a time.
+  int pageSize = 30;
+  final List<({String userId, String? cursor})> listed = [];
+
+  @override
+  Future<ConnectionPage> connectionsOf(String userId, {String? cursor}) async {
+    listed.add((userId: userId, cursor: cursor));
+    if (error case final error?) throw error;
+    final all = userId == testUser.id ? people : othersPeople[userId];
+    if (all == null) throw const NetworkFailure(offline: false);
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final end = start + pageSize;
+    return ConnectionPage(
+      items: all.skip(start).take(pageSize).toList(),
+      nextCursor: end < all.length ? '$end' : null,
+    );
+  }
+
   @override
   Future<void> disconnect(String userId) async {
     disconnected.add(userId);

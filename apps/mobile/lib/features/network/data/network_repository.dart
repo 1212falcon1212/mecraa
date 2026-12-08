@@ -63,6 +63,17 @@ class NetworkRepository {
     ];
   });
 
+  /// The connections of [userId]: the signed-in user's own, or those of
+  /// someone they are connected to. Anyone else's list is refused.
+  Future<ConnectionPage> connectionsOf(String userId, {String? cursor}) =>
+      _guard(() async {
+        final response = await _dio.get<Map<String, dynamic>>(
+          '/network/connections/of/${_id(userId)}',
+          queryParameters: {'cursor': ?cursor},
+        );
+        return ConnectionPage.fromJson(response.data!);
+      });
+
   Future<List<NetworkUser>> connections() => _guard(() async {
     final response = await _dio.get<List<dynamic>>('/network/connections');
     return [

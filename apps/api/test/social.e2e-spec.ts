@@ -342,6 +342,129 @@ describe('Network, feed and engagement (e2e)', () => {
     });
   });
 
+  describe('connection lists', () => {
+    const listOf = (who: Account, owner: Account, query = '') =>
+      get(who, `/network/connections/of/${owner.userId}${query}`);
+    const names = (body: unknown) =>
+      (body as { items: { username: string }[] }).items.map(
+        (person) => person.username,
+      );
+
+    it('require a session', async () => {
+      await http()
+        .get(`/network/connections/of/${crypto.randomUUID()}`)
+        .expect(401);
+    });
+
+    it('show one’s own connections, the newest first, in pages', async () => {
+      const [me, first, second, third] = await Promise.all([
+        account(),
+        account(),
+        account(),
+        account(),
+      ]);
+      await connect(me, first);
+      await connect(second, me);
+      await connect(me, third);
+      // A request that was not accepted is not a connection.
+      const pending = await account();
+      await post(pending, '/network/requests', { userId: me.userId });
+
+      const all = await listOf(me, me).expect(200);
+      expect(names(all.body)).toEqual([
+        third.username,
+        second.username,
+        first.username,
+      ]);
+      expect(all.body.nextCursor).toBeNull();
+      expect(all.body.items[0]).toEqual({
+        id: third.userId,
+        username: third.username,
+        displayName: 'E2E User',
+        avatarUrl: null,
+      });
+
+      const one = await listOf(me, me, '?limit=2').expect(200);
+      expect(names(one.body)).toEqual([third.username, second.username]);
+      const two = await listOf(
+        me,
+        me,
+        `?limit=2&cursor=${one.body.nextCursor as string}`,
+      ).expect(200);
+      expect(names(two.body)).toEqual([first.username]);
+      expect(two.body.nextCursor).toBeNull();
+
+      await listOf(me, me, '?cursor=nonsense').expect(400);
+      await listOf(me, me, '?limit=0').expect(400);
+    });
+
+    it('are shown to connections and to nobody else', async () => {
+      const [owner, friend, stranger] = await Promise.all([
+        account(),
+        account(),
+        account(),
+      ]);
+      await connect(owner, friend);
+
+      const seen = await listOf(friend, owner).expect(200);
+      expect(names(seen.body)).toEqual([friend.username]);
+
+      const refused = await listOf(stranger, owner).expect(403);
+      expect(refused.body.code).toBe('network_hidden');
+
+      // An open request is not enough.
+      await post(stranger, '/network/requests', {
+        userId: owner.userId,
+      }).expect(200);
+      await listOf(stranger, owner).expect(403);
+
+      const missing = await get(
+        stranger,
+        `/network/connections/of/${crypto.randomUUID()}`,
+      ).expect(404);
+      expect(missing.body.code).toBe('user_not_found');
+    });
+
+    it('close again when the connection ends', async () => {
+      const [owner, friend] = await Promise.all([account(), account()]);
+      await connect(owner, friend);
+      await listOf(friend, owner).expect(200);
+
+      await del(owner, `/network/connections/${friend.userId}`).expect(204);
+
+      await listOf(friend, owner).expect(403);
+      expect(names((await listOf(owner, owner).expect(200)).body)).toEqual([]);
+      expect((await stats(owner)).networkCount).toBe(0);
+    });
+
+    it('leave out people on either side of a block with the viewer', async () => {
+      const [owner, viewer, blockedByViewer, blockedViewer] = await Promise.all(
+        [account(), account(), account(), account()],
+      );
+      await connect(owner, viewer);
+      await connect(owner, blockedByViewer);
+      await connect(owner, blockedViewer);
+      await put(viewer, `/network/blocks/${blockedByViewer.userId}`).expect(
+        204,
+      );
+      await put(blockedViewer, `/network/blocks/${viewer.userId}`).expect(204);
+
+      expect(names((await listOf(viewer, owner).expect(200)).body)).toEqual([
+        viewer.username,
+      ]);
+      // The owner still sees everyone.
+      expect(
+        names((await listOf(owner, owner).expect(200)).body).sort(),
+      ).toEqual(
+        [
+          viewer.username,
+          blockedByViewer.username,
+          blockedViewer.username,
+        ].sort(),
+      );
+    });
+  });
+
   describe('feeds and visibility', () => {
     it('Kent Duvarı shows two people in a district each other’s public posts', async () => {
       const [a, b, far] = await Promise.all([

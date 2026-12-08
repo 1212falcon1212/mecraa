@@ -56,6 +56,7 @@ class ProfileHero extends StatelessWidget {
     required this.stats,
     this.avatar,
     this.action,
+    this.onNetworkTap,
   });
 
   /// Used for the initial shown when there is no [avatar].
@@ -65,6 +66,9 @@ class ProfileHero extends StatelessWidget {
   /// Null while the profile is loading.
   final ProfileStats? stats;
   final Widget? action;
+
+  /// Opens the list of connections; null when the viewer may not see it.
+  final VoidCallback? onNetworkTap;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +118,7 @@ class ProfileHero extends StatelessWidget {
                       ProfileStat(
                         value: stats?.networkCount,
                         label: l10n.profileStatNetwork,
+                        onTap: onNetworkTap,
                       ),
                     ],
                   ),
@@ -134,12 +139,16 @@ class ProfileStat extends StatelessWidget {
     required this.value,
     required this.label,
     this.valueColor,
+    this.onTap,
   });
 
   /// Null while loading.
   final int? value;
   final String label;
   final Color? valueColor;
+
+  /// Makes the counter a button, for one that opens a list.
+  final VoidCallback? onTap;
 
   static const String _placeholder = '–';
 
@@ -152,25 +161,31 @@ class ProfileStat extends StatelessWidget {
     return Expanded(
       child: Semantics(
         label: '$label: $text',
+        button: onTap != null,
+        onTap: onTap,
         child: ExcludeSemantics(
-          child: Column(
-            children: [
-              Text(
-                text,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: valueColor,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppSpacing.sm),
+            child: Column(
+              children: [
+                Text(
+                  text,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: valueColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
