@@ -81,6 +81,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               initialUsername: user?.username ?? '',
               initialDisplayName: user?.displayName ?? '',
               initialBio: user?.bio ?? '',
+              initialEmail: user?.email ?? '',
               onDirtyChanged: (dirty) => setState(() => _dirty = dirty),
               onSaved: _onSaved,
             ),

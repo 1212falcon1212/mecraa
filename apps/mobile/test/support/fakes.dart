@@ -49,6 +49,8 @@ const testUser = AuthUser(
   id: 'user-1',
   phone: '+905321234567',
   accountType: 'individual',
+  email: 'sahin@example.com',
+  hasPassword: true,
   username: 'sahin.k',
   displayName: 'Şahin Kaya',
   bio: 'Kadıköy sokaklarında.',
@@ -114,16 +116,62 @@ class FakeAuthRepository implements AuthRepository {
   Future<OtpChallenge> Function(String phone)? onRequestOtp;
   Future<StoredSession> Function(String phone, String code)? onVerifyOtp;
   Future<void> Function()? onLogout;
+  Future<StoredSession> Function(String identifier, String password)? onLogin;
+  Future<StoredSession> Function(String phone, String code, String password)?
+  onResetPassword;
+
+  /// Thrown by the next [setPassword] calls when set.
+  Object? setPasswordError;
 
   final List<String> requestedPhones = [];
+  final List<OtpPurpose> requestedPurposes = [];
   final List<String> verifiedCodes = [];
+  final List<({String identifier, String password})> logins = [];
+  final List<({String phone, String code, String password})> resets = [];
+  final List<String> passwordsSet = [];
   int logoutCalls = 0;
 
   @override
-  Future<OtpChallenge> requestOtp(String phone) {
+  Future<OtpChallenge> requestOtp(
+    String phone, {
+    OtpPurpose purpose = OtpPurpose.register,
+  }) async {
     requestedPhones.add(phone);
-    return onRequestOtp?.call(phone) ??
-        Future.value(OtpChallenge(phone: phone, resendInSeconds: 60));
+    requestedPurposes.add(purpose);
+    final challenge =
+        await (onRequestOtp?.call(phone) ??
+            Future.value(OtpChallenge(phone: phone, resendInSeconds: 60)));
+    return OtpChallenge(
+      phone: challenge.phone,
+      resendInSeconds: challenge.resendInSeconds,
+      purpose: purpose,
+    );
+  }
+
+  @override
+  Future<StoredSession> login({
+    required String identifier,
+    required String password,
+  }) {
+    logins.add((identifier: identifier, password: password));
+    return onLogin?.call(identifier, password) ?? Future.value(testSession);
+  }
+
+  @override
+  Future<StoredSession> resetPassword({
+    required String phone,
+    required String code,
+    required String password,
+  }) {
+    resets.add((phone: phone, code: code, password: password));
+    return onResetPassword?.call(phone, code, password) ??
+        Future.value(testSession);
+  }
+
+  @override
+  Future<void> setPassword(String password) async {
+    if (setPasswordError case final error?) throw error;
+    passwordsSet.add(password);
   }
 
   @override
@@ -250,6 +298,12 @@ class FakeProfileRepository implements ProfileRepository {
   final List<({String? username, String? displayName, String? bio})> updates =
       [];
 
+  /// The e-mail address of each [update] call; null when it was not sent.
+  final List<String?> emailUpdates = [];
+
+  /// Thrown by an [update] that sends this address.
+  String? takenEmail;
+
   @override
   Future<MyProfile> fetchMine() {
     fetchCalls++;
@@ -273,15 +327,22 @@ class FakeProfileRepository implements ProfileRepository {
     String? username,
     String? displayName,
     String? bio,
+    String? email,
   }) async {
     updates.add((username: username, displayName: displayName, bio: bio));
+    emailUpdates.add(email);
     if (updateError case final error?) throw error;
+    if (email != null && email == takenEmail) {
+      throw const ProfileFailure(ProfileFailureCode.emailTaken);
+    }
     final user = store.session!.user;
     return MyProfile(
       user: AuthUser(
         id: user.id,
         phone: user.phone,
         accountType: user.accountType,
+        email: email ?? user.email,
+        hasPassword: user.hasPassword,
         username: username ?? user.username,
         displayName: displayName ?? user.displayName,
         bio: bio == null ? user.bio : (bio.isEmpty ? null : bio),
@@ -313,6 +374,8 @@ class FakeProfileRepository implements ProfileRepository {
         id: user.id,
         phone: user.phone,
         accountType: user.accountType,
+        email: user.email,
+        hasPassword: user.hasPassword,
         username: user.username,
         displayName: user.displayName,
         bio: user.bio,

@@ -40,6 +40,31 @@ export class User {
   @Column({ type: 'varchar', length: 30, nullable: true, unique: true })
   username: string | null;
 
+  /** Lower case, unique. Null until registration is completed. */
+  @Column({ type: 'varchar', length: 254, nullable: true })
+  email: string | null;
+
+  /** Never set yet: e-mail verification comes with a mail provider. */
+  @Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })
+  emailVerifiedAt: Date | null;
+
+  /** Null until the user has chosen a password. Never leaves the API. */
+  @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  passwordHash: string | null;
+
+  /** Wrong passwords in a row since the last successful sign-in. */
+  @Column({ name: 'failed_logins', type: 'integer', default: 0 })
+  failedLogins: number;
+
+  /** Sign-in with a password is refused until then. */
+  @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
+  lockedUntil: Date | null;
+
   @Column({ name: 'display_name', type: 'varchar', length: 50, nullable: true })
   displayName: string | null;
 

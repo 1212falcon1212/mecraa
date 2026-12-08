@@ -8,6 +8,18 @@ enum AuthFailureCode {
   rateLimited,
   smsUnavailable,
   accountSuspended,
+
+  /// Wrong password, or nobody signs in by that name.
+  invalidCredentials,
+
+  /// Too many wrong passwords; see [AuthFailure.retryAfterSeconds].
+  loginLocked,
+
+  /// The phone number already has an account with a password.
+  phoneRegistered,
+
+  /// No account uses the phone number.
+  accountNotFound,
   network,
   unknown,
 }
@@ -36,6 +48,10 @@ class AuthFailure implements Exception {
       'otp_rate_limited' => AuthFailureCode.rateLimited,
       'sms_unavailable' => AuthFailureCode.smsUnavailable,
       'account_suspended' => AuthFailureCode.accountSuspended,
+      'invalid_credentials' => AuthFailureCode.invalidCredentials,
+      'login_locked' => AuthFailureCode.loginLocked,
+      'phone_registered' => AuthFailureCode.phoneRegistered,
+      'account_not_found' => AuthFailureCode.accountNotFound,
       _ => AuthFailureCode.unknown,
     };
     return AuthFailure(

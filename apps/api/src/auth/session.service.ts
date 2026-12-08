@@ -117,6 +117,18 @@ export class SessionService {
     );
   }
 
+  /** Ends every session of the user, except `keepDeviceId` if given. */
+  async revokeAll(userId: string, keepDeviceId?: string): Promise<void> {
+    await this.devices.update(
+      {
+        userId,
+        revokedAt: IsNull(),
+        ...(keepDeviceId ? { id: Not(keepDeviceId) } : {}),
+      },
+      { revokedAt: new Date(), pushToken: null },
+    );
+  }
+
   /**
    * Remembers where pushes for this session go; null forgets it. A token
    * names one installation of the app, so any other session that held it

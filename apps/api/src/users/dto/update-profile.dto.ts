@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+  IsEmail,
   IsOptional,
   IsString,
   Length,
@@ -10,6 +11,7 @@ import { normalizeUsername, USERNAME_PATTERN } from '../username.js';
 
 export const DISPLAY_NAME_MAX_LENGTH = 50;
 export const BIO_MAX_LENGTH = 150;
+export const EMAIL_MAX_LENGTH = 254;
 
 const trimmed = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
@@ -23,6 +25,16 @@ export class UpdateProfileDto {
   )
   @Matches(USERNAME_PATTERN)
   username?: string;
+
+  /** Stored in lower case. Unique. */
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  @MaxLength(EMAIL_MAX_LENGTH)
+  @IsEmail()
+  email?: string;
 
   /** Runs of whitespace collapse to one space. */
   @IsOptional()

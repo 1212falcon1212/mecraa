@@ -11,6 +11,7 @@ import type { UpdateProfileDto } from './dto/update-profile.dto.js';
 import type { UsernameAvailabilityDto } from './dto/username-availability.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import type { UserSummaryDto } from './dto/user-summary.dto.js';
+import { normalizeTurkishMobile } from '../auth/phone.js';
 import { User } from './user.entity.js';
 import {
   isReservedUsername,
@@ -20,6 +21,7 @@ import {
 import { profileError } from './users.errors.js';
 
 const UNIQUE_VIOLATION = '23505';
+const EMAIL_CONSTRAINT = 'uq_users_email';
 
 @Injectable()
 export class UsersService {
@@ -68,7 +70,12 @@ export class UsersService {
    * database constraint settles two users asking for the same name at once.
    */
   async updateProfile(userId: string, dto: UpdateProfileDto): Promise<User> {
-    const changes: Partial<Pick<User, 'username' | 'displayName' | 'bio'>> = {};
+    const changes: Partial<
+      Pick<User, 'username' | 'displayName' | 'bio' | 'email'>
+    > = {};
+    if (dto.email !== undefined) {
+      changes.email = dto.email;
+    }
     if (dto.username !== undefined) {
       if (isReservedUsername(dto.username)) {
         throw profileError(
@@ -91,7 +98,9 @@ export class UsersService {
         await this.users.update({ id: userId }, changes);
       } catch (error) {
         if (isUniqueViolation(error)) {
-          throw profileError(409, 'username_taken', 'Username is taken');
+          throw violatedConstraint(error) === EMAIL_CONSTRAINT
+            ? profileError(409, 'email_taken', 'E-mail address is in use')
+            : profileError(409, 'username_taken', 'Username is taken');
         }
         throw error;
       }
@@ -302,6 +311,62 @@ export class UsersService {
   }
 
   /**
+   * The account a sign-in names by phone number, e-mail address or
+   * username. A run of digits can be a phone number or a username, so the
+   * phone number is tried first.
+   */
+  async findByIdentifier(identifier: string): Promise<User | null> {
+    const phone = normalizeTurkishMobile(identifier);
+    const byPhone = phone === null ? null : await this.findByPhone(phone);
+    if (byPhone) {
+      return byPhone;
+    }
+    const lowered = normalizeUsername(identifier);
+    if (lowered.includes('@')) {
+      return this.users.findOneBy({ email: lowered });
+    }
+    return isValidUsername(lowered)
+      ? this.users.findOneBy({ username: lowered })
+      : null;
+  }
+
+  /** Stores a new password hash and forgets the wrong attempts before it. */
+  async setPasswordHash(userId: string, passwordHash: string): Promise<void> {
+    await this.users.update(
+      { id: userId },
+      { passwordHash, failedLogins: 0, lockedUntil: null },
+    );
+  }
+
+  /**
+   * Counts a wrong password. The attempt that reaches `maxAttempts` locks
+   * password sign-in for `lockSeconds` and starts the count again.
+   */
+  async recordFailedLogin(
+    userId: string,
+    maxAttempts: number,
+    lockSeconds: number,
+  ): Promise<void> {
+    await this.users.query(
+      `UPDATE users
+          SET failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0
+                                   ELSE failed_logins + 1 END,
+              locked_until = CASE WHEN failed_logins + 1 >= $2
+                                  THEN now() + make_interval(secs => $3)
+                                  ELSE locked_until END
+        WHERE id = $1`,
+      [userId, maxAttempts, lockSeconds],
+    );
+  }
+
+  async clearFailedLogins(userId: string): Promise<void> {
+    await this.users.update(
+      { id: userId },
+      { failedLogins: 0, lockedUntil: null },
+    );
+  }
+
+  /**
    * Returns the account for a verified phone number, creating it on first
    * sign-in. Phone numbers are unique, so a concurrent first sign-in from
    * another device resolves to the same account.
@@ -325,6 +390,13 @@ export class UsersService {
       throw error;
     }
   }
+}
+
+function violatedConstraint(error: unknown): string | undefined {
+  return (
+    (error as QueryFailedError).driverError as
+      { constraint?: string } | undefined
+  )?.constraint;
 }
 
 function isUniqueViolation(error: unknown): boolean {

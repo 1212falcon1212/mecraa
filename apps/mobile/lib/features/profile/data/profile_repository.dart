@@ -40,11 +40,17 @@ class ProfileRepository {
     String? username,
     String? displayName,
     String? bio,
+    String? email,
   }) async {
     try {
       final response = await _dio.patch<Map<String, dynamic>>(
         '/users/me',
-        data: {'username': ?username, 'displayName': ?displayName, 'bio': ?bio},
+        data: {
+          'username': ?username,
+          'displayName': ?displayName,
+          'bio': ?bio,
+          'email': ?email,
+        },
       );
       return MyProfile.fromJson(response.data!);
     } on DioException catch (error) {

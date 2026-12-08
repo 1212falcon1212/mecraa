@@ -1,4 +1,6 @@
 import { HttpException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { EnvironmentVariables } from '../config/env.validation.js';
 import type { User } from '../users/user.entity.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
@@ -14,6 +16,11 @@ function user(overrides: Partial<User> = {}): User {
     accountType: 'individual',
     status: 'active',
     username: null,
+    email: null,
+    emailVerifiedAt: null,
+    passwordHash: null,
+    failedLogins: 0,
+    lockedUntil: null,
     displayName: null,
     bio: null,
     districtId: null,
@@ -30,6 +37,8 @@ describe('AuthService.verifyOtp', () => {
   const findOrCreateByPhone = vi.fn();
   const toResponse = vi.fn();
   const start = vi.fn();
+  const findByPhone = vi.fn();
+  const findById = vi.fn();
   let service: AuthService;
 
   beforeEach(() => {
@@ -42,8 +51,16 @@ describe('AuthService.verifyOtp', () => {
     service = new AuthService(
       { verify } as unknown as OtpService,
       { start } as unknown as SessionService,
-      { findOrCreateByPhone, toResponse } as unknown as UsersService,
+      {
+        findOrCreateByPhone,
+        findByPhone,
+        findById,
+        toResponse,
+      } as unknown as UsersService,
+      { get: vi.fn() } as unknown as ConfigService<EnvironmentVariables, true>,
     );
+    findByPhone.mockResolvedValue(null);
+    findById.mockResolvedValue(null);
     toResponse.mockImplementation((u: User) =>
       Promise.resolve({
         id: u.id,
@@ -105,6 +122,18 @@ describe('AuthService.verifyOtp', () => {
 
     expect(failure).toBeInstanceOf(HttpException);
     expect((failure as HttpException).getStatus()).toBe(403);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('does not sign in to an account that has a password, nor spend the code', async () => {
+    findByPhone.mockResolvedValue(user({ passwordHash: 'scrypt$...' }));
+
+    const failure = await service
+      .verifyOtp({ phone: PHONE, code: '123456' })
+      .catch((error: unknown) => error);
+
+    expect((failure as HttpException).getStatus()).toBe(409);
+    expect(verify).not.toHaveBeenCalled();
     expect(start).not.toHaveBeenCalled();
   });
 });

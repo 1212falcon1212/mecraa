@@ -17,6 +17,8 @@ import type {
   SessionDto,
   TokensDto,
 } from './dto/auth-responses.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { ResetPasswordDto, SetPasswordDto } from './dto/password.dto.js';
 import { PushTokenDto } from './dto/push-token.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { RequestOtpDto } from './dto/request-otp.dto.js';
@@ -33,13 +35,36 @@ export class AuthController {
   @Post('otp/request')
   @HttpCode(HttpStatus.OK)
   requestOtp(@Body() dto: RequestOtpDto): Promise<OtpRequestedDto> {
-    return this.authService.requestOtp(dto.phone);
+    return this.authService.requestOtp(dto.phone, dto.purpose);
   }
 
   @Post('otp/verify')
   @HttpCode(HttpStatus.OK)
   verifyOtp(@Body() dto: VerifyOtpDto): Promise<SessionDto> {
     return this.authService.verifyOtp(dto);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  login(@Body() dto: LoginDto): Promise<SessionDto> {
+    return this.authService.login(dto);
+  }
+
+  /** A forgotten password: the phone number's code stands in for it. */
+  @Post('password/reset')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(@Body() dto: ResetPasswordDto): Promise<SessionDto> {
+    return this.authService.resetPassword(dto);
+  }
+
+  @Put('password')
+  @UseGuards(AccessTokenGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  setPassword(
+    @CurrentAuth() auth: AuthContext,
+    @Body() dto: SetPasswordDto,
+  ): Promise<void> {
+    return this.authService.setPassword(auth.userId, auth.deviceId, dto);
   }
 
   @Post('refresh')

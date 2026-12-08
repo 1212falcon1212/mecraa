@@ -99,4 +99,15 @@ abstract final class UsernameRules {
 abstract final class ProfileLimits {
   static const int displayNameMaxLength = 50;
   static const int bioMaxLength = 150;
+  static const int emailMaxLength = 254;
+}
+
+/// Catches obvious mistakes; the API decides what an address is.
+abstract final class EmailRules {
+  static final RegExp _pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  static String normalize(String input) => input.trim().toLowerCase();
+
+  static bool isValid(String email) =>
+      email.length <= ProfileLimits.emailMaxLength && _pattern.hasMatch(email);
 }

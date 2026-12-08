@@ -105,8 +105,47 @@
   "gallerySampleNotifications": "Bildirimler",
   "gallerySampleSearch": "Ara",
   "gallerySampleCreate": "Oluştur",
-  "authPhoneTitle": "Telefon numaranla devam et",
-  "authPhoneBody": "Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz. Hesabın yoksa otomatik oluşturulur.",
+  "authLoginTitle": "Mecraa'ya giriş yap",
+  "authLoginBody": "Telefon numaran, kullanıcı adın ya da e-posta adresinle giriş yap.",
+  "authIdentifierLabel": "Telefon, kullanıcı adı ya da e-posta",
+  "authIdentifierRequired": "Telefon numaranı, kullanıcı adını ya da e-posta adresini gir.",
+  "authPasswordLabel": "Şifre",
+  "authPasswordRequired": "Şifreni gir.",
+  "authPasswordHelper": "En az 8 karakter.",
+  "authPasswordTooShort": "Şifre en az 8 karakter olmalı.",
+  "authShowPassword": "Şifreyi göster",
+  "authHidePassword": "Şifreyi gizle",
+  "authLoginSubmit": "Giriş yap",
+  "authForgotPassword": "Şifremi unuttum",
+  "authNoAccount": "Hesabın yok mu?",
+  "authSignUp": "Kaydol",
+  "authHaveAccount": "Zaten hesabın var mı?",
+  "authPhoneTitle": "Hesap oluştur",
+  "authPhoneBody": "Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz.",
+  "authResetTitle": "Şifreni yenile",
+  "authResetBody": "Hesabının telefon numarasını gir. SMS ile 6 haneli bir kod göndereceğiz.",
+  "authResetCodeTitle": "Yeni şifreni belirle",
+  "authResetCodeBody": "{phone} numarasına gönderdiğimiz kodu gir ve yeni şifreni yaz.",
+  "@authResetCodeBody": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "authNewPasswordLabel": "Yeni şifre",
+  "authResetSubmit": "Şifreyi yenile",
+  "authErrorCredentials": "Bilgiler hatalı. Kontrol edip tekrar dene.",
+  "authErrorLocked": "Çok fazla hatalı deneme yapıldı. {minutes} dakika sonra tekrar dene.",
+  "@authErrorLocked": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "authErrorPhoneRegistered": "Bu numarayla bir hesap var. Giriş yap ya da şifreni yenile.",
+  "authErrorAccountNotFound": "Bu numarayla kayıtlı bir hesap yok.",
   "authPhoneLabel": "Telefon numarası",
   "authPhoneHint": "5XX XXX XX XX",
   "authPhoneInvalid": "Geçerli bir cep telefonu numarası gir.",
@@ -223,7 +262,10 @@
   },
   "pickerLoadError": "Liste yüklenemedi.",
   "profileSetupTitle": "Profilini oluştur",
-  "profileSetupBody": "Seni Mecraa'da tanıtacak bir kullanıcı adı ve ad seç. İkisini de sonradan değiştirebilirsin.",
+  "profileSetupBody": "Kullanıcı adını, adını, e-posta adresini ve şifreni belirle. Hepsini sonradan değiştirebilirsin.",
+  "profileEmailLabel": "E-posta",
+  "profileEmailInvalid": "Geçerli bir e-posta adresi gir.",
+  "profileEmailTaken": "Bu e-posta adresi kullanılıyor.",
   "profileSetupSubmit": "Devam et",
   "profileUsernameLabel": "Kullanıcı adı",
   "profileUsernameHelper": "3–30 karakter: küçük harf, rakam, nokta ve alt çizgi.",

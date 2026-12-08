@@ -319,6 +319,8 @@ describe('Profile (e2e)', () => {
         'bio',
         'displayName',
         'district',
+        'email',
+        'hasPassword',
         'id',
         'phone',
         'stats',

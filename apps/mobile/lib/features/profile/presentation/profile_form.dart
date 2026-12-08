@@ -6,7 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/domain/auth_failure.dart';
+import '../../auth/domain/auth_models.dart';
+import '../../auth/presentation/auth_messages.dart';
 import '../../auth/presentation/auth_scaffold.dart';
+import '../../auth/presentation/password_field.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../data/profile_repository.dart';
 import '../domain/profile.dart';
@@ -14,8 +19,8 @@ import '../domain/profile_failure.dart';
 import 'profile_messages.dart';
 import 'widgets/avatar_editor.dart';
 
-/// The three profile fields with validation, a live username check and the
-/// save button. Used both when the profile is first set up and when it is
+/// The profile fields with validation, a live username check and the save
+/// button. While the account has no password yet, one is asked for too. Used both when the profile is first set up and when it is
 /// edited later.
 class ProfileForm extends ConsumerStatefulWidget {
   const ProfileForm({
@@ -24,6 +29,8 @@ class ProfileForm extends ConsumerStatefulWidget {
     this.initialUsername = '',
     this.initialDisplayName = '',
     this.initialBio = '',
+    this.initialEmail = '',
+    this.askPassword = false,
     this.onSaved,
     this.onDirtyChanged,
   });
@@ -32,6 +39,10 @@ class ProfileForm extends ConsumerStatefulWidget {
   final String initialUsername;
   final String initialDisplayName;
   final String initialBio;
+  final String initialEmail;
+
+  /// Registration is being completed: the form also sets the password.
+  final bool askPassword;
 
   /// Called after the profile was saved and the session updated.
   final VoidCallback? onSaved;
@@ -52,6 +63,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     text: widget.initialDisplayName,
   );
   late final _bio = TextEditingController(text: widget.initialBio);
+  late final _email = TextEditingController(text: widget.initialEmail);
+  final _password = TextEditingController();
 
   Timer? _debounce;
   int _checkGeneration = 0;
@@ -62,6 +75,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   bool _dirty = false;
   String? _usernameError;
   String? _displayNameError;
+  String? _emailError;
+  String? _passwordError;
   String? _formError;
 
   @override
@@ -70,6 +85,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     _username.dispose();
     _displayName.dispose();
     _bio.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -77,12 +94,14 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   String get _trimmedDisplayName =>
       _displayName.text.trim().replaceAll(RegExp(r'\s+'), ' ');
   String get _trimmedBio => _bio.text.trim();
+  String get _normalizedEmail => EmailRules.normalize(_email.text);
 
   void _updateDirty() {
     final dirty =
         _normalizedUsername != widget.initialUsername ||
         _trimmedDisplayName != widget.initialDisplayName ||
-        _trimmedBio != widget.initialBio;
+        _trimmedBio != widget.initialBio ||
+        _normalizedEmail != widget.initialEmail;
     if (dirty != _dirty) {
       _dirty = dirty;
       widget.onDirtyChanged?.call(dirty);
@@ -132,9 +151,14 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   }
 
   void _onOtherChanged(String _) {
-    if (_displayNameError != null || _formError != null) {
+    if (_displayNameError != null ||
+        _emailError != null ||
+        _passwordError != null ||
+        _formError != null) {
       setState(() {
         _displayNameError = null;
+        _emailError = null;
+        _passwordError = null;
         _formError = null;
       });
     } else {
@@ -158,10 +182,24 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     final displayNameError = displayName.isEmpty
         ? l10n.profileDisplayNameRequired
         : null;
-    if (usernameError != null || displayNameError != null) {
+    final email = _normalizedEmail;
+    final emailError = EmailRules.isValid(email)
+        ? null
+        : l10n.profileEmailInvalid;
+    final password = _password.text;
+    final passwordError =
+        widget.askPassword && password.length < PasswordRules.minLength
+        ? l10n.authPasswordTooShort
+        : null;
+    if (usernameError != null ||
+        displayNameError != null ||
+        emailError != null ||
+        passwordError != null) {
       setState(() {
         _usernameError = usernameError;
         _displayNameError = displayNameError;
+        _emailError = emailError;
+        _passwordError = passwordError;
       });
       return;
     }
@@ -180,10 +218,22 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             username: username == widget.initialUsername ? null : username,
             displayName: displayName,
             bio: _trimmedBio,
+            email: email == widget.initialEmail ? null : email,
           );
-      await ref
-          .read(sessionControllerProvider.notifier)
-          .setProfile(profile.user);
+      var user = profile.user;
+      if (widget.askPassword) {
+        try {
+          await ref.read(authRepositoryProvider).setPassword(password);
+          user = user.withPassword();
+        } on AuthFailure catch (failure) {
+          // The profile is saved; keep it and ask for the password again.
+          await ref.read(sessionControllerProvider.notifier).setProfile(user);
+          if (!mounted) return;
+          setState(() => _formError = authFailureMessage(l10n, failure));
+          return;
+        }
+      }
+      await ref.read(sessionControllerProvider.notifier).setProfile(user);
       if (!mounted) return;
       widget.onSaved?.call();
     } on ProfileFailure catch (failure) {
@@ -197,6 +247,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           case ProfileFailureCode.usernameReserved:
             _usernameStatus = UsernameStatus.reserved;
             _usernameError = message;
+          case ProfileFailureCode.emailTaken:
+            _emailError = message;
           case ProfileFailureCode.photoTooLarge:
           case ProfileFailureCode.photoUnsupported:
           case ProfileFailureCode.userNotFound:
@@ -286,6 +338,37 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           ),
           onChanged: _onOtherChanged,
         ),
+        const SizedBox(height: AppSpacing.lg),
+        TextField(
+          controller: _email,
+          enabled: !_busy,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.none,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          maxLength: ProfileLimits.emailMaxLength,
+          autofillHints: const [AutofillHints.email],
+          inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+          decoration: InputDecoration(
+            labelText: l10n.profileEmailLabel,
+            errorText: _emailError,
+            counterText: '',
+          ),
+          onChanged: _onOtherChanged,
+        ),
+        if (widget.askPassword) ...[
+          const SizedBox(height: AppSpacing.lg),
+          PasswordField(
+            controller: _password,
+            label: l10n.authPasswordLabel,
+            enabled: !_busy,
+            isNew: true,
+            errorText: _passwordError,
+            textInputAction: TextInputAction.next,
+            onChanged: _onOtherChanged,
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: _bio,

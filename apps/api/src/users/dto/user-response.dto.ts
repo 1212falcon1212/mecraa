@@ -12,6 +12,10 @@ export class UserStatsDto {
 export class UserResponseDto {
   id: string;
   phone: string;
+  /** Null until registration is completed. */
+  email: string | null;
+  /** False until the user has chosen a password. */
+  hasPassword: boolean;
   accountType: AccountType;
   /** Null until the user has set up their profile. */
   username: string | null;
@@ -31,6 +35,8 @@ export class UserResponseDto {
     const dto = new UserResponseDto();
     dto.id = user.id;
     dto.phone = user.phone;
+    dto.email = user.email;
+    dto.hasPassword = user.passwordHash !== null;
     dto.accountType = user.accountType;
     dto.username = user.username;
     dto.displayName = user.displayName;

@@ -10,6 +10,7 @@ import 'package:mecraa/core/theme/app_theme.dart';
 import 'package:mecraa/core/widgets/card_avatar.dart';
 import 'package:mecraa/features/auth/data/auth_repository.dart';
 import 'package:mecraa/features/auth/data/session_store.dart';
+import 'package:mecraa/features/auth/domain/auth_failure.dart';
 import 'package:mecraa/features/auth/domain/auth_models.dart';
 import 'package:mecraa/features/feed/presentation/home_screen.dart';
 import 'package:mecraa/features/health/data/health_repository.dart';
@@ -77,6 +78,16 @@ void main() {
 
   group('profile setup', () {
     setUp(() => useStore(profilelessSession));
+
+    /// The e-mail address and password registration also asks for.
+    Future<void> enterAccount(
+      WidgetTester tester, {
+      String email = 'sahin@example.com',
+      String password = 'correct-horse',
+    }) async {
+      await tester.enterText(field('E-posta'), email);
+      await tester.enterText(field('Şifre'), password);
+    }
 
     testWidgets('a user without a username lands on it', (tester) async {
       await pumpApp(tester);
@@ -147,6 +158,7 @@ void main() {
 
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.enterText(field('Ad'), '  Şahin   Kaya ');
+      await enterAccount(tester, email: ' Sahin@Example.com');
       await tester.pumpAndSettle();
       await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
@@ -157,6 +169,9 @@ void main() {
       expect(profiles.updates, [
         (username: 'sahin.k', displayName: 'Şahin Kaya', bio: ''),
       ]);
+      expect(profiles.emailUpdates, ['sahin@example.com']);
+      expect(auth.passwordsSet, ['correct-horse']);
+      expect(store.session?.user.isComplete, isTrue);
       expect(store.session?.user.username, 'sahin.k');
       expect(store.session?.tokens.accessToken, 'access-1');
       expect(find.text('Profilini oluştur'), findsNothing);
@@ -174,6 +189,7 @@ void main() {
 
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.enterText(field('Ad'), 'Şahin');
+      await enterAccount(tester);
       await tester.pumpAndSettle();
       await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
@@ -189,6 +205,7 @@ void main() {
 
       await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
       await tester.enterText(field('Ad'), 'Şahin');
+      await enterAccount(tester);
       await tester.pumpAndSettle();
       await submit(tester, 'Devam et');
       await tester.pumpAndSettle();
@@ -196,6 +213,99 @@ void main() {
       expect(find.textContaining('Sunucuya ulaşılamadı.'), findsOneWidget);
       expect(find.text('sahin.k'), findsOneWidget);
     });
+
+    testWidgets('requires an e-mail address and a password of eight', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
+      await tester.enterText(field('Ad'), 'Şahin');
+      await enterAccount(tester, email: 'sahin@example', password: 'short');
+      await tester.pumpAndSettle();
+      await submit(tester, 'Devam et');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Geçerli bir e-posta adresi gir.'), findsOneWidget);
+      expect(find.text('Şifre en az 8 karakter olmalı.'), findsOneWidget);
+      expect(profiles.updates, isEmpty);
+      expect(auth.passwordsSet, isEmpty);
+    });
+
+    testWidgets('an e-mail address in use is reported on the field', (
+      tester,
+    ) async {
+      profiles.takenEmail = 'defne@example.com';
+      await pumpApp(tester);
+
+      await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
+      await tester.enterText(field('Ad'), 'Şahin');
+      await enterAccount(tester, email: 'defne@example.com');
+      await tester.pumpAndSettle();
+      await submit(tester, 'Devam et');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bu e-posta adresi kullanılıyor.'), findsOneWidget);
+      expect(auth.passwordsSet, isEmpty);
+      expect(find.text('Profilini oluştur'), findsOneWidget);
+    });
+
+    testWidgets('a password that could not be set keeps the saved profile', (
+      tester,
+    ) async {
+      auth.setPasswordError = const AuthFailure(AuthFailureCode.network);
+      await pumpApp(tester);
+
+      await tester.enterText(field('Kullanıcı adı'), 'sahin.k');
+      await tester.enterText(field('Ad'), 'Şahin');
+      await enterAccount(tester);
+      await tester.pumpAndSettle();
+      await submit(tester, 'Devam et');
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Sunucuya ulaşılamadı.'), findsOneWidget);
+      expect(find.text('Profilini oluştur'), findsOneWidget);
+      expect(store.session?.user.username, 'sahin.k');
+      expect(store.session?.user.email, 'sahin@example.com');
+      expect(store.session?.user.hasPassword, isFalse);
+    });
+
+    testWidgets(
+      'an account from before passwords fills in only what it lacks',
+      (tester) async {
+        useStore(
+          const StoredSession(
+            tokens: AuthTokens(
+              accessToken: 'access-1',
+              refreshToken: 'refresh-1',
+            ),
+            user: AuthUser(
+              id: 'user-1',
+              phone: '+905321234567',
+              accountType: 'individual',
+              username: 'sahin.k',
+              displayName: 'Şahin Kaya',
+              district: kadikoy,
+            ),
+          ),
+        );
+        await pumpApp(tester);
+
+        expect(find.text('Profilini oluştur'), findsOneWidget);
+        expect(find.widgetWithText(TextField, 'sahin.k'), findsOneWidget);
+        expect(find.widgetWithText(TextField, 'Şahin Kaya'), findsOneWidget);
+
+        await enterAccount(tester);
+        await tester.pumpAndSettle();
+        await submit(tester, 'Devam et');
+        await tester.pumpAndSettle();
+
+        expect(profiles.updates.single.username, isNull);
+        expect(profiles.emailUpdates, ['sahin@example.com']);
+        expect(auth.passwordsSet, ['correct-horse']);
+        expect(find.byType(HomeScreen), findsOneWidget);
+      },
+    );
   });
 
   group('my profile', () {
@@ -304,6 +414,8 @@ void main() {
           id: 'user-1',
           phone: '+905321234567',
           accountType: 'individual',
+          email: 'sahin@example.com',
+          hasPassword: true,
           username: 'sahin.yeni',
           displayName: 'Şahin',
           // A district on its way out must not undo the device's own.
@@ -330,7 +442,7 @@ void main() {
 
       expect(auth.logoutCalls, 1);
       expect(store.session, isNull);
-      expect(find.text('Telefon numaranla devam et'), findsOneWidget);
+      expect(find.text("Mecraa'ya giriş yap"), findsOneWidget);
     });
 
     testWidgets('renders in the dark theme', (tester) async {
@@ -355,6 +467,13 @@ void main() {
 
     testWidgets('opens with the current values', (tester) async {
       await openEditor(tester);
+
+      expect(
+        find.widgetWithText(TextField, 'sahin@example.com'),
+        findsOneWidget,
+      );
+      // The password is not changed here.
+      expect(field('Şifre'), findsNothing);
 
       expect(find.widgetWithText(TextField, 'sahin.k'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Şahin Kaya'), findsOneWidget);
@@ -383,7 +502,7 @@ void main() {
       await tester.enterText(field('Ad'), 'Şahin K.');
       await tester.enterText(field('Biyografi (isteğe bağlı)'), '');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Kaydet'));
+      await submit(tester, 'Kaydet');
       await tester.pumpAndSettle();
 
       // An unchanged username is not sent; an empty bio clears it.
@@ -403,7 +522,7 @@ void main() {
       await tester.enterText(field('Kullanıcı adı'), 'sahin.kaya');
       await tester.pumpAndSettle();
       expect(profiles.checkedUsernames, ['sahin.kaya']);
-      await tester.tap(find.text('Kaydet'));
+      await submit(tester, 'Kaydet');
       await tester.pumpAndSettle();
 
       expect(profiles.updates.single.username, 'sahin.kaya');
@@ -418,7 +537,7 @@ void main() {
 
       await tester.enterText(field('Kullanıcı adı'), 'mecraa');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Kaydet'));
+      await submit(tester, 'Kaydet');
       await tester.pumpAndSettle();
 
       expect(find.text('Bu kullanıcı adı kullanılamıyor.'), findsOneWidget);
@@ -466,6 +585,8 @@ void main() {
         id: 'user-1',
         phone: '+905321234567',
         accountType: 'individual',
+        email: 'sahin@example.com',
+        hasPassword: true,
         username: 'sahin.k',
         displayName: 'Şahin Kaya',
         avatarUrl: 'https://media.test/old.jpg',

@@ -34,6 +34,7 @@ describe('Auth (e2e)', () => {
   let dataSource: DataSource;
   let maxAttempts: number;
   let maxPerHour: number;
+  let maxLogins: number;
   const sms = new CapturingSmsSender();
   const usedPhones: string[] = [];
 
@@ -101,6 +102,7 @@ describe('Auth (e2e)', () => {
     const config = app.get(ConfigService);
     maxAttempts = Number(config.get('OTP_MAX_ATTEMPTS'));
     maxPerHour = Number(config.get('OTP_MAX_PER_HOUR'));
+    maxLogins = Number(config.get('LOGIN_MAX_ATTEMPTS'));
   });
 
   afterAll(async () => {
@@ -197,6 +199,8 @@ describe('Auth (e2e)', () => {
       expect(first.user).toEqual({
         id: expect.any(String),
         phone,
+        email: null,
+        hasPassword: false,
         accountType: 'individual',
         username: null,
         displayName: null,
@@ -469,6 +473,267 @@ describe('Auth (e2e)', () => {
         .get('/users/me')
         .set('Authorization', `Bearer ${second.accessToken}`)
         .expect(200);
+    });
+  });
+
+  describe('passwords', () => {
+    const PASSWORD = 'e2e-password-1';
+    const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+    function suffix(): string {
+      return Math.floor(Math.random() * 1e9).toString(36);
+    }
+
+    /** Opens an account and completes its registration. */
+    async function register(password = PASSWORD) {
+      const phone = newPhone();
+      const session = await signIn(phone);
+      const tag = suffix();
+      const username = `e2e_auth_${tag}`;
+      const email = `E2E.Auth.${tag}@Example.com`;
+      await http()
+        .patch('/users/me')
+        .set(bearer(session.accessToken))
+        .send({ username, displayName: 'E2E', email })
+        .expect(200);
+      await http()
+        .put('/auth/password')
+        .set(bearer(session.accessToken))
+        .send({ password })
+        .expect(204);
+      return { phone, username, email, session };
+    }
+
+    const login = (identifier: string, password = PASSWORD) =>
+      http().post('/auth/login').send({ identifier, password });
+
+    it('signs in with the phone number, the username or the e-mail address', async () => {
+      const account = await register();
+
+      for (const identifier of [
+        account.phone,
+        account.phone.replace('+90', '0'),
+        account.username,
+        account.username.toUpperCase(),
+        account.email,
+        account.email.toLowerCase(),
+      ]) {
+        const response = await login(identifier).expect(200);
+        expect(response.body.user).toMatchObject({
+          id: account.session.user.id,
+          email: account.email.toLowerCase(),
+          hasPassword: true,
+        });
+        expect(response.body.isNewUser).toBe(false);
+        await http()
+          .get('/users/me')
+          .set(bearer(response.body.accessToken as string))
+          .expect(200);
+      }
+    });
+
+    it('stores only a salted hash of the password', async () => {
+      const account = await register();
+
+      const [row]: [{ password_hash: string }] = await dataSource.query(
+        'SELECT password_hash FROM users WHERE phone = $1',
+        [account.phone],
+      );
+      expect(row.password_hash.startsWith('scrypt$')).toBe(true);
+      expect(row.password_hash).not.toContain(PASSWORD);
+
+      const me = await http()
+        .get('/users/me')
+        .set(bearer(account.session.accessToken))
+        .expect(200);
+      expect(JSON.stringify(me.body)).not.toContain('scrypt');
+    });
+
+    it('answers a wrong password and an unknown name the same way', async () => {
+      const account = await register();
+
+      const wrong = await login(account.username, 'not-the-password');
+      const unknown = await login(`nobody_${suffix()}`, PASSWORD);
+      const noPassword = await login(newPhone(), PASSWORD);
+
+      for (const response of [wrong, unknown, noPassword]) {
+        expect(response.status).toBe(401);
+        expect(response.body.code).toBe('invalid_credentials');
+      }
+      expect(wrong.body).toEqual(unknown.body);
+    });
+
+    it('locks sign-in after too many wrong passwords, even for the right one', async () => {
+      const account = await register();
+
+      for (let attempt = 0; attempt < maxLogins; attempt++) {
+        await login(account.username, 'not-the-password').expect(401);
+      }
+
+      const locked = await login(account.username).expect(429);
+      expect(locked.body.code).toBe('login_locked');
+      expect(locked.body.retryAfterSeconds).toBeGreaterThan(0);
+
+      await dataSource.query(
+        `UPDATE users SET locked_until = now() - interval '1 second' WHERE phone = $1`,
+        [account.phone],
+      );
+      await login(account.username).expect(200);
+    });
+
+    it('forgets wrong attempts after a successful sign-in', async () => {
+      const account = await register();
+
+      for (let attempt = 0; attempt < maxLogins - 1; attempt++) {
+        await login(account.username, 'not-the-password').expect(401);
+      }
+      await login(account.username).expect(200);
+      await login(account.username, 'not-the-password').expect(401);
+      await login(account.username).expect(200);
+    });
+
+    it('does not let an SMS code sign in to an account that has a password', async () => {
+      const account = await register();
+      await ageCodes(account.phone, 120);
+
+      const refused = await http()
+        .post('/auth/otp/request')
+        .send({ phone: account.phone })
+        .expect(409);
+      expect(refused.body.code).toBe('phone_registered');
+
+      // A code asked for to reset the password opens no session either.
+      await http()
+        .post('/auth/otp/request')
+        .send({ phone: account.phone, purpose: 'reset' })
+        .expect(200);
+      const code = sms.codes.get(account.phone);
+      const verify = await http()
+        .post('/auth/otp/verify')
+        .send({ phone: account.phone, code })
+        .expect(409);
+      expect(verify.body.code).toBe('phone_registered');
+    });
+
+    it('resets a forgotten password by SMS code and ends every session', async () => {
+      const account = await register();
+      const other = (await login(account.username).expect(200)).body as {
+        accessToken: string;
+        refreshToken: string;
+      };
+      await ageCodes(account.phone, 120);
+
+      await http()
+        .post('/auth/otp/request')
+        .send({ phone: account.phone, purpose: 'reset' })
+        .expect(200);
+      const code = sms.codes.get(account.phone)!;
+
+      await http()
+        .post('/auth/password/reset')
+        .send({ phone: account.phone, code, password: 'short' })
+        .expect(400);
+      await http()
+        .post('/auth/password/reset')
+        .send({
+          phone: account.phone,
+          code: wrongCode(code),
+          password: 'a-new-password',
+        })
+        .expect(400);
+
+      const reset = await http()
+        .post('/auth/password/reset')
+        .send({ phone: account.phone, code, password: 'a-new-password' })
+        .expect(200);
+      expect(reset.body.user.id).toBe(account.session.user.id);
+
+      await http()
+        .get('/users/me')
+        .set(bearer(reset.body.accessToken as string))
+        .expect(200);
+      for (const old of [account.session, other]) {
+        await http().get('/users/me').set(bearer(old.accessToken)).expect(401);
+        await http()
+          .post('/auth/refresh')
+          .send({ refreshToken: old.refreshToken })
+          .expect(401);
+      }
+      await login(account.username).expect(401);
+      await login(account.username, 'a-new-password').expect(200);
+    });
+
+    it('sends no reset code to a number without an account', async () => {
+      const response = await http()
+        .post('/auth/otp/request')
+        .send({ phone: newPhone(), purpose: 'reset' })
+        .expect(404);
+      expect(response.body.code).toBe('account_not_found');
+    });
+
+    it('changes the password only with the current one, ending other sessions', async () => {
+      const account = await register();
+      const other = (await login(account.username).expect(200)).body as {
+        accessToken: string;
+      };
+      const mine = account.session.accessToken;
+
+      await http()
+        .put('/auth/password')
+        .send({ password: 'a-new-password' })
+        .expect(401);
+      const refused = await http()
+        .put('/auth/password')
+        .set(bearer(mine))
+        .send({ password: 'a-new-password' })
+        .expect(403);
+      expect(refused.body.code).toBe('current_password_invalid');
+      await http()
+        .put('/auth/password')
+        .set(bearer(mine))
+        .send({ password: 'a-new-password', currentPassword: 'wrong-one' })
+        .expect(403);
+      await http()
+        .put('/auth/password')
+        .set(bearer(mine))
+        .send({ password: 'short', currentPassword: PASSWORD })
+        .expect(400);
+
+      await http()
+        .put('/auth/password')
+        .set(bearer(mine))
+        .send({ password: 'a-new-password', currentPassword: PASSWORD })
+        .expect(204);
+
+      await http().get('/users/me').set(bearer(mine)).expect(200);
+      await http().get('/users/me').set(bearer(other.accessToken)).expect(401);
+      await login(account.username, 'a-new-password').expect(200);
+    });
+
+    it('keeps e-mail addresses unique, whatever their case', async () => {
+      const account = await register();
+      const second = await signIn(newPhone());
+
+      const invalid = await http()
+        .patch('/users/me')
+        .set(bearer(second.accessToken))
+        .send({ email: 'not-an-email' })
+        .expect(400);
+      expect(invalid.body.code).toBeUndefined();
+
+      const taken = await http()
+        .patch('/users/me')
+        .set(bearer(second.accessToken))
+        .send({ email: account.email.toUpperCase() })
+        .expect(409);
+      expect(taken.body.code).toBe('email_taken');
+
+      const nameTaken = await http()
+        .patch('/users/me')
+        .set(bearer(second.accessToken))
+        .send({ username: account.username })
+        .expect(409);
+      expect(nameTaken.body.code).toBe('username_taken');
     });
   });
 });

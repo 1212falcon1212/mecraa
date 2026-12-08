@@ -259,11 +259,95 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gallerySampleCreate => 'Oluştur';
 
   @override
-  String get authPhoneTitle => 'Telefon numaranla devam et';
+  String get authLoginTitle => 'Mecraa\'ya giriş yap';
+
+  @override
+  String get authLoginBody =>
+      'Telefon numaran, kullanıcı adın ya da e-posta adresinle giriş yap.';
+
+  @override
+  String get authIdentifierLabel => 'Telefon, kullanıcı adı ya da e-posta';
+
+  @override
+  String get authIdentifierRequired =>
+      'Telefon numaranı, kullanıcı adını ya da e-posta adresini gir.';
+
+  @override
+  String get authPasswordLabel => 'Şifre';
+
+  @override
+  String get authPasswordRequired => 'Şifreni gir.';
+
+  @override
+  String get authPasswordHelper => 'En az 8 karakter.';
+
+  @override
+  String get authPasswordTooShort => 'Şifre en az 8 karakter olmalı.';
+
+  @override
+  String get authShowPassword => 'Şifreyi göster';
+
+  @override
+  String get authHidePassword => 'Şifreyi gizle';
+
+  @override
+  String get authLoginSubmit => 'Giriş yap';
+
+  @override
+  String get authForgotPassword => 'Şifremi unuttum';
+
+  @override
+  String get authNoAccount => 'Hesabın yok mu?';
+
+  @override
+  String get authSignUp => 'Kaydol';
+
+  @override
+  String get authHaveAccount => 'Zaten hesabın var mı?';
+
+  @override
+  String get authPhoneTitle => 'Hesap oluştur';
 
   @override
   String get authPhoneBody =>
-      'Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz. Hesabın yoksa otomatik oluşturulur.';
+      'Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz.';
+
+  @override
+  String get authResetTitle => 'Şifreni yenile';
+
+  @override
+  String get authResetBody =>
+      'Hesabının telefon numarasını gir. SMS ile 6 haneli bir kod göndereceğiz.';
+
+  @override
+  String get authResetCodeTitle => 'Yeni şifreni belirle';
+
+  @override
+  String authResetCodeBody(String phone) {
+    return '$phone numarasına gönderdiğimiz kodu gir ve yeni şifreni yaz.';
+  }
+
+  @override
+  String get authNewPasswordLabel => 'Yeni şifre';
+
+  @override
+  String get authResetSubmit => 'Şifreyi yenile';
+
+  @override
+  String get authErrorCredentials =>
+      'Bilgiler hatalı. Kontrol edip tekrar dene.';
+
+  @override
+  String authErrorLocked(int minutes) {
+    return 'Çok fazla hatalı deneme yapıldı. $minutes dakika sonra tekrar dene.';
+  }
+
+  @override
+  String get authErrorPhoneRegistered =>
+      'Bu numarayla bir hesap var. Giriş yap ya da şifreni yenile.';
+
+  @override
+  String get authErrorAccountNotFound => 'Bu numarayla kayıtlı bir hesap yok.';
 
   @override
   String get authPhoneLabel => 'Telefon numarası';
@@ -444,7 +528,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSetupBody =>
-      'Seni Mecraa\'da tanıtacak bir kullanıcı adı ve ad seç. İkisini de sonradan değiştirebilirsin.';
+      'Kullanıcı adını, adını, e-posta adresini ve şifreni belirle. Hepsini sonradan değiştirebilirsin.';
+
+  @override
+  String get profileEmailLabel => 'E-posta';
+
+  @override
+  String get profileEmailInvalid => 'Geçerli bir e-posta adresi gir.';
+
+  @override
+  String get profileEmailTaken => 'Bu e-posta adresi kullanılıyor.';
 
   @override
   String get profileSetupSubmit => 'Devam et';

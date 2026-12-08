@@ -556,17 +556,167 @@ abstract class AppLocalizations {
   /// **'Oluştur'**
   String get gallerySampleCreate;
 
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mecraa\'ya giriş yap'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLoginBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon numaran, kullanıcı adın ya da e-posta adresinle giriş yap.'**
+  String get authLoginBody;
+
+  /// No description provided for @authIdentifierLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon, kullanıcı adı ya da e-posta'**
+  String get authIdentifierLabel;
+
+  /// No description provided for @authIdentifierRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon numaranı, kullanıcı adını ya da e-posta adresini gir.'**
+  String get authIdentifierRequired;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreni gir.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authPasswordHelper.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 8 karakter.'**
+  String get authPasswordHelper;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre en az 8 karakter olmalı.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi göster'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi gizle'**
+  String get authHidePassword;
+
+  /// No description provided for @authLoginSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get authLoginSubmit;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremi unuttum'**
+  String get authForgotPassword;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın yok mu?'**
+  String get authNoAccount;
+
+  /// No description provided for @authSignUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydol'**
+  String get authSignUp;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten hesabın var mı?'**
+  String get authHaveAccount;
+
   /// No description provided for @authPhoneTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Telefon numaranla devam et'**
+  /// **'Hesap oluştur'**
   String get authPhoneTitle;
 
   /// No description provided for @authPhoneBody.
   ///
   /// In tr, this message translates to:
-  /// **'Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz. Hesabın yoksa otomatik oluşturulur.'**
+  /// **'Numarana SMS ile 6 haneli bir doğrulama kodu göndereceğiz.'**
   String get authPhoneBody;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreni yenile'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabının telefon numarasını gir. SMS ile 6 haneli bir kod göndereceğiz.'**
+  String get authResetBody;
+
+  /// No description provided for @authResetCodeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifreni belirle'**
+  String get authResetCodeTitle;
+
+  /// No description provided for @authResetCodeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{phone} numarasına gönderdiğimiz kodu gir ve yeni şifreni yaz.'**
+  String authResetCodeBody(String phone);
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifre'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authResetSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi yenile'**
+  String get authResetSubmit;
+
+  /// No description provided for @authErrorCredentials.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgiler hatalı. Kontrol edip tekrar dene.'**
+  String get authErrorCredentials;
+
+  /// No description provided for @authErrorLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla hatalı deneme yapıldı. {minutes} dakika sonra tekrar dene.'**
+  String authErrorLocked(int minutes);
+
+  /// No description provided for @authErrorPhoneRegistered.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu numarayla bir hesap var. Giriş yap ya da şifreni yenile.'**
+  String get authErrorPhoneRegistered;
+
+  /// No description provided for @authErrorAccountNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu numarayla kayıtlı bir hesap yok.'**
+  String get authErrorAccountNotFound;
 
   /// No description provided for @authPhoneLabel.
   ///
@@ -853,8 +1003,26 @@ abstract class AppLocalizations {
   /// No description provided for @profileSetupBody.
   ///
   /// In tr, this message translates to:
-  /// **'Seni Mecraa\'da tanıtacak bir kullanıcı adı ve ad seç. İkisini de sonradan değiştirebilirsin.'**
+  /// **'Kullanıcı adını, adını, e-posta adresini ve şifreni belirle. Hepsini sonradan değiştirebilirsin.'**
   String get profileSetupBody;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileEmailInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi gir.'**
+  String get profileEmailInvalid;
+
+  /// No description provided for @profileEmailTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta adresi kullanılıyor.'**
+  String get profileEmailTaken;
 
   /// No description provided for @profileSetupSubmit.
   ///

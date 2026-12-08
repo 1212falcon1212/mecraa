@@ -14,9 +14,11 @@ import '../domain/auth_models.dart';
 import '../domain/tr_phone.dart';
 import 'auth_messages.dart';
 import 'auth_scaffold.dart';
+import 'password_field.dart';
 import 'session_controller.dart';
 
-/// Second sign-in step: the user types the code from the SMS.
+/// The user types the code from the SMS: on its own to open an account, or
+/// together with a new password to replace a forgotten one.
 class CodeScreen extends ConsumerStatefulWidget {
   const CodeScreen({super.key, required this.challenge});
 
@@ -30,13 +32,16 @@ class CodeScreen extends ConsumerStatefulWidget {
 
 class _CodeScreenState extends ConsumerState<CodeScreen> {
   final _controller = TextEditingController();
+  final _password = TextEditingController();
   Timer? _ticker;
   late int _resendIn = widget.challenge.resendInSeconds;
   bool _busy = false;
   String? _error;
+  String? _passwordError;
   String? _notice;
 
   String get _phone => widget.challenge.phone;
+  bool get _resetting => widget.challenge.purpose == OtpPurpose.reset;
 
   @override
   void initState() {
@@ -48,6 +53,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   void dispose() {
     _ticker?.cancel();
     _controller.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -64,16 +70,27 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     final l10n = AppLocalizations.of(context);
     final code = _controller.text;
     if (code.length != CodeScreen.codeLength || _busy) return;
+    final password = _password.text;
+    if (_resetting && password.length < PasswordRules.minLength) {
+      setState(() => _passwordError = l10n.authPasswordTooShort);
+      return;
+    }
 
     setState(() {
       _busy = true;
       _error = null;
+      _passwordError = null;
       _notice = null;
     });
     try {
-      final session = await ref
-          .read(authRepositoryProvider)
-          .verifyOtp(phone: _phone, code: code);
+      final repository = ref.read(authRepositoryProvider);
+      final session = _resetting
+          ? await repository.resetPassword(
+              phone: _phone,
+              code: code,
+              password: password,
+            )
+          : await repository.verifyOtp(phone: _phone, code: code);
       // The router leaves the sign-in screens once the session exists.
       await ref.read(sessionControllerProvider.notifier).signIn(session);
     } on AuthFailure catch (failure) {
@@ -95,7 +112,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     try {
       final challenge = await ref
           .read(authRepositoryProvider)
-          .requestOtp(_phone);
+          .requestOtp(_phone, purpose: widget.challenge.purpose);
       if (!mounted) return;
       _controller.clear();
       setState(() {
@@ -125,15 +142,19 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
 
     return AuthScaffold(
       showBack: true,
-      title: l10n.authCodeTitle,
-      body: l10n.authCodeBody(TrPhone.display(_phone)),
+      title: _resetting ? l10n.authResetCodeTitle : l10n.authCodeTitle,
+      body: _resetting
+          ? l10n.authResetCodeBody(TrPhone.display(_phone))
+          : l10n.authCodeBody(TrPhone.display(_phone)),
       children: [
         TextField(
           controller: _controller,
           enabled: !_busy,
           autofocus: true,
           keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
+          textInputAction: _resetting
+              ? TextInputAction.next
+              : TextInputAction.done,
           autofillHints: const [AutofillHints.oneTimeCode],
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -147,10 +168,31 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
           decoration: InputDecoration(labelText: l10n.authCodeLabel),
           onChanged: (value) {
             if (_error != null) setState(() => _error = null);
-            if (value.length == CodeScreen.codeLength) _verify();
+            // With a password still to type, the button submits.
+            if (!_resetting && value.length == CodeScreen.codeLength) {
+              _verify();
+            }
           },
-          onSubmitted: (_) => _verify(),
+          onSubmitted: (_) {
+            if (!_resetting) _verify();
+          },
         ),
+        if (_resetting) ...[
+          const SizedBox(height: AppSpacing.lg),
+          PasswordField(
+            controller: _password,
+            label: l10n.authNewPasswordLabel,
+            enabled: !_busy,
+            isNew: true,
+            errorText: _passwordError,
+            onChanged: (_) {
+              if (_passwordError != null) {
+                setState(() => _passwordError = null);
+              }
+            },
+            onSubmitted: (_) => _verify(),
+          ),
+        ],
         if (_error case final error?) ...[
           const SizedBox(height: AppSpacing.sm),
           AuthErrorText(error),
@@ -168,7 +210,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
         ],
         const SizedBox(height: AppSpacing.xl),
         AuthSubmitButton(
-          label: l10n.authVerify,
+          label: _resetting ? l10n.authResetSubmit : l10n.authVerify,
           busy: _busy,
           onPressed: _verify,
         ),

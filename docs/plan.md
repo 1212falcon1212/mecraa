@@ -182,6 +182,12 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
 
 **Bitiş ölçütü:** İstek kabul edilince iki taraf anlık mesajlaşır, uygulama kapalıyken bildirim gelir.
 
+### Faz 4 öncesi ekler
+
+- [x] Şifreli giriş ve kayıt: telefon, kullanıcı adı ya da e-posta + şifreyle giriş; telefon SMS koduyla doğrulanan kayıt (ad, kullanıcı adı, e-posta, şifre); SMS koduyla şifre yenileme
+  - E-posta doğrulaması mail sağlayıcısı gelince eklenir (`users.email_verified_at` hazır).
+- [ ] Profilde bağlantı listesi: Network sayısına basınca liste, kendi listende bağlantıyı çıkarma
+
 ### Faz 4 — Hikaye ve arama
 
 - [ ] Hikaye oluşturma, görüntüleyici, yanıt, arşiv

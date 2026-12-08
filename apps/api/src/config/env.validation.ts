@@ -74,6 +74,15 @@ export class EnvironmentVariables {
   @Min(1)
   OTP_MAX_PER_HOUR: number = 5;
 
+  /** Wrong passwords in a row that lock password sign-in for an account. */
+  @IsInt()
+  @Min(1)
+  LOGIN_MAX_ATTEMPTS: number = 5;
+
+  @IsInt()
+  @Min(1)
+  LOGIN_LOCK_SECONDS: number = 900;
+
   /**
    * What one person's first like, comment and share on a post add to the
    * author's engagement score.

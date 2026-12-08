@@ -12,10 +12,12 @@ import '../domain/tr_phone.dart';
 import 'auth_messages.dart';
 import 'auth_scaffold.dart';
 
-/// First sign-in step: the user enters their phone number and asks for a
-/// verification code. The same screen serves sign-up and sign-in.
+/// The user enters their phone number and asks for a verification code,
+/// to open an account with or to replace a forgotten password with.
 class PhoneScreen extends ConsumerStatefulWidget {
-  const PhoneScreen({super.key});
+  const PhoneScreen({super.key, this.purpose = OtpPurpose.register});
+
+  final OtpPurpose purpose;
 
   @override
   ConsumerState<PhoneScreen> createState() => _PhoneScreenState();
@@ -47,7 +49,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     try {
       final challenge = await ref
           .read(authRepositoryProvider)
-          .requestOtp(phone);
+          .requestOtp(phone, purpose: widget.purpose);
       if (!mounted) return;
       _openCodeScreen(challenge);
     } on AuthFailure catch (failure) {
@@ -55,7 +57,13 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       final wait = failure.retryAfterSeconds;
       if (failure.code == AuthFailureCode.resendTooSoon && wait != null) {
         // A code for this number is already on its way; let the user enter it.
-        _openCodeScreen(OtpChallenge(phone: phone, resendInSeconds: wait));
+        _openCodeScreen(
+          OtpChallenge(
+            phone: phone,
+            resendInSeconds: wait,
+            purpose: widget.purpose,
+          ),
+        );
       } else {
         setState(() => _error = authFailureMessage(l10n, failure));
       }
@@ -71,10 +79,13 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final resetting = widget.purpose == OtpPurpose.reset;
 
     return AuthScaffold(
-      title: l10n.authPhoneTitle,
-      body: l10n.authPhoneBody,
+      showBack: true,
+      title: resetting ? l10n.authResetTitle : l10n.authPhoneTitle,
+      body: resetting ? l10n.authResetBody : l10n.authPhoneBody,
       children: [
         TextField(
           controller: _controller,
@@ -104,6 +115,25 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           busy: _busy,
           onPressed: _submit,
         ),
+        if (!resetting) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.authHaveAccount,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              TextButton(
+                onPressed: _busy ? null : () => context.pop(),
+                child: Text(l10n.authLoginSubmit),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

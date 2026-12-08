@@ -6,6 +6,8 @@ class AuthUser {
     required this.id,
     required this.phone,
     required this.accountType,
+    this.email,
+    this.hasPassword = false,
     this.username,
     this.displayName,
     this.bio,
@@ -18,6 +20,8 @@ class AuthUser {
       id: json['id'] as String,
       phone: json['phone'] as String,
       accountType: json['accountType'] as String,
+      email: json['email'] as String?,
+      hasPassword: json['hasPassword'] == true,
       username: json['username'] as String?,
       displayName: json['displayName'] as String?,
       bio: json['bio'] as String?,
@@ -37,6 +41,15 @@ class AuthUser {
   /// `individual` or `corporate`.
   final String accountType;
 
+  /// Null until registration is completed.
+  final String? email;
+
+  /// False until the user has chosen a password.
+  final bool hasPassword;
+
+  /// Whether the account has everything registration asks for.
+  bool get isComplete => username != null && email != null && hasPassword;
+
   /// Null until the user has set up their profile.
   final String? username;
   final String? displayName;
@@ -52,6 +65,8 @@ class AuthUser {
     id: id,
     phone: phone,
     accountType: accountType,
+    email: email,
+    hasPassword: hasPassword,
     username: username,
     displayName: displayName,
     bio: bio,
@@ -59,11 +74,13 @@ class AuthUser {
     district: district,
   );
 
-  /// This user with the username, display name, bio and photo of [other].
+  /// This user with the account and profile fields of [other].
   AuthUser withProfileOf(AuthUser other) => AuthUser(
     id: id,
     phone: phone,
     accountType: accountType,
+    email: other.email,
+    hasPassword: other.hasPassword,
     username: other.username,
     displayName: other.displayName,
     bio: other.bio,
@@ -71,10 +88,26 @@ class AuthUser {
     district: district,
   );
 
+  /// This user after choosing a password.
+  AuthUser withPassword() => AuthUser(
+    id: id,
+    phone: phone,
+    accountType: accountType,
+    email: email,
+    hasPassword: true,
+    username: username,
+    displayName: displayName,
+    bio: bio,
+    avatarUrl: avatarUrl,
+    district: district,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'phone': phone,
     'accountType': accountType,
+    'email': email,
+    'hasPassword': hasPassword,
     'username': username,
     'displayName': displayName,
     'bio': bio,
@@ -128,13 +161,33 @@ class StoredSession {
   };
 }
 
+/// What a verification code is for.
+enum OtpPurpose {
+  /// Opening an account.
+  register,
+
+  /// Choosing a new password for a forgotten one.
+  reset,
+}
+
 /// Result of asking for a verification code.
 class OtpChallenge {
-  const OtpChallenge({required this.phone, required this.resendInSeconds});
+  const OtpChallenge({
+    required this.phone,
+    required this.resendInSeconds,
+    this.purpose = OtpPurpose.register,
+  });
+
+  final OtpPurpose purpose;
 
   /// E.164 number the code was sent to.
   final String phone;
 
   /// How long to wait before another code can be requested.
   final int resendInSeconds;
+}
+
+abstract final class PasswordRules {
+  static const int minLength = 8;
+  static const int maxLength = 128;
 }

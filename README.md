@@ -66,13 +66,13 @@ curl -i http://localhost:3100/health
 
 #### Giriş (geliştirme)
 
-Giriş telefon numarası ve SMS koduyla yapılır. Geliştirme ortamında gerçek SMS gönderilmez; kod API günlüğüne yazılır:
+Hesap telefon numarası ve SMS koduyla açılır; giriş telefon, kullanıcı adı ya da e-posta ile şifreyle yapılır. Kayıt ve şifre yenileme kodları için geliştirme ortamında gerçek SMS gönderilmez; kod API günlüğüne yazılır:
 
 ```
 [SMS] [not sent] to +905XXXXXXXXX: Mecraa doğrulama kodunuz: 123456
 ```
 
-Uygulamada numarayı gir, kodu `npm run start:dev` çıktısından oku. `JWT_SECRET` en az 32 karakter olmalıdır; `.env.example` içindeki değer yalnızca yerel geliştirme içindir. Kod ve oturum süreleri `.env` içindeki `OTP_*`, `ACCESS_TOKEN_TTL_SECONDS` ve `REFRESH_TOKEN_TTL_DAYS` ile değişir. `NODE_ENV=production` iken gerçek bir SMS sağlayıcı bağlı değilse API açılmaz.
+Uygulamada numarayı gir, kodu `npm run start:dev` çıktısından oku. `JWT_SECRET` en az 32 karakter olmalıdır; `.env.example` içindeki değer yalnızca yerel geliştirme içindir. Kod, giriş kilidi ve oturum süreleri `.env` içindeki `OTP_*`, `LOGIN_*`, `ACCESS_TOKEN_TTL_SECONDS` ve `REFRESH_TOKEN_TTL_DAYS` ile değişir. `NODE_ENV=production` iken gerçek bir SMS sağlayıcı bağlı değilse API açılmaz.
 
 #### Konum (geliştirme)
 

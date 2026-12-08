@@ -20,7 +20,12 @@ class AuthInterceptor extends QueuedInterceptor {
   static const String refreshPath = '/auth/refresh';
 
   /// Sign-in endpoints that are called without a session.
-  static const List<String> _publicPaths = ['/auth/otp/', refreshPath];
+  static const List<String> _publicPaths = [
+    '/auth/otp/',
+    '/auth/login',
+    '/auth/password/reset',
+    refreshPath,
+  ];
 
   final SessionStore _store;
 

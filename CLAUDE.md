@@ -36,7 +36,7 @@ Bunlar ürün kararlarıdır; kod bu kuralları her zaman korur.
 - **Etkileşim puanı beğeni, yorum ve paylaşımdan hesaplanır.** Her etkileşim `engagement_events` tablosuna olay olarak yazılır; puan bu olaylardan türetilir ve yeniden hesaplanabilir. Geri alınan etkileşim puanı da geri alır.
 - **Sipariş kalemleri fiyatı sipariş anındaki haliyle kopyalar.** Menü ürünü silinmez, pasife alınır.
 - **Restoran, yönetim onayı olmadan sipariş alamaz.**
-- **Kayıt telefon numarası ve SMS doğrulamasıyla yapılır.**
+- **Kayıt telefon numarası ve SMS doğrulamasıyla yapılır.** Giriş telefon, kullanıcı adı ya da e-posta ile şifreyle yapılır; e-posta zorunludur. SMS kodu şifresi olan hesaba oturum açmaz, yalnızca kayıt ve şifre yenileme içindir.
 
 Varsayım olarak işaretli kararlar (değişebilir, değişirse `docs/decisions.md` güncellenir):
 

@@ -13,7 +13,12 @@ export type AuthErrorCode =
   | 'otp_rate_limited'
   | 'sms_unavailable'
   | 'session_expired'
-  | 'account_suspended';
+  | 'account_suspended'
+  | 'invalid_credentials'
+  | 'login_locked'
+  | 'phone_registered'
+  | 'account_not_found'
+  | 'current_password_invalid';
 
 export function authError(
   status: number,

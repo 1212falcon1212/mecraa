@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/auth_models.dart';
 import '../../features/auth/presentation/code_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/session_controller.dart';
 import '../../features/auth/presentation/splash_screen.dart';
@@ -61,6 +62,8 @@ abstract final class AppRoutes {
   static const String health = '/dev';
   static const String splash = '/splash';
   static const String login = '/login';
+  static const String loginRegister = '/login/register';
+  static const String loginReset = '/login/reset';
   static const String loginCode = '/login/code';
   static const String location = '/location';
   static const String locationPick = '/location/pick';
@@ -98,8 +101,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return onLocation ? null : AppRoutes.location;
       }
 
-      // Then a username, which the rest of the app shows and links to.
-      final hasProfile = session.value?.username != null;
+      // Then what registration asks for: a username, which the rest of the
+      // app shows and links to, an e-mail address and a password.
+      final hasProfile = session.value?.isComplete ?? false;
       final onSetup = location == AppRoutes.profileSetup;
       if (!hasProfile) {
         return onSetup ? null : AppRoutes.profileSetup;
@@ -116,7 +120,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.loginRegister,
         builder: (context, state) => const PhoneScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.loginReset,
+        builder: (context, state) =>
+            const PhoneScreen(purpose: OtpPurpose.reset),
       ),
       GoRoute(
         path: AppRoutes.loginCode,

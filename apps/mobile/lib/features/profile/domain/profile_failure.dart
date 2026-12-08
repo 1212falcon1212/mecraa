@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 enum ProfileFailureCode {
   usernameTaken,
   usernameReserved,
+  emailTaken,
   photoTooLarge,
   photoUnsupported,
 
@@ -32,6 +33,7 @@ class ProfileFailure implements Exception {
     return ProfileFailure(switch (code) {
       'username_taken' => ProfileFailureCode.usernameTaken,
       'username_reserved' => ProfileFailureCode.usernameReserved,
+      'email_taken' => ProfileFailureCode.emailTaken,
       'user_not_found' => ProfileFailureCode.userNotFound,
       'photo_too_large' => ProfileFailureCode.photoTooLarge,
       'photo_unsupported' ||
