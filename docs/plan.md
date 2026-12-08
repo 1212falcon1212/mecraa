@@ -195,7 +195,7 @@ Sipariş tablosunda `payment_method` alanı `cash_on_delivery`, `card_on_deliver
   - [x] B: görenler (sayı ve liste), hikayeye yanıt ve kalp (mesaj olarak), sohbette hikaye önizlemesi
   - [x] C: arşiv (elle, en çok 10, yalnızca sahibine görünür) ve profilde "Son Hikayeler" / "Hikaye Arşivi"
   - Süresi dolan, arşive alınmamış hikayelerin dosyaları şimdilik depoda kalır; temizliği Faz 7'de ele alınır.
-- [ ] Meilisearch dizinleri ve arama ekranı
+- [x] Meilisearch dizinleri ve arama ekranı
 
 **Bitiş ölçütü:** Hikaye 24 saat sonra akıştan düşer; arama kişi, mekan ve gönderi döndürür.
 
