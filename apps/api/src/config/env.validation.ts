@@ -122,6 +122,19 @@ export class EnvironmentVariables {
   /** Address clients download media from: the bucket itself or a CDN. */
   @IsUrl({ require_tld: false })
   MEDIA_PUBLIC_BASE_URL: string;
+
+  /** Meilisearch, which answers people, place and post searches. */
+  @IsUrl({ require_tld: false })
+  MEILI_HOST: string;
+
+  @IsString()
+  @IsNotEmpty()
+  MEILI_MASTER_KEY: string;
+
+  /** Keeps the indexes of several environments apart on one instance. */
+  @IsString()
+  @IsNotEmpty()
+  MEILI_INDEX_PREFIX: string = 'mecraa';
 }
 
 /** Validates raw environment values at startup and fails fast on bad config. */

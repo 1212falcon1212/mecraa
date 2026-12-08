@@ -3,6 +3,7 @@ import { QueryFailedError, type Repository } from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import type { GeoService } from '../geo/geo.service.js';
 import type { MediaAsset } from '../media/media-asset.entity.js';
+import type { SearchIndexService } from '../search/search-index.service.js';
 import type { MediaService } from '../media/media.service.js';
 import type { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
@@ -19,14 +20,23 @@ const noMedia = {
   findByIds: () => Promise.resolve(new Map<string, MediaAsset>()),
 } as unknown as MediaService;
 
+const noSearch = {
+  upsert: () => Promise.resolve(),
+  remove: () => Promise.resolve(),
+} as unknown as SearchIndexService;
+
 describe('UsersService.setDistrict', () => {
   const update = vi.fn();
   const resolve = vi.fn();
   const findDistrictById = vi.fn();
+  // The account as it is read back for the search index.
+  const findOneByOrFail = () =>
+    Promise.resolve({ id: 'user-1', status: 'active', username: null });
   const service = new UsersService(
-    { update } as unknown as Repository<User>,
+    { update, findOneByOrFail } as unknown as Repository<User>,
     { resolve, findDistrictById } as unknown as GeoService,
     noMedia,
+    noSearch,
   );
 
   beforeEach(() => vi.resetAllMocks());
@@ -113,6 +123,7 @@ describe('UsersService profile', () => {
     { update, findOneBy, findOneByOrFail } as unknown as Repository<User>,
     {} as GeoService,
     noMedia,
+    noSearch,
   );
 
   beforeEach(() => vi.resetAllMocks());
@@ -128,6 +139,7 @@ describe('UsersService profile', () => {
   }
 
   it('changes only the fields that were sent', async () => {
+    findOneByOrFail.mockResolvedValue({ id: 'user-1', username: null });
     await service.updateProfile('user-1', { displayName: 'Kerem Deniz' });
 
     expect(update).toHaveBeenCalledWith(
@@ -211,6 +223,7 @@ describe('UsersService.findPublicProfile', () => {
     { findOneBy } as unknown as Repository<User>,
     { findDistrictById } as unknown as GeoService,
     noMedia,
+    noSearch,
   );
 
   const defne = (districtId: number | null) =>

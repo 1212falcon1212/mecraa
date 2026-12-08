@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository, type SelectQueryBuilder } from 'typeorm';
+import {
+  DataSource,
+  In,
+  MoreThan,
+  Repository,
+  type SelectQueryBuilder,
+} from 'typeorm';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { isUniqueViolation } from '../common/db-errors.js';
 import { EngagementService } from '../engagement/engagement.service.js';
@@ -8,10 +14,18 @@ import { DistrictResponseDto } from '../geo/dto/district-response.dto.js';
 import { GeoService } from '../geo/geo.service.js';
 import { MediaService } from '../media/media.service.js';
 import { NetworkService } from '../network/network.service.js';
+import {
+  type PostDocument,
+  SearchIndexService,
+} from '../search/search-index.service.js';
 import { profileError } from '../users/users.errors.js';
 import { UsersService } from '../users/users.service.js';
 import type { CreatePostDto } from './dto/create-post.dto.js';
-import type { PostPageDto, PostResponseDto } from './dto/post-response.dto.js';
+import type {
+  PlaceDetailDto,
+  PostPageDto,
+  PostResponseDto,
+} from './dto/post-response.dto.js';
 import type { Place } from './entities/place.entity.js';
 import {
   Post,
@@ -20,6 +34,8 @@ import {
 } from './entities/post.entity.js';
 import { PlacesService } from './places.service.js';
 import { postError } from './posts.errors.js';
+
+const REINDEX_BATCH = 500;
 
 /** Which posts a feed shows. */
 export type FeedScope =
@@ -39,6 +55,7 @@ export class PostsService {
     private readonly places: PlacesService,
     private readonly network: NetworkService,
     private readonly engagement: EngagementService,
+    private readonly searchIndex: SearchIndexService,
   ) {}
 
   /**
@@ -148,8 +165,109 @@ export class PostsService {
       throw error;
     }
 
+    this.searchIndex.upsert('posts', await this.documents([post]));
     const [response] = await this.toResponses([post], authorId);
     return response;
+  }
+
+  private async documents(posts: Post[]): Promise<PostDocument[]> {
+    const places = await this.places.findByIds(
+      unique(posts.flatMap((post) => post.placeId ?? [])),
+    );
+    return posts.map((post) => ({
+      id: post.id,
+      text: post.body,
+      placeName:
+        post.placeId === null ? null : (places.get(post.placeId)?.name ?? null),
+      placeId: post.placeId,
+      authorId: post.authorId,
+      districtId: post.districtId,
+      visibility: post.visibility,
+      createdAt: post.createdAt.getTime(),
+    }));
+  }
+
+  /** Writes every post to the posts index; returns how many. */
+  async reindexSearch(): Promise<number> {
+    let total = 0;
+    let after: string | null = null;
+    for (;;) {
+      const batch: Post[] = await this.posts.find({
+        where: after === null ? {} : { id: MoreThan(after) },
+        order: { id: 'ASC' },
+        take: REINDEX_BATCH,
+      });
+      this.searchIndex.upsert('posts', await this.documents(batch));
+      total += batch.length;
+      const last = batch.at(-1);
+      if (batch.length < REINDEX_BATCH || !last) {
+        return total;
+      }
+      after = last.id;
+    }
+  }
+
+  /**
+   * How many public posts were shared at each place. Places without one
+   * are missing from the result.
+   */
+  async countPublicByPlace(placeIds: string[]): Promise<Map<string, number>> {
+    if (placeIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.posts
+      .createQueryBuilder('post')
+      .select('post.place_id', 'placeId')
+      .addSelect('COUNT(*)::int', 'count')
+      .where('post.place_id IN (:...placeIds)', { placeIds })
+      .andWhere("post.visibility = 'public'")
+      .groupBy('post.place_id')
+      .getRawMany<{ placeId: string; count: number }>();
+    return new Map(rows.map((row) => [row.placeId, row.count]));
+  }
+
+  /** Places with their district and post counter, in the given order. */
+  async placeDetails(places: Place[]): Promise<PlaceDetailDto[]> {
+    const counts = await this.countPublicByPlace(
+      places.map((place) => place.id),
+    );
+    const details: PlaceDetailDto[] = [];
+    for (const place of places) {
+      const district = await this.geo.findDistrictById(place.districtId);
+      if (district) {
+        details.push({
+          id: place.id,
+          name: place.name,
+          district: DistrictResponseDto.from(district),
+          postCount: counts.get(place.id) ?? 0,
+        });
+      }
+    }
+    return details;
+  }
+
+  /**
+   * The posts shared at a place, newest first: the public ones, and the
+   * `network` ones of the viewer and their connections.
+   */
+  async listByPlace(
+    placeId: string,
+    viewerId: string,
+    limit: number,
+    cursor: string | undefined,
+  ): Promise<PostPageDto> {
+    const authorIds = [
+      viewerId,
+      ...(await this.network.connectedIds(viewerId)),
+    ];
+    const builder = this.posts
+      .createQueryBuilder('post')
+      .where('post.place_id = :placeId', { placeId })
+      .andWhere(
+        "(post.visibility = 'public' OR post.author_id IN (:...authorIds))",
+        { authorIds },
+      );
+    return this.page(builder, viewerId, limit, cursor);
   }
 
   /**

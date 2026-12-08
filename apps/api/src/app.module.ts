@@ -17,6 +17,7 @@ import { MediaModule } from './media/media.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { NetworkModule } from './network/network.module.js';
 import { PostsModule } from './posts/posts.module.js';
+import { SearchModule } from './search/search.module.js';
 import { StoriesModule } from './stories/stories.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -52,6 +53,7 @@ import { UsersModule } from './users/users.module.js';
     StoriesModule,
     FeedModule,
     MessagingModule,
+    SearchModule,
   ],
 })
 export class AppModule {}

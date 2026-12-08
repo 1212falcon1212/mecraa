@@ -8,6 +8,15 @@ export class PlaceResponseDto {
   name: string;
 }
 
+/** A place as search and its own screen show it. */
+export class PlaceDetailDto {
+  id: string;
+  name: string;
+  district: DistrictResponseDto;
+  /** How many public posts were shared there. */
+  postCount: number;
+}
+
 export class PostResponseDto {
   id: string;
   type: PostType;

@@ -19,6 +19,7 @@ import {
   PostPageQueryDto,
 } from './dto/list-queries.dto.js';
 import type {
+  PlaceDetailDto,
   PlaceResponseDto,
   PostPageDto,
   PostResponseDto,
@@ -82,8 +83,37 @@ export class UserPostsController {
 export class PlacesController {
   constructor(
     private readonly places: PlacesService,
+    private readonly posts: PostsService,
     private readonly users: UsersService,
   ) {}
+
+  /** A place with its district and how many posts were shared there. */
+  @Get(':id')
+  async find(@Param('id', ParseUUIDPipe) id: string): Promise<PlaceDetailDto> {
+    const [detail] = await this.posts.placeDetails([
+      await this.places.require(id),
+    ]);
+    if (!detail) {
+      throw postError(404, 'place_not_found', 'Place not found');
+    }
+    return detail;
+  }
+
+  /** The posts shared at a place that the signed-in user may see. */
+  @Get(':id/posts')
+  async listPosts(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: PostPageQueryDto,
+  ): Promise<PostPageDto> {
+    const place = await this.places.require(id);
+    return this.posts.listByPlace(
+      place.id,
+      auth.userId,
+      query.limit,
+      query.cursor,
+    );
+  }
 
   /** Places in the signed-in user's district, for tagging a post. */
   @Get()

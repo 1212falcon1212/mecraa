@@ -51,6 +51,7 @@ cd apps/api
 npm install
 npm run migration:run
 npm run geo:import      # ilçe sınırlarını yükler (973 ilçe); tekrar çalıştırılabilir
+npm run search:reindex  # arama dizinlerini veritabanından baştan kurar; tekrar çalıştırılabilir
 npm run start:dev
 ```
 

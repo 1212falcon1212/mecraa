@@ -38,21 +38,21 @@ jobs:
       - run: npm run build
       - run: npm run test
 
-      # Same PostgreSQL + PostGIS definition as local development. Redis and
-      # Meilisearch are started once code that uses them exists.
-      - name: Start PostgreSQL
+      # Same PostgreSQL + PostGIS and Meilisearch definitions as local
+      # development. Redis is started once code that uses it exists.
+      - name: Start PostgreSQL and Meilisearch
         working-directory: .
         run: |
           cp .env.example .env
-          docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres
+          docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres meilisearch
 
       - run: npm run migration:run
       - run: npm run test:e2e
 
-      - name: PostgreSQL logs
+      - name: Service logs
         if: failure()
         working-directory: .
-        run: docker compose --env-file .env -f infra/docker-compose.yml logs postgres
+        run: docker compose --env-file .env -f infra/docker-compose.yml logs postgres meilisearch
 
   mobile:
     name: Mobile (format, analyze, test, Android build)

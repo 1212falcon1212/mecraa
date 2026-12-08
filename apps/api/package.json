@@ -25,7 +25,8 @@
     "migration:show": "npm run typeorm -- migration:show",
     "migration:generate": "npm run typeorm -- migration:generate",
     "migration:create": "typeorm migration:create",
-    "geo:import": "npm run build && node dist/geo/import-districts.cli.js"
+    "geo:import": "npm run build && node dist/geo/import-districts.cli.js",
+    "search:reindex": "npm run build && node dist/search/reindex.cli.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1184.0",

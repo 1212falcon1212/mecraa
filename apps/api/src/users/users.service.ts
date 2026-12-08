@@ -1,10 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { type EntityManager, In, QueryFailedError, Repository } from 'typeorm';
+import {
+  type EntityManager,
+  In,
+  MoreThan,
+  QueryFailedError,
+  Repository,
+} from 'typeorm';
 import type { District } from '../geo/district.entity.js';
 import { geoError } from '../geo/geo.errors.js';
 import { GeoService } from '../geo/geo.service.js';
 import { MediaService } from '../media/media.service.js';
+import {
+  type PersonDocument,
+  SearchIndexService,
+} from '../search/search-index.service.js';
 import { PublicProfileDto } from './dto/public-profile.dto.js';
 import type { SetDistrictDto } from './dto/set-district.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';
@@ -21,6 +31,24 @@ import {
 import { profileError } from './users.errors.js';
 
 const UNIQUE_VIOLATION = '23505';
+const REINDEX_BATCH = 500;
+
+function personDocument(user: User): PersonDocument | null {
+  if (
+    user.status !== 'active' ||
+    user.username === null ||
+    user.districtId === null
+  ) {
+    return null;
+  }
+  return {
+    id: user.id,
+    username: user.username,
+    displayName: user.displayName,
+    districtId: user.districtId,
+  };
+}
+
 const EMAIL_CONSTRAINT = 'uq_users_email';
 
 @Injectable()
@@ -29,7 +57,42 @@ export class UsersService {
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly geo: GeoService,
     private readonly media: MediaService,
+    private readonly searchIndex: SearchIndexService,
   ) {}
+
+  /**
+   * Puts the user into the people index, or takes them out when they
+   * cannot be found: no profile yet, no district, or not active.
+   */
+  private async syncSearch(user: User): Promise<void> {
+    const document = personDocument(user);
+    if (document) {
+      this.searchIndex.upsert('people', [document]);
+    } else {
+      this.searchIndex.remove('people', [user.id]);
+    }
+  }
+
+  /** Writes every findable user to the people index; returns how many. */
+  async reindexSearch(): Promise<number> {
+    let total = 0;
+    let after: string | null = null;
+    for (;;) {
+      const batch: User[] = await this.users.find({
+        where: after === null ? {} : { id: MoreThan(after) },
+        order: { id: 'ASC' },
+        take: REINDEX_BATCH,
+      });
+      const documents = batch.flatMap((user) => personDocument(user) ?? []);
+      this.searchIndex.upsert('people', documents);
+      total += documents.length;
+      const last = batch.at(-1);
+      if (batch.length < REINDEX_BATCH || !last) {
+        return total;
+      }
+      after = last.id;
+    }
+  }
 
   /** Builds the API representation of a user, including their district. */
   async toResponse(user: User): Promise<UserResponseDto> {
@@ -105,7 +168,11 @@ export class UsersService {
         throw error;
       }
     }
-    return this.users.findOneByOrFail({ id: userId });
+    const user = await this.users.findOneByOrFail({ id: userId });
+    if (changes.username !== undefined || changes.displayName !== undefined) {
+      await this.syncSearch(user);
+    }
+    return user;
   }
 
   /**
@@ -219,6 +286,8 @@ export class UsersService {
         districtUpdatedAt: new Date(),
       },
     );
+    // People are found in the district they are in now.
+    await this.syncSearch(await this.users.findOneByOrFail({ id: userId }));
     return district;
   }
 
